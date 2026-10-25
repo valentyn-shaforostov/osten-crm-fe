@@ -1,1 +1,115 @@
-# osten-crm-fe
+# Osten CRM Frontend
+
+Основа frontend-застосунку CRM для юридичної компанії. Проєкт побудований на React і Vite та використовує серверні сесії FastAPI через `HttpOnly` cookie. JWT і зберігання токенів у `localStorage` не використовуються.
+
+## Вимоги
+
+- Node.js 20.19 або новіший
+- npm 10 або новіший
+- FastAPI backend, доступний локально або через налаштований API URL
+
+## Встановлення та запуск
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Застосунок буде доступний за адресою [http://localhost:5173](http://localhost:5173). За замовчуванням запити до `/api` проксіюються на `http://localhost:8000`, тому під час локальної розробки cookie працюють у межах одного frontend origin.
+
+Доступні команди:
+
+```bash
+npm run dev        # development server
+npm test           # одноразовий запуск Vitest
+npm run test:watch # тести у watch mode
+npm run lint       # ESLint
+npm run build      # production build у dist/
+npm run preview    # локальний перегляд production build
+```
+
+## Конфігурація середовища
+
+```env
+VITE_API_URL=/api/v1
+VITE_API_PROXY_TARGET=http://localhost:8000
+```
+
+`VITE_API_URL` задає base URL єдиного Axios-клієнта. Для рекомендованого локального сценарію залиште `/api/v1`, а адресу FastAPI вкажіть у `VITE_API_PROXY_TARGET`. Якщо frontend і backend розгорнуті на різних origin, backend також має правильно налаштувати CORS із credentials та атрибути `Secure`/`SameSite` session cookie.
+
+Не розміщуйте секрети у змінних `VITE_*`: Vite додає їх до браузерної збірки.
+
+## Контракт аутентифікації
+
+Frontend очікує такі endpoint-и від FastAPI:
+
+| Метод | Endpoint | Призначення |
+| --- | --- | --- |
+| `POST` | `/api/v1/auth/login` | Перевірка email/password і створення сесії |
+| `GET` | `/api/v1/auth/me` | Поточний користувач або `401` |
+| `GET` | `/api/v1/auth/csrf` | CSRF-токен чинної сесії |
+| `POST` | `/api/v1/auth/logout` | Відкликання сесії, успішна відповідь `204` |
+| `POST` | `/api/v1/auth/change-password` | Зміна власного пароля |
+| `POST` | `/api/v1/auth/forgot-password` | Запит на відновлення доступу |
+| `POST` | `/api/v1/auth/reset-password` | Встановлення пароля за reset-токеном |
+| `POST` | `/api/v1/auth/accept-invitation` | Активація запрошеного облікового запису |
+| `GET` | `/api/v1/auth/sessions` | Власні активні сеанси |
+| `DELETE` | `/api/v1/auth/sessions/{session_id}` | Завершення власного сеансу |
+| `POST` | `/api/v1/auth/logout-all` | Завершення всіх власних сеансів |
+
+Axios завжди використовує `withCredentials: true`. Backend встановлює session cookie як `HttpOnly`, тому JavaScript її не читає і не зберігає. Після завантаження `/auth/me` є єдиним джерелом стану аутентифікації.
+
+Після входу або відновлення сесії frontend отримує CSRF-токен. Він зберігається лише в пам'яті та автоматично додається до змінюючих запитів у заголовку `X-CSRF-Token`. Login не запитує session CSRF до створення сесії; очікується, що backend захищає login окремим погодженим механізмом, наприклад перевіркою `Origin`. При розпізнаній CSRF-помилці клієнт лише один раз оновлює токен і повторює запит, що запобігає циклам.
+
+Публічні запити `forgot-password`, `reset-password` і `accept-invitation` не намагаються отримати session CSRF до авторизації. Одноразові токени передаються лише в JSON body, видаляються з адресного рядка після читання і не записуються у browser storage. Для сторінок застосунку встановлено `Referrer-Policy: no-referrer`.
+
+Підтримуються прямий об'єкт користувача або обгортка `{ "user": ... }`, а для CSRF — поля `csrf_token`, `csrfToken`, `token` чи заголовок `X-CSRF-Token`. Якщо фактичний backend-контракт відрізняється, адаптацію слід зробити у `src/features/auth/api/auth.api.js` і `src/api/client.js`.
+
+## Маршрути
+
+- `/login` — форма входу українською мовою; авторизований користувач переходить на `/`.
+- `/forgot-password` — публічний запит відновлення доступу.
+- `/reset-password?token=...` — публічне встановлення нового пароля.
+- `/accept-invitation?token=...` — публічна активація запрошення.
+- `/` — захищений dashboard у фірмовому стилі Osten CRM.
+- `/settings/security` — захищена зміна пароля та керування власними сеансами.
+- `/*` — сторінка 404.
+
+Захищений маршрут чекає завершення `/auth/me`, тому dashboard не відображається до перевірки сесії. Після login користувач повертається лише на раніше запитаний внутрішній маршрут.
+
+Поки API бізнес-модулів не готовий, dashboard відображає лише дані поточного користувача з `/auth/me`. Бокова панель містить доступні маршрути «Головна» та «Безпека», блок користувача і вихід із сесії.
+
+Пароль має містити від 12 до 128 символів. Frontend не вимагає окремих класів символів і не видаляє пробіли. Остаточну перевірку завжди виконує backend.
+
+## Структура
+
+```text
+src/
+├── api/                    # Axios client, CSRF та endpoint-и
+├── app/                    # providers, router і кореневий App
+├── components/
+│   ├── common/             # спільні компоненти
+│   ├── layout/             # AuthLayout і AppLayout
+│   └── ui/                 # shadcn/ui-сумісні primitives
+├── features/auth/          # API, hook, сторінка і компоненти auth
+├── lib/                    # спільні утиліти
+├── pages/                  # dashboard і системні сторінки
+├── styles/                 # Tailwind globals
+└── test/                   # MSW server і test helpers
+```
+
+TanStack Query зберігає поточного користувача та керує login/logout mutations. Окремого глобального state manager або дублюючого auth context немає.
+
+## Перевірка інтеграції з FastAPI
+
+Автоматичні тести використовують MSW і не потребують запущеного backend. Із реальним FastAPI потрібно окремо перевірити:
+
+1. Формат успішних відповідей login, me і csrf.
+2. Встановлення, надсилання та очищення session cookie.
+3. Перевірку `Origin` для login та `X-CSRF-Token` для logout й інших змінюючих запитів.
+4. CORS, `Secure` і `SameSite` cookie для обраної схеми розгортання.
+5. Формат помилок `401`, `403`, `422`, `429` і `500`.
+6. Формат елементів `/auth/sessions`, зокрема назви полів ідентифікатора, `is_current`, `created_at`, `last_active_at` та `expires_at`.
+
+Під час останньої frontend-реалізації OpenAPI на `http://127.0.0.1:8000/openapi.json` був недоступний. Нові auth-контракти реалізовані за специфікацією завдання; їх потрібно звірити з фактичним OpenAPI після запуску FastAPI.

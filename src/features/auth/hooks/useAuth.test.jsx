@@ -1,0 +1,56 @@
+import { http, HttpResponse } from "msw";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { getCsrfToken } from "@/api/client";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { server } from "@/test/server";
+import { renderWithQuery } from "@/test/test-utils";
+
+const employee = { id: "1", email: "employee@example.com", first_name: "Іван", last_name: "Петренко", is_active: true };
+
+function AuthProbe() {
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
+  return <div><span>{isLoading ? "loading" : isAuthenticated ? user.email : "guest"}</span><button onClick={() => logout().catch(() => {})}>logout</button></div>;
+}
+
+describe("useAuth", () => {
+  it("checks /me and restores a session, including after a new app mount", async () => {
+    let checks = 0;
+    server.use(
+      http.get("*/api/v1/auth/me", () => { checks += 1; return HttpResponse.json(employee); }),
+      http.get("*/api/v1/auth/csrf", () => HttpResponse.json({ csrf_token: "csrf-restored" })),
+    );
+    const first = renderWithQuery(<AuthProbe />);
+    expect(screen.getByText("loading")).toBeInTheDocument();
+    expect(await screen.findByText(employee.email)).toBeInTheDocument();
+    await waitFor(() => expect(getCsrfToken()).toBe("csrf-restored"));
+    first.unmount();
+    renderWithQuery(<AuthProbe />);
+    expect(await screen.findByText(employee.email)).toBeInTheDocument();
+    expect(checks).toBe(2);
+  });
+
+  it("treats a 401 as unauthenticated without retrying", async () => {
+    const me = vi.fn(() => new HttpResponse(null, { status: 401 }));
+    server.use(http.get("*/api/v1/auth/me", me));
+    renderWithQuery(<AuthProbe />);
+    expect(await screen.findByText("guest")).toBeInTheDocument();
+    expect(me).toHaveBeenCalledTimes(1);
+  });
+
+  it("logs out and clears user and CSRF state", async () => {
+    server.use(
+      http.get("*/api/v1/auth/me", () => HttpResponse.json(employee)),
+      http.get("*/api/v1/auth/csrf", () => HttpResponse.json({ token: "csrf" })),
+      http.post("*/api/v1/auth/logout", () => new HttpResponse(null, { status: 204 })),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<AuthProbe />);
+    expect(await screen.findByText(employee.email)).toBeInTheDocument();
+    await waitFor(() => expect(getCsrfToken()).toBe("csrf"));
+    await user.click(screen.getByRole("button", { name: "logout" }));
+    expect(await screen.findByText("guest")).toBeInTheDocument();
+    expect(getCsrfToken()).toBeNull();
+  });
+});
