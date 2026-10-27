@@ -1,0 +1,26 @@
+const resourceLabels = { users: "Співробітники", roles: "Ролі" };
+const actionLabels = {
+  view: "Перегляд", create: "Створення", update: "Редагування",
+  archive: "Архівування", restore: "Відновлення", manage: "Управління",
+};
+
+export function permissionCode(permission) {
+  if (typeof permission === "string") return permission;
+  return permission?.code ?? permission?.permission_code ?? permission?.key ?? permission?.slug ?? permission?.permission?.code;
+}
+
+export function groupPermissions(permissions = []) {
+  return permissions.reduce((groups, permission) => {
+    const code = permissionCode(permission);
+    if (!code) return groups;
+    const [resource, ...actionParts] = code.split(".");
+    const action = actionParts.join(".");
+    const key = resource || "other";
+    if (!groups[key]) groups[key] = { key, label: resourceLabels[key] || permission?.resource_name || key, permissions: [] };
+    groups[key].permissions.push({
+      ...((typeof permission === "object" && permission) || {}), code,
+      label: permission?.name || actionLabels[action] || action || code,
+    });
+    return groups;
+  }, {});
+}

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { clearCsrfToken, onSessionExpired } from "@/api/client";
+import { clearCsrfToken, onForbidden, onSessionExpired } from "@/api/client";
 import * as authApi from "@/features/auth/api/auth.api";
 
 export const authQueryKey = ["auth", "me"];
@@ -22,6 +22,7 @@ export function useAuth() {
   });
 
   useEffect(() => onSessionExpired(() => clearAuthenticatedState(queryClient)), [queryClient]);
+  useEffect(() => onForbidden(() => queryClient.invalidateQueries({ queryKey: authQueryKey })), [queryClient]);
 
   useEffect(() => {
     if (authQuery.data) authApi.fetchCsrfToken().catch(() => clearCsrfToken());
@@ -29,9 +30,9 @@ export function useAuth() {
 
   const loginMutation = useMutation({
     mutationFn: async (credentials) => {
-      const user = await authApi.login(credentials);
+      await authApi.login(credentials);
       await authApi.fetchCsrfToken({ force: true });
-      return user;
+      return authApi.getCurrentUser();
     },
     onSuccess: (user) => queryClient.setQueryData(authQueryKey, user),
   });
@@ -42,6 +43,7 @@ export function useAuth() {
   });
 
   const isUnauthenticated = authQuery.error?.status === 401 || authQuery.data === null;
+  const permissions = Array.isArray(authQuery.data?.permissions) ? authQuery.data.permissions : [];
 
   return {
     user: authQuery.data ?? null,
@@ -52,5 +54,8 @@ export function useAuth() {
     isLoggingIn: loginMutation.isPending,
     isLoggingOut: logoutMutation.isPending,
     loginError: loginMutation.error,
+    hasPermission: (permission) => permissions.includes(permission),
+    isOwner: authQuery.data?.role?.code === "owner",
+    refetch: authQuery.refetch,
   };
 }

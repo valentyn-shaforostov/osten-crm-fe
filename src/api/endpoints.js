@@ -11,4 +11,7 @@ export const endpoints = {
     sessions: "/auth/sessions",
     logoutAll: "/auth/logout-all",
   },
+  users: "/users",
+  roles: "/roles",
+  permissions: "/permissions",
 };

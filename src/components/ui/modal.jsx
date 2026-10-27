@@ -1,0 +1,5 @@
+import { X } from "lucide-react";
+export function Modal({ open, title, children, onClose }) {
+  if (!open) return null;
+  return <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-ink/40 p-4" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><section role="dialog" aria-modal="true" aria-labelledby="modal-title" className="my-8 w-full max-w-xl rounded-[18px] border border-outline bg-surface p-6 shadow-2xl"><div className="mb-5 flex items-center justify-between gap-4"><h2 id="modal-title" className="text-xl font-bold">{title}</h2><button type="button" aria-label="Закрити" onClick={onClose} className="rounded-lg p-2 hover:bg-canvas-soft"><X className="size-5" /></button></div>{children}</section></div>;
+}

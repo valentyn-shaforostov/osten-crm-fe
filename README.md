@@ -74,6 +74,10 @@ Axios завжди використовує `withCredentials: true`. Backend в�
 - `/accept-invitation?token=...` — публічна активація запрошення.
 - `/` — захищений dashboard у фірмовому стилі Osten CRM.
 - `/settings/security` — захищена зміна пароля та керування власними сеансами.
+- `/users` — список співробітників (`users.view`), пошук, фільтри, сортування та пагінація.
+- `/users/:userId` — профіль співробітника; редагування, статус і запрошення доступні з `users.manage`.
+- `/settings/roles` — ролі й динамічний реєстр дозволів (`roles.manage`).
+- `/settings/roles/:roleId` — назва та повний набір дозволів ролі.
 - `/*` — сторінка 404.
 
 Захищений маршрут чекає завершення `/auth/me`, тому dashboard не відображається до перевірки сесії. Після login користувач повертається лише на раніше запитаний внутрішній маршрут.
@@ -100,6 +104,22 @@ src/
 ```
 
 TanStack Query зберігає поточного користувача та керує login/logout mutations. Окремого глобального state manager або дублюючого auth context немає.
+
+## Users, Roles і RBAC
+
+`/auth/me` є єдиним джерелом ролі та масиву `permissions`. `useAuth` надає `hasPermission`, а `isOwner` застосовується лише для спеціального захисту системної ролі owner. Код ролі не надає адміністративних можливостей сам по собі. Після зміни ролі поточного користувача або дозволів ролі query `/auth/me` оновлюється; будь-яка звичайна відповідь `403` також ініціює оновлення auth-даних без автоматичного logout.
+
+Frontend використовує такі бізнес-endpoint-и відносно `VITE_API_URL`:
+
+| Ресурс | Endpoint-и |
+| --- | --- |
+| Співробітники | `GET/POST /users`, `GET/PATCH /users/{id}`, `PATCH /users/{id}/status`, `POST /users/{id}/resend-invitation` |
+| Ролі | `GET/POST /roles`, `GET/PATCH/DELETE /roles/{id}`, `PUT /roles/{id}/permissions` |
+| Реєстр дозволів | `GET /permissions` |
+
+Спискові API-адаптери приймають масив або обгортки `items`, `users`/`roles`/`permissions`, `data` та метадані `total`/`count`. Дозволи ніколи не задаються статичним production-списком: UI групує всі codes, повернуті реєстром backend, і має українські labels для відомих actions та безпечний fallback для нових.
+
+Під час реалізації backend і локальний OpenAPI на `127.0.0.1:8000` були недоступні. Тому шлях реєстру дозволів (`/api/v1/permissions`) треба остаточно звірити з фактичним OpenAPI; решта endpoint-ів відповідає специфікації етапу.
 
 ## Перевірка інтеграції з FastAPI
 

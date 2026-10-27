@@ -1,4 +1,4 @@
-import { ChevronLeft, LayoutDashboard, LogOut, Menu, ShieldCheck } from "lucide-react";
+import { ChevronLeft, LayoutDashboard, LogOut, Menu, ShieldCheck, Users, KeyRound } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/common/BrandLogo";
@@ -20,7 +20,7 @@ function initials(user) {
 
 export function AppLayout() {
   const navigate = useNavigate();
-  const { user, logout, isLoggingOut } = useAuth();
+  const { user, logout, isLoggingOut, hasPermission } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -66,6 +66,8 @@ export function AppLayout() {
             <LayoutDashboard className="size-[18px] shrink-0 text-lime" strokeWidth={1.8} />
             {!collapsed && <span>Головна</span>}
           </NavLink>
+          {hasPermission("users.view") && <NavItem to="/users" label="Співробітники" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={Users} />}
+          {hasPermission("roles.manage") && <NavItem to="/settings/roles" label="Ролі та права" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={KeyRound} />}
         </nav>
 
         <div className="mt-auto space-y-1 border-t border-outline pt-3">
@@ -140,4 +142,8 @@ export function AppLayout() {
       </div>
     </div>
   );
+}
+
+function NavItem({ to, label, collapsed, onClick, icon: Icon }) {
+  return <NavLink to={to} onClick={onClick} title={collapsed ? label : undefined} className={({ isActive }) => cn("mt-1 flex min-h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-semibold transition", isActive ? "bg-ink text-white" : "text-copy-muted hover:bg-canvas-soft hover:text-ink", collapsed && "justify-center px-0")}><Icon className="size-[18px] shrink-0 text-lime-dark" strokeWidth={1.8} />{!collapsed && <span>{label}</span>}</NavLink>;
 }

@@ -10,6 +10,10 @@ import { SecuritySettingsPage } from "@/features/auth/pages/SecuritySettingsPage
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { UsersPage } from "@/features/users/pages/UsersPage";
+import { UserDetailsPage } from "@/features/users/pages/UserDetailsPage";
+import { RolesPage } from "@/features/roles/pages/RolesPage";
+import { RoleDetailsPage } from "@/features/roles/pages/RoleDetailsPage";
 
 export const router = createBrowserRouter([
   {
@@ -30,6 +34,10 @@ export const router = createBrowserRouter([
           { path: "/", element: <DashboardPage /> },
           { path: "/settings/security", element: <SecuritySettingsPage /> },
           { path: "/forbidden", element: <ForbiddenPage /> },
+          { path: "/users", element: <ProtectedRoute permission="users.view"><UsersPage /></ProtectedRoute> },
+          { path: "/users/:userId", element: <ProtectedRoute permission="users.view"><UserDetailsPage /></ProtectedRoute> },
+          { path: "/settings/roles", element: <ProtectedRoute permission="roles.manage"><RolesPage /></ProtectedRoute> },
+          { path: "/settings/roles/:roleId", element: <ProtectedRoute permission="roles.manage"><RoleDetailsPage /></ProtectedRoute> },
         ],
       },
     ],

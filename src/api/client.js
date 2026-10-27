@@ -10,6 +10,7 @@ const publicMutationEndpoints = new Set([
   endpoints.auth.acceptInvitation,
 ]);
 const sessionExpiredListeners = new Set();
+const forbiddenListeners = new Set();
 
 let csrfToken = null;
 let csrfRequest = null;
@@ -108,6 +109,11 @@ export function onSessionExpired(listener) {
   return () => sessionExpiredListeners.delete(listener);
 }
 
+export function onForbidden(listener) {
+  forbiddenListeners.add(listener);
+  return () => forbiddenListeners.delete(listener);
+}
+
 function reportSessionExpired() {
   clearCsrfToken();
   sessionExpiredListeners.forEach((listener) => listener());
@@ -158,6 +164,9 @@ apiClient.interceptors.response.use(
 
     if (error.response?.status === 401 && !isPublicMutation(config) && !isMeRequest(config)) {
       reportSessionExpired();
+    }
+    if (error.response?.status === 403 && !isCsrfFailure(error) && !isMeRequest(config)) {
+      forbiddenListeners.forEach((listener) => listener());
     }
     return Promise.reject(normalizeApiError(error));
   },
