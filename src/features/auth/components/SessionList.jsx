@@ -44,25 +44,25 @@ export function SessionList() {
   if (error) return <div role="alert" className="rounded-xl border border-danger/20 bg-danger/8 px-4 py-3 text-sm text-danger">Не вдалося завантажити активні сеанси</div>;
 
   return (
-    <div className="space-y-4">
-      {success && <div role="status" className="rounded-xl border border-lime-dark/30 bg-lime-soft px-4 py-3 text-sm font-semibold">{success}</div>}
-      {(revokeError || logoutAllError) && <div role="alert" className="rounded-xl border border-danger/20 bg-danger/8 px-4 py-3 text-sm text-danger">{errorMessage(revokeError || logoutAllError)}</div>}
+    <div className="space-y-3">
+      {success && <div role="status" className="rounded-lg border border-lime-dark/30 bg-lime-soft px-3 py-2 text-xs font-semibold">{success}</div>}
+      {(revokeError || logoutAllError) && <div role="alert" className="rounded-lg border border-danger/20 bg-danger/8 px-3 py-2 text-xs text-danger">{errorMessage(revokeError || logoutAllError)}</div>}
       {sessions.length === 0 ? (
         <p className="py-4 text-sm text-copy-muted">Активних сеансів не знайдено.</p>
       ) : (
-        <ul className="divide-y divide-outline rounded-xl border border-outline">
+        <ul className={`divide-y divide-outline rounded-lg border border-outline ${sessions.length > 3 ? "max-h-[276px] overflow-y-auto overscroll-contain" : ""}`}>
           {sessions.map((session, index) => {
             const id = sessionId(session);
             const createdAt = formatDate(session.created_at);
             const lastActiveAt = formatDate(session.last_active_at);
             const expiresAt = formatDate(session.expires_at);
             return (
-              <li key={id ?? index} className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-canvas-soft text-copy-muted"><Monitor className="size-5" /></span>
+              <li key={id ?? index} className="flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex gap-2.5">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-canvas-soft text-copy-muted"><Monitor className="size-4" /></span>
                   <div>
-                    <div className="font-bold text-ink">{session.is_current ? "Поточний сеанс" : "Активний сеанс"}</div>
-                    <dl className="mt-1 space-y-0.5 text-xs leading-5 text-copy-muted">
+                    <div className="text-sm font-bold text-ink">{session.is_current ? "Поточний сеанс" : "Активний сеанс"}</div>
+                    <dl className="mt-0.5 space-y-0.5 text-[11px] leading-4 text-copy-muted">
                       {createdAt && <div><dt className="inline">Створено: </dt><dd className="inline">{createdAt}</dd></div>}
                       {lastActiveAt && <div><dt className="inline">Остання активність: </dt><dd className="inline">{lastActiveAt}</dd></div>}
                       {expiresAt && <div><dt className="inline">Діє до: </dt><dd className="inline">{expiresAt}</dd></div>}
@@ -75,7 +75,7 @@ export function SessionList() {
           })}
         </ul>
       )}
-      <Button variant="outline" onClick={() => setConfirmation({ type: "all" })} disabled={sessions.length === 0}><LogOut className="size-4" />Вийти з усіх пристроїв</Button>
+      <Button size="sm" variant="outline" onClick={() => setConfirmation({ type: "all" })} disabled={sessions.length === 0}><LogOut className="size-4" />Вийти з усіх пристроїв</Button>
       <ConfirmDialog
         open={Boolean(confirmation)}
         title={confirmation?.type === "all" ? "Вийти з усіх пристроїв?" : "Завершити сеанс?"}

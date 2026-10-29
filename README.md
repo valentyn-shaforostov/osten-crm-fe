@@ -78,6 +78,8 @@ Axios завжди використовує `withCredentials: true`. Backend в�
 - `/users/:userId` — профіль співробітника; редагування, статус і запрошення доступні з `users.manage`.
 - `/settings/roles` — ролі й динамічний реєстр дозволів (`roles.manage`).
 - `/settings/roles/:roleId` — назва та повний набір дозволів ролі.
+- `/clients` — клієнтська база (`clients.view`) із серверним пошуком, фільтрами, сортуванням, пагінацією та архівом.
+- `/clients/:clientId` — картка клієнта, контактні особи, нотатки та архівування/відновлення.
 - `/*` — сторінка 404.
 
 Захищений маршрут чекає завершення `/auth/me`, тому dashboard не відображається до перевірки сесії. Після login користувач повертається лише на раніше запитаний внутрішній маршрут.
@@ -116,10 +118,12 @@ Frontend використовує такі бізнес-endpoint-и віднос
 | Співробітники | `GET/POST /users`, `GET/PATCH /users/{id}`, `PATCH /users/{id}/status`, `POST /users/{id}/resend-invitation` |
 | Ролі | `GET/POST /roles`, `GET/PATCH/DELETE /roles/{id}`, `PUT /roles/{id}/permissions` |
 | Реєстр дозволів | `GET /permissions` |
+| Клієнти | `GET/POST /clients`, `GET/PATCH /clients/{id}`, `POST /clients/{id}/archive`, `POST /clients/{id}/restore` |
+| Контактні особи | `GET/POST /clients/{id}/contacts`, `PATCH/DELETE /clients/{id}/contacts/{contact_id}` |
 
 Спискові API-адаптери приймають масив або обгортки `items`, `users`/`roles`/`permissions`, `data` та метадані `total`/`count`. Дозволи ніколи не задаються статичним production-списком: UI групує всі codes, повернуті реєстром backend, і має українські labels для відомих actions та безпечний fallback для нових.
 
-Під час реалізації backend і локальний OpenAPI на `127.0.0.1:8000` були недоступні. Тому шлях реєстру дозволів (`/api/v1/permissions`) треба остаточно звірити з фактичним OpenAPI; решта endpoint-ів відповідає специфікації етапу.
+Під час реалізації backend і локальний OpenAPI на `127.0.0.1:8000` були недоступні. Тому шляхи та назви полів Clients, а також шлях реєстру дозволів (`/api/v1/permissions`), треба остаточно звірити з фактичним OpenAPI. API-адаптери підтримують прямі відповіді й типові обгортки `data`, `items`, `clients`, `contacts`.
 
 ## Перевірка інтеграції з FastAPI
 

@@ -50,14 +50,14 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form className="space-y-5" onSubmit={handleSubmit(submit)} noValidate>
-      {success && <div role="status" className="flex items-center gap-2 rounded-xl border border-lime-dark/30 bg-lime-soft px-4 py-3 text-sm font-semibold text-ink"><CheckCircle2 className="size-4" />Пароль успішно змінено</div>}
-      {mutation.error && <div role="alert" className="rounded-xl border border-danger/20 bg-danger/8 px-4 py-3 text-sm text-danger">{errorMessage(mutation.error)}</div>}
-      <PasswordField id="current-password" label="Поточний пароль" error={errors.current_password} inputProps={{ autoComplete: "current-password", ...register("current_password") }} />
-      <PasswordField id="new-password" label="Новий пароль" error={errors.new_password} inputProps={register("new_password")} />
-      <p className="-mt-2 text-xs leading-5 text-copy-muted">Від 12 до 128 символів. Можна використовувати пробіли.</p>
-      <PasswordField id="new-password-confirmation" label="Підтвердження нового пароля" error={errors.password_confirmation} inputProps={register("password_confirmation")} />
-      <Button type="submit" disabled={mutation.isPending} className="rounded-full bg-lime font-extrabold text-ink shadow-none hover:bg-lime-dark">
+    <form className="space-y-3" onSubmit={handleSubmit(submit)} noValidate>
+      {success && <div role="status" className="flex items-center gap-2 rounded-lg border border-lime-dark/30 bg-lime-soft px-3 py-2 text-xs font-semibold text-ink"><CheckCircle2 className="size-3.5" />Пароль успішно змінено</div>}
+      {mutation.error && <div role="alert" className="rounded-lg border border-danger/20 bg-danger/8 px-3 py-2 text-xs text-danger">{errorMessage(mutation.error)}</div>}
+      <PasswordField compact id="current-password" label="Поточний пароль" error={errors.current_password} inputProps={{ autoComplete: "current-password", ...register("current_password") }} />
+      <PasswordField compact id="new-password" label="Новий пароль" error={errors.new_password} inputProps={register("new_password")} />
+      <p className="-mt-1 text-[11px] leading-4 text-copy-muted">Від 12 до 128 символів. Можна використовувати пробіли.</p>
+      <PasswordField compact id="new-password-confirmation" label="Підтвердження нового пароля" error={errors.password_confirmation} inputProps={register("password_confirmation")} />
+      <Button size="sm" type="submit" disabled={mutation.isPending} className="rounded-full bg-lime font-extrabold text-ink shadow-none hover:bg-lime-dark">
         {mutation.isPending && <LoaderCircle className="size-4 animate-spin" />}Змінити пароль
       </Button>
     </form>

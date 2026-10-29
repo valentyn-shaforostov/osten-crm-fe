@@ -14,6 +14,8 @@ import { UsersPage } from "@/features/users/pages/UsersPage";
 import { UserDetailsPage } from "@/features/users/pages/UserDetailsPage";
 import { RolesPage } from "@/features/roles/pages/RolesPage";
 import { RoleDetailsPage } from "@/features/roles/pages/RoleDetailsPage";
+import { ClientsPage } from "@/features/clients/pages/ClientsPage";
+import { ClientDetailsPage } from "@/features/clients/pages/ClientDetailsPage";
 
 export const router = createBrowserRouter([
   {
@@ -38,6 +40,8 @@ export const router = createBrowserRouter([
           { path: "/users/:userId", element: <ProtectedRoute permission="users.view"><UserDetailsPage /></ProtectedRoute> },
           { path: "/settings/roles", element: <ProtectedRoute permission="roles.manage"><RolesPage /></ProtectedRoute> },
           { path: "/settings/roles/:roleId", element: <ProtectedRoute permission="roles.manage"><RoleDetailsPage /></ProtectedRoute> },
+          { path: "/clients", element: <ProtectedRoute permission="clients.view"><ClientsPage /></ProtectedRoute> },
+          { path: "/clients/:clientId", element: <ProtectedRoute permission="clients.view"><ClientDetailsPage /></ProtectedRoute> },
         ],
       },
     ],

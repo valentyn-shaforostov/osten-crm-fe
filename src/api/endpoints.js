@@ -14,4 +14,5 @@ export const endpoints = {
   users: "/users",
   roles: "/roles",
   permissions: "/permissions",
+  clients: "/clients",
 };

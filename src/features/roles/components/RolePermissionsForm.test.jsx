@@ -5,13 +5,15 @@ import { RolePermissionsForm } from "@/features/roles/components/RolePermissions
 import { renderWithQuery } from "@/test/test-utils";
 
 describe("RolePermissionsForm", () => {
-  const permissions = ["users.view", "users.manage", { code: "cases.assign", name: "Призначення справ" }];
+  const permissions = ["users.view", "users.manage", "clients.view", { code: "cases.assign", name: "Призначення справ" }];
 
   it("groups registry permissions dynamically and submits the full selection once", async () => {
     const onSave = vi.fn(); const user = userEvent.setup();
     renderWithQuery(<RolePermissionsForm available={permissions} selected={["users.view"]} onSave={onSave} />);
     expect(screen.getByText("Співробітники")).toBeInTheDocument();
+    expect(screen.getByText("Клієнти")).toBeInTheDocument();
     expect(screen.getByText("cases")).toBeInTheDocument();
+    expect(screen.queryByText("users.view")).not.toBeInTheDocument();
     await user.click(screen.getByRole("checkbox", { name: /Управління/ }));
     await user.click(screen.getByRole("button", { name: "Зберегти зміни" }));
     expect(onSave).toHaveBeenCalledOnce();

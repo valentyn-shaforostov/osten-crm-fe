@@ -1,9 +1,10 @@
-import { ChevronLeft, LayoutDashboard, LogOut, Menu, ShieldCheck, Users, KeyRound } from "lucide-react";
+import { BriefcaseBusiness, ChevronLeft, LayoutDashboard, LogOut, Menu, ShieldCheck, Users, KeyRound } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { cn } from "@/lib/utils";
+import watermarkUrl from "@/assets/osten-watermark.png";
 
 function userName(user) {
   return [user?.first_name, user?.last_name].filter(Boolean).join(" ") || user?.email || "Користувач";
@@ -46,10 +47,10 @@ export function AppLayout() {
       )}
 
       <aside className={cn(
-        "fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-outline bg-surface px-3.5 py-[18px] transition-transform lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0",
+        "fixed inset-y-0 left-0 z-40 flex w-62 flex-col border-r border-outline bg-surface px-3.5 py-4.5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0",
         mobileOpen ? "translate-x-0" : "-translate-x-full",
       )}>
-        <BrandLogo compact={collapsed} className={cn("px-2 pb-[22px] pt-1", collapsed && "justify-center px-0")} />
+        <BrandLogo compact={collapsed} className={cn("px-2 pb-5.5 pt-1", collapsed && "justify-center px-0")} />
 
         <nav aria-label="Основна навігація">
           <NavLink
@@ -63,10 +64,11 @@ export function AppLayout() {
               collapsed && "justify-center px-0",
             )}
           >
-            <LayoutDashboard className="size-[18px] shrink-0 text-lime" strokeWidth={1.8} />
+            <LayoutDashboard className="size-4.5 shrink-0 text-lime" strokeWidth={1.8} />
             {!collapsed && <span>Головна</span>}
           </NavLink>
           {hasPermission("users.view") && <NavItem to="/users" label="Співробітники" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={Users} />}
+          {hasPermission("clients.view") && <NavItem to="/clients" label="Клієнти" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={BriefcaseBusiness} />}
           {hasPermission("roles.manage") && <NavItem to="/settings/roles" label="Ролі та права" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={KeyRound} />}
         </nav>
 
@@ -93,7 +95,7 @@ export function AppLayout() {
               collapsed && "justify-center px-0",
             )}
           >
-            <ShieldCheck className={cn("size-[17px] shrink-0", !collapsed && "text-[#5f7f35]")} />
+            <ShieldCheck className={cn("size-4.25 shrink-0", !collapsed && "text-[#5f7f35]")} />
             {!collapsed && <span>Безпека</span>}
           </NavLink>
 
@@ -107,7 +109,7 @@ export function AppLayout() {
               collapsed && "justify-center px-0",
             )}
           >
-            <LogOut className="size-[17px]" />
+            <LogOut className="size-4.25" />
             {!collapsed && <span>{isLoggingOut ? "Виходимо…" : "Вийти"}</span>}
           </button>
 
@@ -119,14 +121,19 @@ export function AppLayout() {
               collapsed && "justify-center px-0",
             )}
           >
-            <ChevronLeft className={cn("size-[17px] transition-transform", collapsed && "rotate-180")} />
+            <ChevronLeft className={cn("size-4.25 transition-transform", collapsed && "rotate-180")} />
             {!collapsed && <span>Сховати меню</span>}
           </button>
         </div>
       </aside>
 
-      <div className="min-w-0">
-        <header className="flex min-h-[66px] items-center border-b border-outline bg-canvas px-3 sm:px-5 lg:hidden">
+      <div className="relative isolate min-w-0">
+        <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+          <div className="sticky top-0 h-screen overflow-hidden">
+            <img src={watermarkUrl} alt="" className="absolute left-1/2 top-1/2 w-[min(1100px,180vw)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.035] mix-blend-multiply" />
+          </div>
+        </div>
+        <header className="flex min-h-16.5 items-center border-b border-outline bg-canvas px-3 sm:px-5 lg:hidden">
           <button
             type="button"
             className="grid size-10 place-items-center rounded-xl border border-outline bg-surface"
@@ -136,7 +143,7 @@ export function AppLayout() {
             <Menu className="size-5" />
           </button>
         </header>
-        <main className="mx-auto w-full max-w-[1500px] px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+        <main className="relative z-10 mx-auto min-h-screen w-full max-w-375 px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
           <Outlet />
         </main>
       </div>
@@ -145,5 +152,5 @@ export function AppLayout() {
 }
 
 function NavItem({ to, label, collapsed, onClick, icon: Icon }) {
-  return <NavLink to={to} onClick={onClick} title={collapsed ? label : undefined} className={({ isActive }) => cn("mt-1 flex min-h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-semibold transition", isActive ? "bg-ink text-white" : "text-copy-muted hover:bg-canvas-soft hover:text-ink", collapsed && "justify-center px-0")}><Icon className="size-[18px] shrink-0 text-lime-dark" strokeWidth={1.8} />{!collapsed && <span>{label}</span>}</NavLink>;
+  return <NavLink to={to} onClick={onClick} title={collapsed ? label : undefined} className={({ isActive }) => cn("mt-1 flex min-h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-semibold transition", isActive ? "bg-ink text-white" : "text-copy-muted hover:bg-canvas-soft hover:text-ink", collapsed && "justify-center px-0")}><Icon className="size-4.5 shrink-0 text-lime-dark" strokeWidth={1.8} />{!collapsed && <span>{label}</span>}</NavLink>;
 }
