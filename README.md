@@ -80,6 +80,10 @@ Axios завжди використовує `withCredentials: true`. Backend в�
 - `/settings/roles/:roleId` — назва та повний набір дозволів ролі.
 - `/clients` — клієнтська база (`clients.view`) із серверним пошуком, фільтрами, сортуванням, пагінацією та архівом.
 - `/clients/:clientId` — картка клієнта, контактні особи, нотатки та архівування/відновлення.
+- `/projects` — проєкти фірми (`projects.view`), серверні фільтри, сортування та пагінація.
+- `/projects/:projectId` — картка проєкту з головною інформацією, нотатками та історією.
+- `/invoices` — рахунки за всіма проєктами (`projects.view` + `invoices.manage`).
+- `/projects?view=catalogs` — вбудовані налаштування практик і стадій (`projects.manage_catalogs`).
 - `/*` — сторінка 404.
 
 Захищений маршрут чекає завершення `/auth/me`, тому dashboard не відображається до перевірки сесії. Після login користувач повертається лише на раніше запитаний внутрішній маршрут.
@@ -120,10 +124,16 @@ Frontend використовує такі бізнес-endpoint-и віднос
 | Реєстр дозволів | `GET /permissions` |
 | Клієнти | `GET/POST /clients`, `GET/PATCH /clients/{id}`, `POST /clients/{id}/archive`, `POST /clients/{id}/restore` |
 | Контактні особи | `GET/POST /clients/{id}/contacts`, `PATCH/DELETE /clients/{id}/contacts/{contact_id}` |
+| Проєкти | `GET/POST /projects`, `GET/PATCH /projects/{id}`, `PATCH /projects/{id}/status`, archive/restore/history |
+| Нотатки проєкту | `GET/POST /projects/{id}/notes`, `PATCH/DELETE /projects/{id}/notes/{note_id}` |
+| Практики та стадії | `GET/POST/PATCH /project-practices`, `GET/POST/PATCH /project-stages` |
+| Рахунки | `GET/POST /projects/{id}/invoices`, `GET/PATCH/DELETE /projects/{id}/invoices/{invoice_id}` |
+| PDF рахунку | `GET /projects/{id}/invoices/{invoice_id}/pdf` |
+| Фінансова зведена інформація | `GET /projects/{id}/finance/summary` |
 
 Спискові API-адаптери приймають масив або обгортки `items`, `users`/`roles`/`permissions`, `data` та метадані `total`/`count`. Дозволи ніколи не задаються статичним production-списком: UI групує всі codes, повернуті реєстром backend, і має українські labels для відомих actions та безпечний fallback для нових.
 
-Під час реалізації backend і локальний OpenAPI на `127.0.0.1:8000` були недоступні. Тому шляхи та назви полів Clients, а також шлях реєстру дозволів (`/api/v1/permissions`), треба остаточно звірити з фактичним OpenAPI. API-адаптери підтримують прямі відповіді й типові обгортки `data`, `items`, `clients`, `contacts`.
+Під час реалізації backend і локальний OpenAPI на `127.0.0.1:8000` були недоступні. Тому шляхи, назви полів і query parameters Clients, Projects та Invoices, а також шлях реєстру дозволів (`/api/v1/permissions`), треба остаточно звірити з фактичним OpenAPI. API-адаптери підтримують прямі відповіді й типові resource-обгортки та списки `data`/`items`.
 
 ## Перевірка інтеграції з FastAPI
 

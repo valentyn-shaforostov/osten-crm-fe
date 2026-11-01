@@ -2,9 +2,28 @@ import { describe, expect, it } from "vitest";
 import { clientSchema, closeUkrainianOperatorCode, contactSchema, DEFAULT_PHONE_PREFIX, emptyToNull } from "@/features/clients/utils/clientValidation";
 
 describe("client validation", () => {
+  const optionalDetails = { tax_code: "", signatory: "", signatory_position: "", signatory_authority: "" };
+
   it("requires a backend client type code and name", () => {
-    expect(clientSchema.safeParse({ client_type: "", name: "", email: "", phone: "", responsible_user_id: "", notes: "" }).success).toBe(false);
-    expect(clientSchema.safeParse({ client_type: "legal_entity", name: "ТОВ Приклад", email: "office@example.com", phone: "", responsible_user_id: "", notes: "" }).success).toBe(true);
+    expect(clientSchema.safeParse({ ...optionalDetails, client_type: "", name: "", email: "", phone: "", responsible_user_id: "", notes: "" }).success).toBe(false);
+    expect(clientSchema.safeParse({ ...optionalDetails, client_type: "legal_entity", name: "ТОВ Приклад", email: "office@example.com", phone: "", responsible_user_id: "", notes: "" }).success).toBe(true);
+  });
+
+  it("accepts only 8 or 10 tax-code digits and preserves leading zeroes", () => {
+    const base = { ...optionalDetails, client_type: "legal_entity", name: "Клієнт", email: "", phone: "", responsible_user_id: "", notes: "" };
+    expect(clientSchema.parse({ ...base, tax_code: " 00112233 " }).tax_code).toBe("00112233");
+    expect(clientSchema.safeParse({ ...base, tax_code: "0011223344" }).success).toBe(true);
+    expect(clientSchema.safeParse({ ...base, tax_code: "123456789" }).success).toBe(false);
+    expect(clientSchema.safeParse({ ...base, tax_code: "0011А233" }).success).toBe(false);
+  });
+
+  it("trims signatory details and enforces their maximum lengths", () => {
+    const base = { ...optionalDetails, client_type: "individual", name: "Клієнт", email: "", phone: "", responsible_user_id: "", notes: "" };
+    const parsed = clientSchema.parse({ ...base, signatory: "  Іваненко Іван  ", signatory_position: "  Директор  ", signatory_authority: "  Статуту  " });
+    expect(parsed).toMatchObject({ signatory: "Іваненко Іван", signatory_position: "Директор", signatory_authority: "Статуту" });
+    expect(clientSchema.safeParse({ ...base, signatory: "а".repeat(256) }).success).toBe(false);
+    expect(clientSchema.safeParse({ ...base, signatory_position: "а".repeat(256) }).success).toBe(false);
+    expect(clientSchema.safeParse({ ...base, signatory_authority: "а".repeat(1001) }).success).toBe(false);
   });
 
   it("validates contacts and keeps the primary flag", () => {
@@ -17,7 +36,7 @@ describe("client validation", () => {
   });
 
   it("validates Ukrainian and alternative international phone formats", () => {
-    const base = { client_type: "individual", name: "Клієнт", email: "", responsible_user_id: "", notes: "" };
+    const base = { ...optionalDetails, client_type: "individual", name: "Клієнт", email: "", responsible_user_id: "", notes: "" };
     expect(clientSchema.parse({ ...base, phone: "+38 (067) 123-45-67" }).phone).toBe("+38 (067) 123-45-67");
     expect(clientSchema.safeParse({ ...base, phone: "+48 123 456 789" }).success).toBe(true);
     expect(clientSchema.safeParse({ ...base, phone: "+38 abc" }).success).toBe(false);
@@ -25,7 +44,7 @@ describe("client validation", () => {
   });
 
   it("treats the untouched default prefix as an empty optional phone", () => {
-    const result = clientSchema.parse({ client_type: "individual", name: "Клієнт", email: "", phone: DEFAULT_PHONE_PREFIX, responsible_user_id: "", notes: "" });
+    const result = clientSchema.parse({ ...optionalDetails, client_type: "individual", name: "Клієнт", email: "", phone: DEFAULT_PHONE_PREFIX, responsible_user_id: "", notes: "" });
     expect(emptyToNull(result).phone).toBeNull();
   });
 

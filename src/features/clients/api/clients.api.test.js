@@ -37,8 +37,8 @@ describe("clients API", () => {
       http.patch("*/api/v1/clients/c1/contacts/p1", async ({ request }) => { assertCsrf(request); return HttpResponse.json({ contact: { id: "p1", ...await request.json() } }); }),
       http.delete("*/api/v1/clients/c1/contacts/p1", ({ request }) => { assertCsrf(request); return new HttpResponse(null, { status: 204 }); }),
     );
-    await expect(clientsApi.createClient({ name: "Новий" })).resolves.toMatchObject({ id: "c1", name: "Новий" });
-    await expect(clientsApi.updateClient("c1", { name: "Змінений" })).resolves.toMatchObject({ name: "Змінений" });
+    await expect(clientsApi.createClient({ name: "Новий", tax_code: "00112233", signatory: "Іваненко Іван" })).resolves.toMatchObject({ id: "c1", name: "Новий", tax_code: "00112233", signatory: "Іваненко Іван" });
+    await expect(clientsApi.updateClient("c1", { signatory: null, signatory_position: null, signatory_authority: null })).resolves.toMatchObject({ signatory: null, signatory_position: null, signatory_authority: null });
     await expect(clientsApi.archiveClient("c1")).resolves.toMatchObject({ is_archived: true });
     await expect(clientsApi.restoreClient("c1")).resolves.toMatchObject({ is_archived: false });
     await expect(clientsApi.createClientContact("c1", { full_name: "Особа" })).resolves.toMatchObject({ id: "p1" });

@@ -41,4 +41,14 @@ describe("RBAC", () => {
     renderRoute("users.manage");
     expect(await screen.findByText("forbidden")).toBeInTheDocument();
   });
+
+  it("protects projects by dynamic permission rather than role code", async () => {
+    renderRoute("projects.view", { ...owner, role: { code: "lawyer" }, permissions: ["projects.view"] });
+    expect(await screen.findByText("member:denied:read-only")).toBeInTheDocument();
+  });
+
+  it("allows invoice settings with invoices.manage and without projects.view", async () => {
+    renderRoute("invoices.manage", { ...owner, role: { code: "accountant" }, permissions: ["invoices.manage"] });
+    expect(await screen.findByText("member:denied:read-only")).toBeInTheDocument();
+  });
 });

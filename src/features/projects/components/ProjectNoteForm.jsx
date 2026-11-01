@@ -1,0 +1,4 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+
+export function ProjectNoteForm({ note, isPending, onSubmit, onCancel }) { const [content, setContent] = useState(note?.content || note?.text || ""); const submit = async (event) => { event.preventDefault(); if (content.trim()) await onSubmit({ content: content.trim() }); }; return <form onSubmit={submit} className="space-y-3"><textarea autoFocus aria-label="Текст нотатки" className="min-h-28 w-full rounded-xl border border-outline bg-surface px-4 py-3 text-sm outline-none focus:border-ink" value={content} onChange={(event) => setContent(event.target.value)} maxLength={10000} /><div className="flex justify-end gap-2">{onCancel && <Button variant="outline" onClick={onCancel}>Скасувати</Button>}<Button type="submit" disabled={isPending || !content.trim()}>{isPending ? "Зберігаємо…" : note ? "Зберегти" : "Додати нотатку"}</Button></div></form>; }

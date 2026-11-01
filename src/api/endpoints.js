@@ -15,4 +15,9 @@ export const endpoints = {
   roles: "/roles",
   permissions: "/permissions",
   clients: "/clients",
+  projects: "/projects",
+  projectPractices: "/project-practices",
+  projectStages: "/project-stages",
+  invoices: "/invoices",
+  invoiceSettings: "/settings/invoices",
 };

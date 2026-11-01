@@ -1,0 +1,14 @@
+import { z } from "zod";
+
+const optionalText = (max) => z.string().max(max, `Не більше ${max} символів`);
+const ibanPattern = /^[A-Z]{2}[0-9]{2}[A-Z0-9]+$/;
+const iban = z.string().transform((value) => value.replace(/\s/g, "").toUpperCase()).refine((value) => !value || (value.length >= 15 && value.length <= 34 && ibanPattern.test(value)), "Введіть коректний IBAN (15–34 символи)");
+export const invoiceSettingsSchema = z.object({
+  issuer_name: optionalText(1000), issuer_code: z.string().refine((value) => !value || /^(?:\d{8}|\d{10})$/.test(value), "Код має містити 8 або 10 цифр"), issuer_address: optionalText(2000), issuer_phone: optionalText(50), issuer_email: z.string().max(255, "Не більше 255 символів").refine((value) => !value || z.email().safeParse(value).success, "Введіть коректний email"),
+  iban_UAH: iban, iban_USD: iban, iban_EUR: iban,
+  signatory: optionalText(1000), signatory_position: optionalText(255), signatory_authority: optionalText(1000), issuer_details: optionalText(10000), payment_UAH: optionalText(10000), payment_USD: optionalText(10000), payment_EUR: optionalText(10000),
+});
+
+export const emptyInvoiceSettings = { issuer_name: "", issuer_code: "", issuer_address: "", issuer_phone: "", issuer_email: "", iban_UAH: "", iban_USD: "", iban_EUR: "", signatory: "", signatory_position: "", signatory_authority: "", issuer_details: "", payment_UAH: "", payment_USD: "", payment_EUR: "" };
+export function settingsToForm(settings = {}) { return { ...emptyInvoiceSettings, issuer_name: settings.issuer_name || "", issuer_code: settings.issuer_code || "", issuer_address: settings.issuer_address || "", issuer_phone: settings.issuer_phone || "", issuer_email: settings.issuer_email || "", signatory: settings.signatory || "", signatory_position: settings.signatory_position || "", signatory_authority: settings.signatory_authority || "", issuer_details: settings.issuer_details || "", ...Object.fromEntries(["UAH", "USD", "EUR"].flatMap((currency) => [[`iban_${currency}`, settings.iban_by_currency?.[currency] || ""], [`payment_${currency}`, settings.payment_details?.[currency] || ""]])) }; }
+export function formToSettings(values) { const iban_by_currency = {}; const payment_details = {}; for (const currency of ["UAH", "USD", "EUR"]) { const ibanValue = values[`iban_${currency}`]?.replace(/\s/g, "").toUpperCase(); const paymentValue = values[`payment_${currency}`]; if (ibanValue) iban_by_currency[currency] = ibanValue; if (paymentValue) payment_details[currency] = paymentValue; } return { issuer_name: values.issuer_name, issuer_code: values.issuer_code, issuer_address: values.issuer_address, issuer_phone: values.issuer_phone, issuer_email: values.issuer_email, iban_by_currency, signatory: values.signatory, signatory_position: values.signatory_position, signatory_authority: values.signatory_authority, issuer_details: values.issuer_details, payment_details }; }

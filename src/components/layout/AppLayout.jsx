@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, ChevronLeft, LayoutDashboard, LogOut, Menu, ShieldCheck, Users, KeyRound } from "lucide-react";
+import { BriefcaseBusiness, ChevronLeft, FolderKanban, LayoutDashboard, LogOut, Menu, ReceiptText, Settings, ShieldCheck, Users, KeyRound } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/common/BrandLogo";
@@ -69,7 +69,10 @@ export function AppLayout() {
           </NavLink>
           {hasPermission("users.view") && <NavItem to="/users" label="Співробітники" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={Users} />}
           {hasPermission("clients.view") && <NavItem to="/clients" label="Клієнти" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={BriefcaseBusiness} />}
+          {hasPermission("projects.view") && <NavItem to="/projects" label="Проєкти" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={FolderKanban} />}
+          {hasPermission("projects.view") && hasPermission("invoices.manage") && <NavItem to="/invoices" label="Рахунки" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={ReceiptText} />}
           {hasPermission("roles.manage") && <NavItem to="/settings/roles" label="Ролі та права" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={KeyRound} />}
+          {hasPermission("invoices.manage") && <NavItem to="/settings/invoices" label="Налаштування" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={Settings} />}
         </nav>
 
         <div className="mt-auto space-y-1 border-t border-outline pt-3">

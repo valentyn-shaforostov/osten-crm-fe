@@ -16,7 +16,7 @@ export function useClientMutations() {
   const queryClient = useQueryClient();
   const refresh = async (client) => {
     await queryClient.invalidateQueries({ queryKey: clientQueryKeys.lists() });
-    if (client?.id) await queryClient.invalidateQueries({ queryKey: clientQueryKeys.detail(client.id) });
+    if (client?.id) { await queryClient.invalidateQueries({ queryKey: clientQueryKeys.detail(client.id) }); await queryClient.invalidateQueries({ queryKey: ["invoices"] }); await queryClient.invalidateQueries({ queryKey: ["invoice-acts"] }); }
   };
   return {
     create: useMutation({ mutationFn: api.createClient, onSuccess: refresh }),

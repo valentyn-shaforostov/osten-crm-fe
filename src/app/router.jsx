@@ -16,6 +16,10 @@ import { RolesPage } from "@/features/roles/pages/RolesPage";
 import { RoleDetailsPage } from "@/features/roles/pages/RoleDetailsPage";
 import { ClientsPage } from "@/features/clients/pages/ClientsPage";
 import { ClientDetailsPage } from "@/features/clients/pages/ClientDetailsPage";
+import { ProjectsPage } from "@/features/projects/pages/ProjectsPage";
+import { ProjectDetailsPage } from "@/features/projects/pages/ProjectDetailsPage";
+import { InvoicesPage } from "@/features/invoices/pages/InvoicesPage";
+import { InvoiceSettingsPage } from "@/features/settings/pages/InvoiceSettingsPage";
 
 export const router = createBrowserRouter([
   {
@@ -40,8 +44,12 @@ export const router = createBrowserRouter([
           { path: "/users/:userId", element: <ProtectedRoute permission="users.view"><UserDetailsPage /></ProtectedRoute> },
           { path: "/settings/roles", element: <ProtectedRoute permission="roles.manage"><RolesPage /></ProtectedRoute> },
           { path: "/settings/roles/:roleId", element: <ProtectedRoute permission="roles.manage"><RoleDetailsPage /></ProtectedRoute> },
+          { path: "/settings/invoices", element: <ProtectedRoute permission="invoices.manage"><InvoiceSettingsPage /></ProtectedRoute> },
           { path: "/clients", element: <ProtectedRoute permission="clients.view"><ClientsPage /></ProtectedRoute> },
           { path: "/clients/:clientId", element: <ProtectedRoute permission="clients.view"><ClientDetailsPage /></ProtectedRoute> },
+          { path: "/projects", element: <ProtectedRoute permission="projects.view"><ProjectsPage /></ProtectedRoute> },
+          { path: "/projects/:projectId", element: <ProtectedRoute permission="projects.view"><ProjectDetailsPage /></ProtectedRoute> },
+          { path: "/invoices", element: <ProtectedRoute permission="projects.view"><ProtectedRoute permission="invoices.manage"><InvoicesPage /></ProtectedRoute></ProtectedRoute> },
         ],
       },
     ],

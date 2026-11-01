@@ -1,7 +1,8 @@
-const resourceLabels = { users: "Співробітники", roles: "Ролі", clients: "Клієнти" };
+const resourceLabels = { users: "Співробітники", roles: "Ролі", clients: "Клієнти", projects: "Проєкти", invoices: "Рахунки та фінанси" };
 const actionLabels = {
   view: "Перегляд", create: "Створення", update: "Редагування",
   archive: "Архівування", restore: "Відновлення", manage: "Управління",
+  manage_catalogs: "Керування практиками та стадіями",
 };
 
 export function permissionCode(permission) {

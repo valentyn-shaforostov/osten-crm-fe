@@ -1,0 +1,2 @@
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+export function DeleteInvoiceActDialog({ open, isPending, onConfirm, onClose }) { return <ConfirmDialog open={open} title="Видалити акт?" description="Ви впевнені, що хочете видалити акт виконаних робіт? Акт буде видалено з активного обліку, а інформація про видалення збережеться в історії проєкту." confirmLabel="Видалити акт" danger isPending={isPending} onConfirm={onConfirm} onClose={onClose} />; }
