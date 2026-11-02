@@ -2,7 +2,7 @@ const resourceLabels = { users: "Співробітники", roles: "Ролі",
 const actionLabels = {
   view: "Перегляд", create: "Створення", update: "Редагування",
   archive: "Архівування", restore: "Відновлення", manage: "Управління",
-  manage_catalogs: "Керування практиками та стадіями",
+  manage_catalogs: "Керування практиками, тегами та стадіями",
 };
 
 export function permissionCode(permission) {
