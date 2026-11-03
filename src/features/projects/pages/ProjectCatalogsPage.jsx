@@ -40,7 +40,7 @@ function TagSection({ practice, onPractice, canDelete }) {
 }
 
 function Header({ title, label, disabled, onAdd }) { return <div className="flex items-center justify-between gap-3 border-b border-outline p-4"><h2 className="text-lg font-bold">{title}</h2><Button size="sm" disabled={disabled} onClick={onAdd}><Plus className="size-4" />{label}</Button></div>; }
-function NoticeBox({ notice }) { return <div className="p-4"><Notice kind={notice?.kind}>{notice?.text}</Notice></div>; }
+function NoticeBox({ notice }) { return notice?.text ? <div className="p-4"><Notice kind={notice.kind}>{notice.text}</Notice></div> : null; }
 function Icon({ label, onClick, children }) { return <Button size="icon" variant="ghost" aria-label={label} onClick={onClick}>{children}</Button>; }
 function Status({ item, feminine }) { return <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${item.is_active === false ? "bg-slate-200 text-copy-muted" : "bg-lime-soft"}`}>{item.is_active === false ? (feminine ? "Неактивна" : "Неактивний") : (feminine ? "Активна" : "Активний")}</span>; }
 function Body({ query, empty = "Записів ще немає", children }) { return query.isPending ? <BrandLoader label="Завантажуємо довідник…" /> : query.isError ? <p className="p-8 text-center text-sm text-danger">{errorMessage(query.error)}</p> : !query.data.items.length ? <p className="p-8 text-center text-sm text-copy-muted">{empty}</p> : <div className="divide-y divide-outline">{query.data.items.map(children)}</div>; }

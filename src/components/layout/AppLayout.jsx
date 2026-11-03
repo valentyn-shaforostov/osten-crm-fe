@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, ChevronLeft, FolderKanban, LayoutDashboard, LogOut, Menu, ReceiptText, Settings, ShieldCheck, Users, KeyRound } from "lucide-react";
+import { BriefcaseBusiness, ChevronLeft, FolderKanban, LayoutDashboard, LogOut, Menu, ReceiptText, Settings, ShieldCheck, Users, KeyRound, UserRoundSearch } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/common/BrandLogo";
@@ -69,6 +69,7 @@ export function AppLayout() {
           </NavLink>
           {hasPermission("users.view") && <NavItem to="/users" label="Співробітники" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={Users} />}
           {hasPermission("clients.view") && <NavItem to="/clients" label="Клієнти" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={BriefcaseBusiness} />}
+          {hasPermission("leads.view") && <NavItem to="/leads" label="Потенційні клієнти" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={UserRoundSearch} />}
           {hasPermission("projects.view") && <NavItem to="/projects" label="Проєкти" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={FolderKanban} />}
           {hasPermission("projects.view") && hasPermission("invoices.manage") && <NavItem to="/invoices" label="Рахунки" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={ReceiptText} />}
           {hasPermission("roles.manage") && <NavItem to="/settings/roles" label="Ролі та права" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={KeyRound} />}
@@ -146,7 +147,7 @@ export function AppLayout() {
             <Menu className="size-5" />
           </button>
         </header>
-        <main className="relative z-10 mx-auto min-h-screen w-full max-w-375 px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+        <main className="relative z-10 min-h-screen w-full max-w-none px-4 py-7 sm:px-6 lg:px-[clamp(2rem,3vw,4rem)] lg:py-9 2xl:px-[clamp(3rem,4vw,6rem)]">
           <Outlet />
         </main>
       </div>

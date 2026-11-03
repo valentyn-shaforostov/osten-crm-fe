@@ -7,6 +7,16 @@ export const PROJECT_STATUSES = {
 
 export const PROJECT_STATUS_OPTIONS = Object.entries(PROJECT_STATUSES).map(([value, label]) => ({ value, label }));
 
+export const PROJECT_STATUS_STYLES = {
+  new: "bg-lime-soft text-ink",
+  in_progress: "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200",
+  suspended: "bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200",
+  completed: "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200",
+};
+
+export function projectStatusLabel(status) { return PROJECT_STATUSES[status] || status || "Не вказано"; }
+export function projectStatusStyle(status) { return PROJECT_STATUS_STYLES[status] || "bg-slate-100 text-copy-muted"; }
+
 export function personName(person) {
   return [person?.first_name, person?.last_name].filter(Boolean).join(" ") || person?.full_name || person?.email || "—";
 }

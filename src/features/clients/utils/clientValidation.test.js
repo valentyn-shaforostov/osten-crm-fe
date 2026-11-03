@@ -9,12 +9,14 @@ describe("client validation", () => {
     expect(clientSchema.safeParse({ ...optionalDetails, client_type: "legal_entity", name: "ТОВ Приклад", email: "office@example.com", phone: "", responsible_user_id: "", notes: "" }).success).toBe(true);
   });
 
-  it("accepts only 8 or 10 tax-code digits and preserves leading zeroes", () => {
-    const base = { ...optionalDetails, client_type: "legal_entity", name: "Клієнт", email: "", phone: "", responsible_user_id: "", notes: "" };
-    expect(clientSchema.parse({ ...base, tax_code: " 00112233 " }).tax_code).toBe("00112233");
-    expect(clientSchema.safeParse({ ...base, tax_code: "0011223344" }).success).toBe(true);
-    expect(clientSchema.safeParse({ ...base, tax_code: "123456789" }).success).toBe(false);
-    expect(clientSchema.safeParse({ ...base, tax_code: "0011А233" }).success).toBe(false);
+  it("validates ЄДРПОУ for legal entities and РНОКПП for individuals and sole proprietors", () => {
+    const base = { ...optionalDetails, name: "Клієнт", email: "", phone: "", responsible_user_id: "", notes: "" };
+    expect(clientSchema.parse({ ...base, client_type: "legal_entity", tax_code: " 00112233 " }).tax_code).toBe("00112233");
+    expect(clientSchema.safeParse({ ...base, client_type: "legal_entity", tax_code: "0011223344" }).success).toBe(false);
+    expect(clientSchema.safeParse({ ...base, client_type: "individual", tax_code: "0011223344" }).success).toBe(true);
+    expect(clientSchema.safeParse({ ...base, client_type: "sole_proprietor", tax_code: "0011223344" }).success).toBe(true);
+    expect(clientSchema.safeParse({ ...base, client_type: "individual", tax_code: "00112233" }).success).toBe(false);
+    expect(clientSchema.safeParse({ ...base, client_type: "legal_entity", tax_code: "0011А233" }).success).toBe(false);
   });
 
   it("trims signatory details and enforces their maximum lengths", () => {

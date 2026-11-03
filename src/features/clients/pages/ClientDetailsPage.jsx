@@ -13,7 +13,7 @@ import { ClientForm } from "@/features/clients/components/ClientForm";
 import { ClientNotes } from "@/features/clients/components/ClientNotes";
 import { Status } from "@/features/clients/components/ClientsTable";
 import { userDisplayName } from "@/features/clients/utils/clientDisplay";
-import { CLIENT_TYPES } from "@/features/clients/constants/clientTypes";
+import { CLIENT_TYPES, clientTaxCodeLabel } from "@/features/clients/constants/clientTypes";
 import { useClient, useClientMutations } from "@/features/clients/hooks/useClients";
 import { useUsers } from "@/features/users/hooks/useUsers";
 import { errorMessage, formatDate } from "@/lib/api-data";
@@ -38,7 +38,7 @@ export function ClientDetailsPage() {
       <ClientTab active={activeTab === "contacts"} onClick={() => selectTab("contacts")}>Контактні особи</ClientTab>
     </nav>
     {activeTab === "main" ? <div className="space-y-5" role="tabpanel">
-      <Card><dl className="grid gap-px overflow-hidden rounded-[18px] bg-outline sm:grid-cols-2 lg:grid-cols-3"><Detail label="ПІБ / Найменування" value={client.name} /><Detail label="Код ЄДРПОУ / РНОКПП" value={client.tax_code} /><Detail label="Тип клієнта" value={CLIENT_TYPES[client.client_type] || client.client_type} /><Detail label="Відповідальний" value={client.responsible_user ? `${userDisplayName(client.responsible_user)}${client.responsible_user.is_active === false ? " (неактивний)" : ""}` : client.responsible_user_name} /><Detail label="Email" value={client.email} /><Detail label="Телефон" value={client.phone} /><Detail label="Дата створення" value={formatDate(client.created_at)} /><Detail label="Остання зміна" value={formatDate(client.updated_at)} /></dl></Card>
+      <Card><dl className="grid gap-px overflow-hidden rounded-[18px] bg-outline sm:grid-cols-2 lg:grid-cols-3"><Detail label="ПІБ / Найменування" value={client.name} /><Detail label={clientTaxCodeLabel(client.client_type)} value={client.tax_code} /><Detail label="Тип клієнта" value={CLIENT_TYPES[client.client_type] || client.client_type} /><Detail label="Відповідальний" value={client.responsible_user ? `${userDisplayName(client.responsible_user)}${client.responsible_user.is_active === false ? " (неактивний)" : ""}` : client.responsible_user_name} /><Detail label="Email" value={client.email} /><Detail label="Телефон" value={client.phone} /><Detail label="Дата створення" value={formatDate(client.created_at)} /><Detail label="Остання зміна" value={formatDate(client.updated_at)} /></dl></Card>
       <Card className="p-5"><h2 className="text-lg font-bold">Підписант</h2><dl className="mt-4 grid gap-4 sm:grid-cols-2"><SignerDetail label="ПІБ підписанта" value={client.signatory} /><SignerDetail label="Посада підписанта" value={client.signatory_position} /><SignerDetail className="sm:col-span-2" label="Підстава повноважень" value={client.signatory_authority} /></dl></Card>
       <ClientNotes client={client} canUpdate={canUpdate} updateMutation={mutations.update} />
     </div> : <div role="tabpanel"><ClientContacts clientId={client.id} canUpdate={canUpdate} /></div>}

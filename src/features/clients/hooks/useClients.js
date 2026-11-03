@@ -9,7 +9,7 @@ export const clientQueryKeys = {
   contacts: (id) => ["clients", id, "contacts"],
 };
 
-export function useClients(filters) { return useQuery({ queryKey: clientQueryKeys.list(filters), queryFn: () => api.getClients(filters) }); }
+export function useClients(filters, options = {}) { return useQuery({ queryKey: clientQueryKeys.list(filters), queryFn: () => api.getClients(filters), ...options }); }
 export function useClient(id) { return useQuery({ queryKey: clientQueryKeys.detail(id), queryFn: () => api.getClient(id), enabled: Boolean(id) }); }
 
 export function useClientMutations() {

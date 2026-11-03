@@ -1,0 +1,21 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import * as api from "@/features/leads/api/leads.api";
+import { projectKeys } from "@/features/projects/hooks/useProjects";
+import { clientQueryKeys } from "@/features/clients/hooks/useClients";
+
+export const leadKeys = { all: ["leads"], lists: () => ["leads", "list"], list: (filters) => ["leads", "list", filters], detail: (id) => ["leads", "detail", id], notesRoot: (id) => ["leads", id, "notes"], notes: (id, params) => ["leads", id, "notes", params], historyRoot: (id) => ["leads", id, "history"], history: (id, params) => ["leads", id, "history", params], conversion: (id) => ["leads", id, "conversion"], matches: (id) => ["leads", id, "conversion", "client-matches"], catalogs: (type, params) => ["leads", "catalogs", type, params] };
+export const useLeads = (filters) => useQuery({ queryKey: leadKeys.list(filters), queryFn: () => api.getLeads(filters) });
+export const useLead = (id) => useQuery({ queryKey: leadKeys.detail(id), queryFn: () => api.getLead(id), enabled: Boolean(id) });
+export const useLeadNotes = (id, params = { page: 1, page_size: 100 }) => useQuery({ queryKey: leadKeys.notes(id, params), queryFn: () => api.getNotes(id, params), enabled: Boolean(id) });
+export const useLeadHistory = (id, params) => useQuery({ queryKey: leadKeys.history(id, params), queryFn: () => api.getHistory(id, params), enabled: Boolean(id) });
+export const useLeadConversion = (id) => useQuery({ queryKey: leadKeys.conversion(id), queryFn: () => api.getConversion(id), enabled: Boolean(id) });
+export const useClientMatches = (id, enabled) => useQuery({ queryKey: leadKeys.matches(id), queryFn: () => api.getClientMatches(id), enabled: Boolean(id && enabled) });
+export const useLeadCatalog = (type, params = { page_size: 200, sort: "sort_order", order: "asc" }) => useQuery({ queryKey: leadKeys.catalogs(type, params), queryFn: () => api.getCatalog(type, params) });
+
+export function useLeadMutations(id) { const qc = useQueryClient(); const refresh = async () => { await qc.invalidateQueries({ queryKey: leadKeys.lists() }); if (id) { await qc.invalidateQueries({ queryKey: leadKeys.detail(id) }); await qc.invalidateQueries({ queryKey: leadKeys.historyRoot(id) }); } }; return {
+  create: useMutation({ mutationFn: api.createLead, onSuccess: () => qc.invalidateQueries({ queryKey: leadKeys.lists() }) }),
+  update: useMutation({ mutationFn: (data) => api.updateLead(id, data), onSuccess: refresh }), stage: useMutation({ mutationFn: (stageId) => api.changeLeadStage(id, stageId), onSuccess: refresh }), status: useMutation({ mutationFn: (data) => api.changeLeadStatus(id, data), onSuccess: refresh }), assign: useMutation({ mutationFn: (userId) => api.assignLead(id, userId), onSuccess: refresh }), archive: useMutation({ mutationFn: () => api.archiveLead(id), onSuccess: refresh }), restore: useMutation({ mutationFn: () => api.restoreLead(id), onSuccess: refresh }),
+  addNote: useMutation({ mutationFn: (data) => api.createNote(id, data), onSuccess: async () => { await qc.invalidateQueries({ queryKey: leadKeys.notesRoot(id) }); await qc.invalidateQueries({ queryKey: leadKeys.historyRoot(id) }); } }), editNote: useMutation({ mutationFn: ({ noteId, data }) => api.updateNote(id, noteId, data), onSuccess: () => qc.invalidateQueries({ queryKey: leadKeys.notesRoot(id) }) }), deleteNote: useMutation({ mutationFn: (noteId) => api.deleteNote(id, noteId), onSuccess: async () => { await qc.invalidateQueries({ queryKey: leadKeys.notesRoot(id) }); await qc.invalidateQueries({ queryKey: leadKeys.historyRoot(id) }); } }),
+  convert: useMutation({ mutationFn: (data) => api.convertLead(id, data), onSuccess: async () => { await refresh(); await qc.invalidateQueries({ queryKey: leadKeys.conversion(id) }); await qc.invalidateQueries({ queryKey: clientQueryKeys.all }); await qc.invalidateQueries({ queryKey: projectKeys.all }); } }),
+}; }
+export function useLeadCatalogMutations(type) { const qc = useQueryClient(); const refresh = () => qc.invalidateQueries({ queryKey: ["leads", "catalogs", type] }); return { create: useMutation({ mutationFn: (data) => api.createCatalogItem(type, data), onSuccess: refresh }), update: useMutation({ mutationFn: ({ id, data }) => api.updateCatalogItem(type, id, data), onSuccess: refresh }) }; }
