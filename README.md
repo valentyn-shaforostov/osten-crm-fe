@@ -86,6 +86,8 @@ Axios завжди використовує `withCredentials: true`. Backend в�
 Conversion payload передає вибір клієнта у вкладеному об’єкті `client`: `{ mode: "existing", existing_client_id }` для наявного клієнта або `{ mode: "create", data }` для створення нового. Дані проєкту передаються окремим об’єктом `project`; frontend не виконує окремі запити створення клієнта, контактів чи проєкту.
 - `/projects` — проєкти фірми (`projects.view`), серверні фільтри, сортування та пагінація.
 - `/projects/:projectId` — картка проєкту з головною інформацією, нотатками та історією.
+- `/tasks` — робочий список завдань із швидкими представленнями, серверними фільтрами, пошуком, сортуванням і пагінацією.
+- `/tasks/:taskId` — картка завдання з чек-листом, коментарями, обліком часу, історією та архівом.
 - `/invoices` — рахунки за всіма проєктами (`projects.view` + `invoices.manage`).
 - `/projects?view=catalogs` — вбудовані налаштування практик і стадій (`projects.manage_catalogs`).
 - `/*` — сторінка 404.
@@ -136,6 +138,10 @@ Frontend використовує такі бізнес-endpoint-и віднос
 | Рахунки | `GET/POST /projects/{id}/invoices`, `GET/PATCH/DELETE /projects/{id}/invoices/{invoice_id}` |
 | PDF рахунку | `GET /projects/{id}/invoices/{invoice_id}/pdf` |
 | Фінансова зведена інформація | `GET /projects/{id}/finance/summary` |
+| Завдання | `GET/POST /tasks`, `GET/PATCH /tasks/{id}`, окремі status/assignee/archive/restore/history операції |
+| Чек-лист і коментарі | task-scoped endpoint-и `/tasks/{id}/checklist` та `/tasks/{id}/comments` |
+| Облік часу | `/tasks/{id}/time-entries`, `/time-entries/{id}`, `/time-tracking/active`, `/time-tracking/start`, `/time-tracking/{id}/stop` |
+| Dashboard і календарні дані | `/tasks/dashboard`, `/tasks/calendar` |
 
 Спискові API-адаптери приймають масив або обгортки `items`, `users`/`roles`/`permissions`, `data` та метадані `total`/`count`. Дозволи ніколи не задаються статичним production-списком: UI групує всі codes, повернуті реєстром backend, і має українські labels для відомих actions та безпечний fallback для нових.
 

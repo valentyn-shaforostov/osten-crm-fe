@@ -1,0 +1,18 @@
+import { Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useTaskComments, useTaskMutations } from "@/features/tasks/hooks/useTasks";
+import { personName } from "@/features/tasks/utils/taskLabels";
+import { useUsers } from "@/features/users/hooks/useUsers";
+import { formatDate, errorMessage } from "@/lib/api-data";
+
+export function TaskComments({ taskId, editable }) {
+  const { user, hasPermission } = useAuth(); const query = useTaskComments(taskId); const mutations = useTaskMutations(taskId); const users = useUsers({ page: 1, page_size: 100 }).data?.items || []; const [text, setText] = useState(""); const [editing, setEditing] = useState(null); const [deleting, setDeleting] = useState(null); const [error, setError] = useState(""); const comments = query.data?.items || [];
+  const run = async (action) => { setError(""); try { await action(); } catch (exception) { setError(errorMessage(exception)); } };
+  const author = (comment) => users.find((entry) => String(entry.id) === String(comment.author_id)); const canManage = (comment) => String(comment.author_id) === String(user?.id) || hasPermission("tasks.manage_comments");
+  const add = () => run(async () => { await mutations.addComment.mutateAsync(text.trim()); setText(""); });
+  return <div className="space-y-4">{error && <p className="text-sm text-danger">{error}</p>}{query.isPending ? <p className="text-sm text-copy-muted">Завантажуємо коментарі…</p> : !comments.length ? <p className="text-sm text-copy-muted">Коментарів ще немає</p> : comments.map((comment) => <article key={comment.id} className="rounded-xl border border-outline p-4"><div className="flex items-start justify-between gap-3"><div><b className="text-sm">{personName(author(comment))}</b><p className="text-xs text-copy-muted">{formatDate(comment.created_at)}{comment.updated_at !== comment.created_at ? " · редаговано" : ""}</p></div>{editable && canManage(comment) && <div className="flex gap-2"><button aria-label="Редагувати" onClick={() => setEditing({ id: comment.id, text: comment.text })}><Pencil className="size-4" /></button><button aria-label="Видалити" onClick={() => setDeleting(comment)}><Trash2 className="size-4 text-danger" /></button></div>}</div>{editing?.id === comment.id ? <div className="mt-3 flex gap-2"><Input value={editing.text} onChange={(event) => setEditing({ ...editing, text: event.target.value })} /><Button disabled={!editing.text.trim()} onClick={() => run(async () => { await mutations.updateComment.mutateAsync({ commentId: comment.id, text: editing.text.trim() }); setEditing(null); })}>Зберегти</Button></div> : <p className="mt-3 whitespace-pre-wrap text-sm">{comment.text}</p>}</article>)}{editable && <div className="space-y-2"><textarea className="min-h-24 w-full rounded-xl border border-outline bg-surface px-4 py-3 text-sm" value={text} onChange={(event) => setText(event.target.value)} placeholder="Написати коментар" /><Button disabled={!text.trim() || mutations.addComment.isPending} onClick={add}>Додати коментар</Button></div>}<ConfirmDialog open={Boolean(deleting)} title="Видалити коментар?" description="Коментар буде видалено згідно з правилами зберігання backend." confirmLabel="Видалити" danger onClose={() => setDeleting(null)} onConfirm={() => run(async () => { await mutations.deleteComment.mutateAsync(deleting.id); setDeleting(null); })} /></div>;
+}

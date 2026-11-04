@@ -1,9 +1,10 @@
-const resourceLabels = { users: "Співробітники", roles: "Ролі", clients: "Клієнти", leads: "Потенційні клієнти", projects: "Проєкти", invoices: "Рахунки та фінанси" };
+const resourceLabels = { users: "Співробітники", roles: "Ролі", clients: "Клієнти", leads: "Потенційні клієнти", projects: "Проєкти", invoices: "Рахунки та фінанси", tasks: "Завдання" };
 const actionLabels = {
   view: "Перегляд", create: "Створення", update: "Редагування",
   archive: "Архівування", restore: "Відновлення", manage: "Управління",
   manage_catalogs: "Керування практиками, тегами та стадіями",
   change_stage: "Зміна етапу", change_status: "Зміна статусу", assign: "Призначення відповідального", convert: "Конвертація",
+  view_all: "Перегляд усіх", comment: "Коментування", manage_comments: "Керування коментарями", manage_checklist: "Керування чек-листом", track_time: "Облік часу",
 };
 
 export function permissionCode(permission) {

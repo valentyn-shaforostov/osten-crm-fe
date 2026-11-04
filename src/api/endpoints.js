@@ -24,5 +24,6 @@ export const endpoints = {
   projectPracticeTags: "/project-practice-tags",
   projectStages: "/project-stages",
   invoices: "/invoices",
+  tasks: "/tasks",
   invoiceSettings: "/settings/invoices",
 };

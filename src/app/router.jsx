@@ -22,6 +22,10 @@ import { InvoicesPage } from "@/features/invoices/pages/InvoicesPage";
 import { InvoiceSettingsPage } from "@/features/settings/pages/InvoiceSettingsPage";
 import { LeadsPage } from "@/features/leads/pages/LeadsPage";
 import { LeadDetailsPage } from "@/features/leads/pages/LeadDetailsPage";
+import { TasksPage } from "@/features/tasks/pages/TasksPage";
+import { TaskDetailsPage } from "@/features/tasks/pages/TaskDetailsPage";
+import { TasksRoute } from "@/features/tasks/components/TasksRoute";
+import { ActivitiesPage } from "@/features/activities/pages/ActivitiesPage";
 
 export const router = createBrowserRouter([
   {
@@ -53,6 +57,9 @@ export const router = createBrowserRouter([
           { path: "/leads/:leadId", element: <ProtectedRoute permission="leads.view"><LeadDetailsPage /></ProtectedRoute> },
           { path: "/projects", element: <ProtectedRoute permission="projects.view"><ProjectsPage /></ProtectedRoute> },
           { path: "/projects/:projectId", element: <ProtectedRoute permission="projects.view"><ProjectDetailsPage /></ProtectedRoute> },
+          { path: "/tasks", element: <TasksRoute><TasksPage /></TasksRoute> },
+          { path: "/tasks/:taskId", element: <TasksRoute><TaskDetailsPage /></TasksRoute> },
+          { path: "/activities", element: <ProtectedRoute permission="tasks.track_time"><ActivitiesPage /></ProtectedRoute> },
           { path: "/invoices", element: <ProtectedRoute permission="projects.view"><ProtectedRoute permission="invoices.manage"><InvoicesPage /></ProtectedRoute></ProtectedRoute> },
         ],
       },

@@ -1,0 +1,15 @@
+import { Link } from "react-router-dom";
+import { BrandLoader } from "@/components/common/BrandLoader";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ActivityDurationDisplay } from "@/features/tasks/components/ActivityDurationDisplay";
+import { activityProject, activityTask } from "@/features/activities/utils/activity";
+import { errorMessage, formatDate } from "@/lib/api-data";
+
+export function ActivityTable({ query, page, pageSize, onPage }) {
+  if (query.isPending) return <Card><BrandLoader label="Завантажуємо активності…" /></Card>;
+  if (query.isError) return <Card className="p-10 text-center"><p className="text-danger">{errorMessage(query.error, "Не вдалося завантажити активності")}</p><Button className="mt-4" variant="outline" onClick={() => query.refetch()}>Повторити</Button></Card>;
+  const entries = query.data?.items || []; const pages = Math.max(1, Math.ceil((query.data?.total || 0) / pageSize));
+  if (!entries.length) return <Card className="p-12 text-center text-sm text-copy-muted">За вибраний період активностей немає</Card>;
+  return <Card className="overflow-hidden"><div className="overflow-x-auto"><table className="w-full min-w-[1020px] text-left text-sm"><thead className="border-b border-outline bg-canvas-soft/60 text-xs uppercase text-copy-muted"><tr>{["Дата", "Проєкт", "Завдання", "Опис", "Тривалість", "Десяткові години", "Оплачуваний", "Дії"].map((label) => <th key={label} className="px-4 py-3 font-semibold">{label}</th>)}</tr></thead><tbody>{entries.map((entry) => { const project = activityProject(entry); const task = activityTask(entry); return <tr key={entry.id} className="border-b border-outline last:border-0"><td className="whitespace-nowrap px-4 py-3">{formatDate(entry.started_at || entry.activity_date)}</td><td className="px-4 py-3">{project?.id ? <Link className="font-semibold hover:underline" to={`/projects/${project.id}`}>{project.name || project.project_number}</Link> : "Без проєкту"}</td><td className="px-4 py-3">{task?.id ? <Link className="hover:underline" to={`/tasks/${task.id}`}>{task.title || task.name || task.task_number}</Link> : "Без завдання"}</td><td className="max-w-72 px-4 py-3"><p className="line-clamp-3 whitespace-pre-wrap break-words">{entry.description || "—"}</p></td><td className="px-4 py-3"><ActivityDurationDisplay seconds={entry.duration_seconds || 0} compact /></td><td className="whitespace-nowrap px-4 py-3">{entry.duration_seconds >= 0 ? <ActivityDurationDisplay seconds={entry.duration_seconds || 0} /> : "—"}</td><td className="px-4 py-3">{entry.is_billable ? "Так" : "Ні"}</td><td className="px-4 py-3">—</td></tr>; })}</tbody></table></div>{query.data.total > pageSize && <div className="flex items-center justify-end gap-3 border-t border-outline p-4"><Button size="sm" variant="outline" disabled={page <= 1} onClick={() => onPage(page - 1)}>Назад</Button><span className="text-xs text-copy-muted">{page} / {pages}</span><Button size="sm" variant="outline" disabled={page >= pages} onClick={() => onPage(page + 1)}>Далі</Button></div>}</Card>;
+}
