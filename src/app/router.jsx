@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
@@ -26,6 +26,12 @@ import { TasksPage } from "@/features/tasks/pages/TasksPage";
 import { TaskDetailsPage } from "@/features/tasks/pages/TaskDetailsPage";
 import { TasksRoute } from "@/features/tasks/components/TasksRoute";
 import { ActivitiesPage } from "@/features/activities/pages/ActivitiesPage";
+import { EventsPage } from "@/features/events/pages/EventsPage";
+import { EventDetailsPage } from "@/features/events/pages/EventDetailsPage";
+import { EventsRoute } from "@/features/events/components/EventsRoute";
+import { EventTypesPage } from "@/features/events/pages/EventTypesPage";
+import { CalendarPage } from "@/features/calendar/pages/CalendarPage";
+import { CalendarRoute } from "@/features/calendar/components/CalendarRoute";
 
 export const router = createBrowserRouter([
   {
@@ -60,6 +66,11 @@ export const router = createBrowserRouter([
           { path: "/tasks", element: <TasksRoute><TasksPage /></TasksRoute> },
           { path: "/tasks/:taskId", element: <TasksRoute><TaskDetailsPage /></TasksRoute> },
           { path: "/activities", element: <ProtectedRoute permission="tasks.track_time"><ActivitiesPage /></ProtectedRoute> },
+          { path: "/events", element: <EventsRoute><EventsPage /></EventsRoute> },
+          { path: "/events/:eventId", element: <EventsRoute><EventDetailsPage /></EventsRoute> },
+          { path: "/calendar", element: <CalendarRoute><CalendarPage /></CalendarRoute> },
+          { path: "/settings/events/types", element: <ProtectedRoute permission="events.manage_catalogs"><EventTypesPage /></ProtectedRoute> },
+          { path: "/settings/event-types", element: <Navigate to="/settings/events/types" replace /> },
           { path: "/invoices", element: <ProtectedRoute permission="projects.view"><ProtectedRoute permission="invoices.manage"><InvoicesPage /></ProtectedRoute></ProtectedRoute> },
         ],
       },

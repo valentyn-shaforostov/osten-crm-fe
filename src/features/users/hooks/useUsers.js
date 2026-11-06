@@ -3,7 +3,7 @@ import * as usersApi from "@/features/users/api/users.api";
 import { authQueryKey } from "@/features/auth/hooks/useAuth";
 
 export const userKeys = { all: ["users"], list: (filters) => ["users", filters], detail: (id) => ["users", id] };
-export function useUsers(filters) { return useQuery({ queryKey: userKeys.list(filters), queryFn: () => usersApi.getUsers(filters) }); }
+export function useUsers(filters, options = {}) { return useQuery({ queryKey: userKeys.list(filters), queryFn: () => usersApi.getUsers(filters), ...options }); }
 export function useUser(id) { return useQuery({ queryKey: userKeys.detail(id), queryFn: () => usersApi.getUser(id), enabled: Boolean(id) }); }
 
 export function useUserMutations() {

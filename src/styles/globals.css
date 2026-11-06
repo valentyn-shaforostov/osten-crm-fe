@@ -18,6 +18,18 @@
   --color-danger: #c8453b;
 }
 
+/* Поточний час у календарі використовує фірмовий зелений акцент OSTEN. */
+[aria-label^="Поточний час"] .bg-danger {
+  background-color: var(--color-lime-dark);
+}
+
+/* Події календаря та їх drag-preview у фірмовій палітрі OSTEN. */
+.border-slate-400.bg-slate-200.text-slate-900 {
+  border-color: color-mix(in srgb, var(--color-lime-dark) 70%, transparent);
+  background-color: color-mix(in srgb, var(--color-lime) 38%, white);
+  color: var(--color-ink);
+}
+
 @layer base {
   * { border-color: theme(--color-slate-200); }
   html { color-scheme: light; }

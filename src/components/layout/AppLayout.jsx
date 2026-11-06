@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, CheckSquare2, ChevronLeft, Clock3, FolderKanban, LayoutDashboard, LogOut, Menu, ReceiptText, Settings, ShieldCheck, Users, KeyRound, UserRoundSearch } from "lucide-react";
+import { BriefcaseBusiness, CalendarClock, CalendarDays, CheckSquare2, ChevronLeft, Clock3, FolderKanban, LayoutDashboard, LogOut, Menu, ReceiptText, Settings, ShieldCheck, Users, KeyRound, UserRoundSearch } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/common/BrandLogo";
@@ -78,10 +78,12 @@ export function AppLayout() {
           {hasPermission("leads.view") && <NavItem to="/leads" label="Потенційні клієнти" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={UserRoundSearch} />}
           {hasPermission("projects.view") && <NavItem to="/projects" label="Проєкти" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={FolderKanban} />}
           {(hasPermission("tasks.view") || hasPermission("tasks.view_all")) && <NavItem to="/tasks" label="Завдання" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={CheckSquare2} />}
+          {(hasPermission("events.view") || hasPermission("events.view_all")) && <NavItem to="/events" label="Події" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={CalendarClock} />}
+          {(hasPermission("tasks.view") || hasPermission("tasks.view_all") || hasPermission("events.view") || hasPermission("events.view_all")) && <NavItem to="/calendar" label="Календар" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={CalendarDays} />}
           {hasPermission("tasks.track_time") && <NavItem to="/activities" label="Активності" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={Clock3} />}
           {hasPermission("projects.view") && hasPermission("invoices.manage") && <NavItem to="/invoices" label="Рахунки" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={ReceiptText} />}
           {hasPermission("roles.manage") && <NavItem to="/settings/roles" label="Ролі та права" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={KeyRound} />}
-          {hasPermission("invoices.manage") && <NavItem to="/settings/invoices" label="Налаштування" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={Settings} />}
+          {(hasPermission("invoices.manage") || hasPermission("events.manage_catalogs")) && <NavItem to={hasPermission("invoices.manage") ? "/settings/invoices" : "/settings/events/types"} label="Налаштування" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={Settings} />}
         </nav>
 
         <div className="mt-auto space-y-1 border-t border-outline pt-3">

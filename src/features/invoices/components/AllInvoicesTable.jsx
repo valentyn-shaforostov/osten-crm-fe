@@ -12,7 +12,7 @@ export function AllInvoicesTable({ invoices, downloadingId, markingPaidId, onVie
 
   return <div className="overflow-x-auto">
     <table className="w-full min-w-[900px] text-left text-[11px] sm:text-xs lg:min-w-[1120px] lg:text-sm xl:min-w-[1360px]">
-      <thead className="border-b border-outline bg-canvas-soft/60 text-[10px] uppercase text-copy-muted sm:text-[11px] lg:text-xs">
+      <thead className="border-b border-outline bg-canvas-soft/60 text-[10px] text-copy-muted sm:text-[11px] lg:text-xs">
         <tr>
           {["Номер рахунку", "Проєкт", "Клієнт", "Дата виставлення", "Термін оплати", "Сума", "Оплачено", "Залишок", "Валюта", "Статус", "Дії"].map((item) => <th key={item} className={`${cellClass} font-semibold`}>{item}</th>)}
         </tr>

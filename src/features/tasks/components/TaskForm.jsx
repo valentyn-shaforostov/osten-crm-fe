@@ -13,11 +13,11 @@ import { taskPayload, taskSchema } from "@/features/tasks/utils/taskValidation";
 
 function localDateTime(value) { if (!value) return ""; const date = new Date(value); return Number.isNaN(date.getTime()) ? "" : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
 
-export function TaskForm({ task, initialProject, onSubmit, onCancel, isPending }) {
+export function TaskForm({ task, initialProject, initialDueAt, onSubmit, onCancel, isPending }) {
   const { user, hasPermission } = useAuth(); const canAssign = hasPermission("tasks.assign");
   const usersQuery = useUsers({ is_active: true, page: 1, page_size: 100, sort: "last_name", order: "asc" });
   const projectsQuery = useProjects({ is_archived: false, page: 1, page_size: 100, sort: "name", order: "asc" });
-  const planned = taskMinutes(task); const defaults = useMemo(() => ({ title: task?.title || task?.name || "", description: task?.description || "", project_id: task?.project_id || task?.project?.id || initialProject?.id || "", assignee_id: task?.assignee_id || task?.assignee?.id || user?.id || "", due_at: localDateTime(task?.due_at), priority: task?.priority || "medium", planned_hours: Math.floor(planned / 60), planned_minutes: planned % 60 }), [task, initialProject, user?.id, planned]);
+  const planned = taskMinutes(task); const defaults = useMemo(() => ({ title: task?.title || task?.name || "", description: task?.description || "", project_id: task?.project_id || task?.project?.id || initialProject?.id || "", assignee_id: task?.assignee_id || task?.assignee?.id || user?.id || "", due_at: localDateTime(task?.due_at) || initialDueAt || "", priority: task?.priority || "medium", planned_hours: Math.floor(planned / 60), planned_minutes: planned % 60 }), [task, initialProject, initialDueAt, user?.id, planned]);
   const { register, handleSubmit, setError, control, formState: { errors } } = useForm({ resolver: zodResolver(taskSchema), defaultValues: defaults });
   const projectId = useWatch({ control, name: "project_id" }); const loadedProjects = projectsQuery.data?.items || []; const pinnedProject = task?.project || initialProject; const projects = pinnedProject?.id && !loadedProjects.some((item) => String(item.id) === String(pinnedProject.id)) ? [pinnedProject, ...loadedProjects] : loadedProjects; const project = projects.find((item) => String(item.id) === String(projectId)) || pinnedProject;
   const [items, setItems] = useState([]); const [itemTitle, setItemTitle] = useState("");

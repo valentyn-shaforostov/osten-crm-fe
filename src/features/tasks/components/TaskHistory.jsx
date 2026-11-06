@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useTaskHistory } from "@/features/tasks/hooks/useTasks";
 import { formatDuration, personName, TASK_PRIORITIES, TASK_STATUSES } from "@/features/tasks/utils/taskLabels";
 import { useUsers } from "@/features/users/hooks/useUsers";
@@ -31,9 +33,9 @@ function changeRows(item, users) {
 }
 
 export function TaskHistory({ taskId }) {
-  const query = useTaskHistory(taskId); const users = useUsers({ page: 1, page_size: 100 }).data?.items || [];
+  const [page, setPage] = useState(1); const query = useTaskHistory(taskId, { page, page_size: 10, sort_by: "created_at", sort_order: "desc" }); const users = useUsers({ page: 1, page_size: 100 }).data?.items || []; const items = [...(query.data?.items || [])].sort((left, right) => new Date(right.created_at || 0) - new Date(left.created_at || 0)); const totalPages = Math.max(1, Math.ceil((query.data?.total || 0) / 10));
   if (query.isPending) return <p className="text-sm text-copy-muted">Завантажуємо історію…</p>;
   if (query.isError) return <p className="text-sm text-danger">Не вдалося завантажити історію</p>;
-  if (!query.data.items.length) return <p className="text-sm text-copy-muted">Історія ще порожня</p>;
-  return <ol className="space-y-5">{query.data.items.map((item) => { const date = new Date(item.created_at); const actor = users.find((entry) => String(entry.id) === String(item.actor_id)); const rows = changeRows(item, users); return <li key={item.id} className="relative border-l-2 border-lime-dark pl-5"><b className="block text-sm">{new Intl.DateTimeFormat("uk-UA", { dateStyle: "short", timeStyle: "short" }).format(date)}</b><p className="mt-1 text-sm"><strong>{item.actor_id ? personName(actor) : "Система"}</strong> {ACTIONS[item.action] || item.action}</p>{rows.length > 0 && <dl className="mt-2 space-y-1 rounded-lg bg-canvas-soft px-3 py-2 text-xs">{rows.map((row) => <div key={row.field} className="flex flex-wrap gap-1"><dt className="font-semibold">{row.label}:</dt><dd>{row.oldValue ? <>{row.oldValue} → </> : null}{row.newValue}</dd></div>)}</dl>}</li>; })}</ol>;
+  if (!items.length) return <p className="text-sm text-copy-muted">Історія ще порожня</p>;
+  return <><ol className="space-y-5">{items.map((item) => { const date = new Date(item.created_at); const actor = users.find((entry) => String(entry.id) === String(item.actor_id)); const rows = changeRows(item, users); return <li key={item.id} className="relative border-l-2 border-lime-dark pl-5"><b className="block text-sm">{new Intl.DateTimeFormat("uk-UA", { dateStyle: "short", timeStyle: "short" }).format(date)}</b><p className="mt-1 text-sm"><strong>{item.actor_id ? personName(actor) : "Система"}</strong> {ACTIONS[item.action] || item.action}</p>{rows.length > 0 && <dl className="mt-2 space-y-1 rounded-lg bg-canvas-soft px-3 py-2 text-xs">{rows.map((row) => <div key={row.field} className="flex flex-wrap gap-1"><dt className="font-semibold">{row.label}:</dt><dd>{row.oldValue ? <>{row.oldValue} → </> : null}{row.newValue}</dd></div>)}</dl>}</li>; })}</ol>{(query.data?.total || 0) > 10 && <div className="mt-5 flex items-center justify-end gap-3 border-t border-outline pt-4"><Button size="sm" variant="outline" disabled={page <= 1 || query.isFetching} onClick={() => setPage((value) => value - 1)}>Назад</Button><span className="text-xs text-copy-muted">{page} / {totalPages}</span><Button size="sm" variant="outline" disabled={page >= totalPages || query.isFetching} onClick={() => setPage((value) => value + 1)}>Далі</Button></div>}</>;
 }

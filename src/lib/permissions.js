@@ -1,4 +1,4 @@
-const resourceLabels = { users: "Співробітники", roles: "Ролі", clients: "Клієнти", leads: "Потенційні клієнти", projects: "Проєкти", invoices: "Рахунки та фінанси", tasks: "Завдання" };
+const resourceLabels = { users: "Співробітники", roles: "Ролі", clients: "Клієнти", leads: "Потенційні клієнти", projects: "Проєкти", invoices: "Рахунки та фінанси", tasks: "Завдання", events: "Події" };
 const actionLabels = {
   view: "Перегляд", create: "Створення", update: "Редагування",
   archive: "Архівування", restore: "Відновлення", manage: "Управління",
