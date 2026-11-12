@@ -50,6 +50,7 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { path: "/", element: <DashboardPage /> },
+          { path: "/dashboard", element: <Navigate to="/" replace /> },
           { path: "/settings/security", element: <SecuritySettingsPage /> },
           { path: "/forbidden", element: <ForbiddenPage /> },
           { path: "/users", element: <ProtectedRoute permission="users.view"><UsersPage /></ProtectedRoute> },

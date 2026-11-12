@@ -13,7 +13,7 @@ describe("RolePermissionsForm", () => {
     expect(screen.getByText("Співробітники")).toBeInTheDocument();
     expect(screen.getByText("Клієнти")).toBeInTheDocument();
     expect(screen.getByText("Проєкти")).toBeInTheDocument();
-    expect(screen.getByText("cases")).toBeInTheDocument();
+    expect(screen.getByText("Справи")).toBeInTheDocument();
     expect(screen.queryByText("users.view")).not.toBeInTheDocument();
     await user.click(screen.getByRole("checkbox", { name: /Управління/ }));
     await user.click(screen.getByRole("button", { name: "Зберегти зміни" }));

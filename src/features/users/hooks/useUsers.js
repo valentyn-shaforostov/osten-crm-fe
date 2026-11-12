@@ -10,6 +10,8 @@ export function useUserMutations() {
   const client = useQueryClient();
   const refresh = async (user) => {
     await client.invalidateQueries({ queryKey: userKeys.all });
+    await client.invalidateQueries({ queryKey: ["dashboard", "widget", "my_work_time"] });
+    await client.invalidateQueries({ queryKey: ["dashboard", "widget", "team_workload"] });
     const me = client.getQueryData(authQueryKey);
     if (user?.id && me?.id === user.id) await client.invalidateQueries({ queryKey: authQueryKey });
   };

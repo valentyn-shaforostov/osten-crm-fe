@@ -26,4 +26,5 @@ export const endpoints = {
   invoices: "/invoices",
   tasks: "/tasks",
   invoiceSettings: "/settings/invoices",
+  dashboard: "/dashboard",
 };
