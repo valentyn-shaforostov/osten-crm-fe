@@ -7,6 +7,8 @@ export const authQueryKey = ["auth", "me"];
 
 export async function clearAuthenticatedState(queryClient) {
   clearCsrfToken();
+  await queryClient.cancelQueries({ queryKey: ["notifications"] });
+  queryClient.removeQueries({ queryKey: ["notifications"] });
   await queryClient.cancelQueries({ queryKey: authQueryKey });
   queryClient.setQueryData(authQueryKey, null);
   queryClient.setQueriesData({ queryKey: ["auth", "sessions"] }, []);

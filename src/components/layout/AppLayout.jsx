@@ -6,6 +6,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import watermarkUrl from "@/assets/osten-watermark.png";
 import { GlobalActiveTimers } from "@/features/tasks/components/GlobalActiveTimers";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 
 function userName(user) {
   return [user?.first_name, user?.last_name].filter(Boolean).join(" ") || user?.email || "Користувач";
@@ -147,18 +148,21 @@ export function AppLayout() {
             <img src={watermarkUrl} alt="" className="absolute left-1/2 top-1/2 w-[min(1100px,180vw)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.035] mix-blend-multiply" />
           </div>
         </div>
-        <header className="flex min-h-16.5 items-center border-b border-outline bg-canvas px-3 sm:px-5 lg:hidden">
+        <GlobalActiveTimers enabled={hasPermission("tasks.track_time")} />
+        <header className="relative z-20 flex min-h-12 items-center justify-between px-4 pt-2 sm:px-6 lg:px-[clamp(2rem,3vw,4rem)] 2xl:px-[clamp(3rem,4vw,6rem)]">
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-xl border border-outline bg-surface"
+            className="grid size-10 place-items-center rounded-xl border border-outline bg-surface lg:hidden"
             onClick={() => setMobileOpen(true)}
             aria-label="Відкрити меню"
           >
             <Menu className="size-5" />
           </button>
+          <div className="ml-auto">
+            {user?.id && !isLoggingOut && <NotificationBell key={user.id} userId={user.id} />}
+          </div>
         </header>
-        <GlobalActiveTimers enabled={hasPermission("tasks.track_time")} />
-        <main className="relative z-10 min-h-screen w-full max-w-none px-4 py-7 sm:px-6 lg:px-[clamp(2rem,3vw,4rem)] lg:py-9 2xl:px-[clamp(3rem,4vw,6rem)]">
+        <main className="relative z-10 min-h-screen w-full max-w-none px-4 pb-7 pt-3 sm:px-6 lg:px-[clamp(2rem,3vw,4rem)] lg:pb-9 lg:pt-4 2xl:px-[clamp(3rem,4vw,6rem)]">
           <Outlet />
         </main>
       </div>

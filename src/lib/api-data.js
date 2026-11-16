@@ -23,8 +23,8 @@ export function formatDate(value) {
 }
 
 export function errorMessage(error, fallback = "Не вдалося виконати дію") {
-  if (error?.status === 403) return error.message || "Недостатньо прав для виконання цієї дії";
-  if (error?.status === 404) return error.message || "Запис не знайдено";
+  if (error?.status === 403) return "Недостатньо прав для виконання цієї дії";
+  if (error?.status === 404) return "Запис не знайдено або він більше недоступний";
   if (error?.status === 409) return error.message || "Операція суперечить поточному стану даних";
   if (error?.status === 422) return error.message || "Перевірте правильність заповнення полів";
   if (error?.status >= 500) return "Сталася серверна помилка. Спробуйте пізніше";

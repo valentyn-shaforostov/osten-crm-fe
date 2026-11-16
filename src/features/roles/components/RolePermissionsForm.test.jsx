@@ -21,4 +21,34 @@ describe("RolePermissionsForm", () => {
     expect(onSave).toHaveBeenCalledWith(["users.view", "users.manage"]);
   });
 
+  it("selects and clears an entire group while preserving other permissions", async () => {
+    const onSave = vi.fn(); const user = userEvent.setup();
+    renderWithQuery(<RolePermissionsForm available={permissions} selected={["users.view", "clients.view"]} onSave={onSave} />);
+    const group = screen.getByRole("checkbox", { name: "Вибрати всі дозволи: Співробітники" });
+    expect(group).toBePartiallyChecked();
+    await user.click(group);
+    expect(group).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Зберегти зміни" }));
+    expect(onSave).toHaveBeenLastCalledWith(["users.view", "clients.view", "users.manage"]);
+    await user.click(group);
+    expect(group).not.toBeChecked();
+    expect(group).not.toBePartiallyChecked();
+    await user.click(screen.getByRole("button", { name: "Зберегти зміни" }));
+    expect(onSave).toHaveBeenLastCalledWith(["clients.view"]);
+  });
+
+  it("updates group state after individual selection and resets on cancel", async () => {
+    const user = userEvent.setup();
+    renderWithQuery(<RolePermissionsForm available={permissions} selected={[]} onSave={vi.fn()} />);
+    const group = screen.getByRole("checkbox", { name: "Вибрати всі дозволи: Співробітники" });
+    expect(group).not.toBeChecked();
+    await user.click(screen.getByRole("checkbox", { name: /Управління/ }));
+    expect(group).toBePartiallyChecked();
+    await user.click(group);
+    expect(group).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Скасувати" }));
+    expect(group).not.toBeChecked();
+    expect(group).not.toBePartiallyChecked();
+  });
+
 });
