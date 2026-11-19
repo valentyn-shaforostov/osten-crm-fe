@@ -159,3 +159,7 @@ Frontend використовує такі бізнес-endpoint-и віднос
 6. Формат елементів `/auth/sessions`, зокрема назви полів ідентифікатора, `is_current`, `created_at`, `last_active_at` та `expires_at`.
 
 Під час останньої frontend-реалізації OpenAPI на `http://127.0.0.1:8000/openapi.json` був недоступний. Нові auth-контракти реалізовані за специфікацією завдання; їх потрібно звірити з фактичним OpenAPI після запуску FastAPI.
+
+## Stage 10.2 — Звіти та аналітика
+
+Розділ `/reports`: шість напрямів аналітики, URL-фільтри, деталізація TimeEntry, план/факт, клієнтський preview, Excel/PDF через backend та Dynamic RBAC. [Склад модуля, endpoints, перевірки та обмеження](docs/stage-10.2-reports.md).

@@ -1,0 +1,5549 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Osten CRM",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/reports/time": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Time Summary",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope.",
+        "operationId": "time_summary_api_v1_reports_time_get",
+        "parameters": [
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "billable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Billable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/time/entries": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Time Entries",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope.",
+        "operationId": "time_entries_api_v1_reports_time_entries_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "billable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Billable"
+            }
+          },
+          {
+            "name": "task_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "activity_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Activity is the same persisted TimeEntry; use its ID.",
+              "title": "Activity Id"
+            },
+            "description": "Activity is the same persisted TimeEntry; use its ID."
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "date",
+                "started_at",
+                "duration_seconds",
+                "user_name",
+                "project_name"
+              ],
+              "type": "string",
+              "default": "started_at",
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "desc",
+              "title": "Sort Order"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntriesRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/employees": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Employees",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope.",
+        "operationId": "employees_api_v1_reports_employees_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "user_name",
+                "actual_seconds",
+                "completion_percent"
+              ],
+              "type": "string",
+              "default": "user_name",
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "asc",
+              "title": "Sort Order"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageRead_EmployeeRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/projects": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Projects",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope.",
+        "operationId": "projects_api_v1_reports_projects_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "manager_user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Manager User Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ProjectStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "project_name",
+                "total_seconds",
+                "status"
+              ],
+              "type": "string",
+              "default": "project_name",
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "asc",
+              "title": "Sort Order"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageRead_ProjectRead_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/events": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Events",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope.",
+        "operationId": "events_api_v1_reports_events_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "responsible_user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Responsible User Id"
+            }
+          },
+          {
+            "name": "event_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Existing event_types catalog UUID, not an invented code.",
+              "title": "Event Type"
+            },
+            "description": "Existing event_types catalog UUID, not an invented code."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/EventStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/leads": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Leads",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope.",
+        "operationId": "leads_api_v1_reports_leads_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "responsible_user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Responsible User Id"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LeadChannel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "name": "status_group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LeadStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status Group"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadsRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/finances": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Finances",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope.",
+        "operationId": "finances_api_v1_reports_finances_get",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "payment_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/InvoicePaymentStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Payment Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancesRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/time/export": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Time Export",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope. Full filtered selection, independent of page; XLSX maximum 5000 rows, PDF maximum 1000 rows; maximum file size 10485760 bytes. 413 when limits are exceeded. Empty datasets produce valid files. Requires reports.export_internal or reports.export_client for client documents. Client descriptions use neutral text, never internal comments.",
+        "operationId": "time_export_api_v1_reports_time_export_get",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "summary",
+                "detailed"
+              ],
+              "type": "string",
+              "default": "detailed",
+              "title": "View"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "billable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Billable"
+            }
+          },
+          {
+            "name": "task_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "activity_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Activity is the same persisted TimeEntry; use its ID.",
+              "title": "Activity Id"
+            },
+            "description": "Activity is the same persisted TimeEntry; use its ID."
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "date",
+                "started_at",
+                "duration_seconds",
+                "user_name",
+                "project_name"
+              ],
+              "type": "string",
+              "default": "started_at",
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "desc",
+              "title": "Sort Order"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attachment with safe filename; xlsx or pdf selected explicitly by format.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/employees/export": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Employee Export",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope. Full filtered selection, independent of page; XLSX maximum 5000 rows, PDF maximum 1000 rows; maximum file size 10485760 bytes. 413 when limits are exceeded. Empty datasets produce valid files. Requires reports.export_internal or reports.export_client for client documents. Client descriptions use neutral text, never internal comments.",
+        "operationId": "employee_export_api_v1_reports_employees_export_get",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "summary",
+                "detailed"
+              ],
+              "type": "string",
+              "default": "detailed",
+              "title": "View"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "user_name",
+                "actual_seconds",
+                "completion_percent"
+              ],
+              "type": "string",
+              "default": "user_name",
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "asc",
+              "title": "Sort Order"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attachment with safe filename; xlsx or pdf selected explicitly by format.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/projects/export": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Project Export",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope. Full filtered selection, independent of page; XLSX maximum 5000 rows, PDF maximum 1000 rows; maximum file size 10485760 bytes. 413 when limits are exceeded. Empty datasets produce valid files. Requires reports.export_internal or reports.export_client for client documents. Client descriptions use neutral text, never internal comments.",
+        "operationId": "project_export_api_v1_reports_projects_export_get",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "summary",
+                "detailed"
+              ],
+              "type": "string",
+              "default": "detailed",
+              "title": "View"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "manager_user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Manager User Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ProjectStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "project_name",
+                "total_seconds",
+                "status"
+              ],
+              "type": "string",
+              "default": "project_name",
+              "title": "Sort By"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "default": "asc",
+              "title": "Sort Order"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attachment with safe filename; xlsx or pdf selected explicitly by format.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/events/export": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Event Export",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope. Full filtered selection, independent of page; XLSX maximum 5000 rows, PDF maximum 1000 rows; maximum file size 10485760 bytes. 413 when limits are exceeded. Empty datasets produce valid files. Requires reports.export_internal or reports.export_client for client documents. Client descriptions use neutral text, never internal comments.",
+        "operationId": "event_export_api_v1_reports_events_export_get",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "summary",
+                "detailed"
+              ],
+              "type": "string",
+              "default": "detailed",
+              "title": "View"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "responsible_user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Responsible User Id"
+            }
+          },
+          {
+            "name": "event_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Existing event_types catalog UUID, not an invented code.",
+              "title": "Event Type"
+            },
+            "description": "Existing event_types catalog UUID, not an invented code."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/EventStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attachment with safe filename; xlsx or pdf selected explicitly by format.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/leads/export": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Lead Export",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope. Full filtered selection, independent of page; XLSX maximum 5000 rows, PDF maximum 1000 rows; maximum file size 10485760 bytes. 413 when limits are exceeded. Empty datasets produce valid files. Requires reports.export_internal or reports.export_client for client documents. Client descriptions use neutral text, never internal comments.",
+        "operationId": "lead_export_api_v1_reports_leads_export_get",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "summary",
+                "detailed"
+              ],
+              "type": "string",
+              "default": "detailed",
+              "title": "View"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "responsible_user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Responsible User Id"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LeadChannel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100,
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stage"
+            }
+          },
+          {
+            "name": "status_group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LeadStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status Group"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attachment with safe filename; xlsx or pdf selected explicitly by format.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/finances/export": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Finance Export",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope. Full filtered selection, independent of page; XLSX maximum 5000 rows, PDF maximum 1000 rows; maximum file size 10485760 bytes. 413 when limits are exceeded. Empty datasets produce valid files. Requires reports.export_internal or reports.export_client for client documents. Client descriptions use neutral text, never internal comments.",
+        "operationId": "finance_export_api_v1_reports_finances_export_get",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "summary",
+                "detailed"
+              ],
+              "type": "string",
+              "default": "detailed",
+              "title": "View"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Page Size"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Client Id"
+            }
+          },
+          {
+            "name": "payment_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/InvoicePaymentStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Payment Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attachment with safe filename; xlsx or pdf selected explicitly by format.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/employees/{user_id}": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Employee Detail",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope.",
+        "operationId": "employee_detail_api_v1_reports_employees__user_id__get",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/projects/{project_id}/client-report/export": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Client Export",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope. Full filtered selection, independent of page; XLSX maximum 5000 rows, PDF maximum 1000 rows; maximum file size 10485760 bytes. 413 when limits are exceeded. Empty datasets produce valid files. Requires reports.export_internal or reports.export_client for client documents. Client descriptions use neutral text, never internal comments.",
+        "operationId": "client_export_api_v1_reports_projects__project_id__client_report_export_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "include_employee_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Employee Name"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ExportFormat"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attachment with safe filename; xlsx or pdf selected explicitly by format.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/projects/{project_id}/client-report": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Client Preview",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope. Full filtered selection, independent of page; XLSX maximum 5000 rows, PDF maximum 1000 rows; maximum file size 10485760 bytes. 413 when limits are exceeded. Empty datasets produce valid files. Requires reports.export_internal or reports.export_client for client documents. Client descriptions use neutral text, never internal comments.",
+        "operationId": "client_preview_api_v1_reports_projects__project_id__client_report_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "include_employee_name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Employee Name"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientReportRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/projects/{project_id}": {
+      "get": {
+        "tags": [
+          "Reports & Analytics"
+        ],
+        "summary": "Project Detail",
+        "description": "Authenticated dynamic RBAC plus source-data permissions. Kyiv calendar dates, inclusive; UTC timestamps use [start, end). Missing periods default to the current Kyiv calendar month. Maximum 366 days. Blank optional filters normalize to defaults; unknown parameters return 422. Time uses finalized TimeEntry only; Activity is the same record. Task/event metrics use only visible entities. Plans use current individual goals; historical goals are unavailable. Lists retain the existing flat items/total/page/page_size envelope.",
+        "operationId": "project_detail_api_v1_reports_projects__project_id__get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/application__entities__schemas__reports__responses__ProjectDetailRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid fields, date range or pagination",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestValidationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permission, ownership or invalid CSRF token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Event, child record, time entry or related entity not found or inaccessible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Archived event, invalid transition, active timer, inconsistent assignment or type in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationExceptionResponseModel"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Report row or byte limit exceeded; narrow the filters."
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActivityReference": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "description"
+        ],
+        "title": "ActivityReference"
+      },
+      "ApplicationExceptionResponseModel": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "request_id"
+        ],
+        "title": "ApplicationExceptionResponseModel"
+      },
+      "ClientName": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ClientName"
+      },
+      "ClientReportRead": {
+        "properties": {
+          "report_type": {
+            "type": "string",
+            "const": "client_work_report",
+            "title": "Report Type",
+            "default": "client_work_report"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeriodRead"
+          },
+          "client": {
+            "$ref": "#/components/schemas/ClientName"
+          },
+          "project": {
+            "$ref": "#/components/schemas/ClientName"
+          },
+          "organization": {
+            "$ref": "#/components/schemas/ClientName"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClientWork"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TimeTotal"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "generated_at",
+          "period",
+          "client",
+          "project",
+          "organization",
+          "items",
+          "totals"
+        ],
+        "title": "ClientReportRead"
+      },
+      "ClientWork": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "title": "Duration Seconds"
+          },
+          "duration_hours": {
+            "type": "string",
+            "title": "Duration Hours"
+          },
+          "employee_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employee Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "description",
+          "duration_seconds",
+          "duration_hours"
+        ],
+        "title": "ClientWork"
+      },
+      "CurrencySummary": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "invoices_count": {
+            "type": "integer",
+            "title": "Invoices Count"
+          },
+          "invoiced_amount": {
+            "type": "string",
+            "title": "Invoiced Amount"
+          },
+          "fully_paid_invoices_count": {
+            "type": "integer",
+            "title": "Fully Paid Invoices Count"
+          },
+          "partially_paid_invoices_count": {
+            "type": "integer",
+            "title": "Partially Paid Invoices Count"
+          },
+          "unpaid_invoices_count": {
+            "type": "integer",
+            "title": "Unpaid Invoices Count"
+          },
+          "confirmed_paid_amount": {
+            "type": "string",
+            "title": "Confirmed Paid Amount"
+          },
+          "confirmed_outstanding_amount": {
+            "type": "string",
+            "title": "Confirmed Outstanding Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "invoices_count",
+          "invoiced_amount",
+          "fully_paid_invoices_count",
+          "partially_paid_invoices_count",
+          "unpaid_invoices_count",
+          "confirmed_paid_amount",
+          "confirmed_outstanding_amount"
+        ],
+        "title": "CurrencySummary"
+      },
+      "DayTotal": {
+        "properties": {
+          "total_seconds": {
+            "type": "integer",
+            "title": "Total Seconds"
+          },
+          "total_hours": {
+            "type": "string",
+            "title": "Total Hours"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_seconds",
+          "total_hours",
+          "date"
+        ],
+        "title": "DayTotal"
+      },
+      "EmployeeDay": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "actual_seconds": {
+            "type": "integer",
+            "title": "Actual Seconds"
+          },
+          "actual_hours": {
+            "type": "string",
+            "title": "Actual Hours"
+          },
+          "target_hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "actual_seconds",
+          "actual_hours",
+          "target_hours"
+        ],
+        "title": "EmployeeDay"
+      },
+      "EmployeeDetailRead": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/ReferenceRead"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/EmployeeTime"
+          },
+          "by_day": {
+            "items": {
+              "$ref": "#/components/schemas/EmployeeDay"
+            },
+            "type": "array",
+            "title": "By Day"
+          },
+          "by_project": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectTotal"
+            },
+            "type": "array",
+            "title": "By Project"
+          },
+          "tasks": {
+            "$ref": "#/components/schemas/TaskCounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "summary",
+          "by_day",
+          "by_project",
+          "tasks"
+        ],
+        "title": "EmployeeDetailRead"
+      },
+      "EmployeeRead": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "user_name": {
+            "type": "string",
+            "title": "User Name"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeriodRead"
+          },
+          "time": {
+            "$ref": "#/components/schemas/EmployeeTime"
+          },
+          "tasks": {
+            "$ref": "#/components/schemas/TaskCounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "user_name",
+          "period",
+          "time",
+          "tasks"
+        ],
+        "title": "EmployeeRead"
+      },
+      "EmployeeTime": {
+        "properties": {
+          "actual_seconds": {
+            "type": "integer",
+            "title": "Actual Seconds"
+          },
+          "actual_hours": {
+            "type": "string",
+            "title": "Actual Hours"
+          },
+          "target_minutes_per_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Minutes Per Day"
+          },
+          "working_days": {
+            "type": "integer",
+            "title": "Working Days"
+          },
+          "target_hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Hours"
+          },
+          "completion_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actual_seconds",
+          "actual_hours",
+          "target_minutes_per_day",
+          "working_days",
+          "target_hours",
+          "completion_percent"
+        ],
+        "title": "EmployeeTime"
+      },
+      "EmployeeTotal": {
+        "properties": {
+          "total_seconds": {
+            "type": "integer",
+            "title": "Total Seconds"
+          },
+          "total_hours": {
+            "type": "string",
+            "title": "Total Hours"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "user_name": {
+            "type": "string",
+            "title": "User Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_seconds",
+          "total_hours",
+          "user_id",
+          "user_name"
+        ],
+        "title": "EmployeeTotal"
+      },
+      "EntriesRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EntryRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TimeTotal"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "totals"
+        ],
+        "title": "EntriesRead"
+      },
+      "EntryRead": {
+        "properties": {
+          "time_entry_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Time Entry Id"
+          },
+          "work_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Work Date"
+          },
+          "user": {
+            "$ref": "#/components/schemas/ReferenceRead"
+          },
+          "client": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "project": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "task": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TaskReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activity": {
+            "$ref": "#/components/schemas/ActivityReference"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ended At"
+          },
+          "duration_seconds": {
+            "type": "integer",
+            "title": "Duration Seconds"
+          },
+          "duration_hours": {
+            "type": "string",
+            "title": "Duration Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time_entry_id",
+          "work_date",
+          "user",
+          "client",
+          "project",
+          "task",
+          "activity",
+          "description",
+          "started_at",
+          "ended_at",
+          "duration_seconds",
+          "duration_hours"
+        ],
+        "title": "EntryRead"
+      },
+      "EventCounts": {
+        "properties": {
+          "completed_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "completed_count"
+        ],
+        "title": "EventCounts"
+      },
+      "EventStatus": {
+        "type": "string",
+        "enum": [
+          "planned",
+          "completed",
+          "postponed",
+          "canceled"
+        ],
+        "title": "EventStatus"
+      },
+      "EventSummary": {
+        "properties": {
+          "total_events": {
+            "type": "integer",
+            "title": "Total Events"
+          },
+          "planned_events": {
+            "type": "integer",
+            "title": "Planned Events"
+          },
+          "completed_events": {
+            "type": "integer",
+            "title": "Completed Events"
+          },
+          "postponed_events": {
+            "type": "integer",
+            "title": "Postponed Events"
+          },
+          "canceled_events": {
+            "type": "integer",
+            "title": "Canceled Events"
+          },
+          "reschedule_operations": {
+            "type": "integer",
+            "title": "Reschedule Operations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_events",
+          "planned_events",
+          "completed_events",
+          "postponed_events",
+          "canceled_events",
+          "reschedule_operations"
+        ],
+        "title": "EventSummary"
+      },
+      "EventsRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/application__entities__schemas__reports__responses__EventRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/EventSummary"
+          },
+          "by_type": {
+            "items": {
+              "$ref": "#/components/schemas/TypeCount"
+            },
+            "type": "array",
+            "title": "By Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "summary",
+          "by_type"
+        ],
+        "title": "EventsRead"
+      },
+      "ExportFormat": {
+        "type": "string",
+        "enum": [
+          "xlsx",
+          "pdf"
+        ]
+      },
+      "FinancesRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/application__entities__schemas__reports__responses__InvoiceRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "summary_by_currency": {
+            "items": {
+              "$ref": "#/components/schemas/CurrencySummary"
+            },
+            "type": "array",
+            "title": "Summary By Currency"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "summary_by_currency"
+        ],
+        "title": "FinancesRead"
+      },
+      "InvoicePaymentStatus": {
+        "type": "string",
+        "enum": [
+          "unpaid",
+          "partially_paid",
+          "paid"
+        ],
+        "title": "InvoicePaymentStatus"
+      },
+      "LeadChannel": {
+        "type": "string",
+        "enum": [
+          "landing",
+          "phone",
+          "referral",
+          "social",
+          "email",
+          "other"
+        ],
+        "title": "LeadChannel"
+      },
+      "LeadStatus": {
+        "type": "string",
+        "enum": [
+          "in_progress",
+          "rejected",
+          "client"
+        ],
+        "title": "LeadStatus"
+      },
+      "LeadSummary": {
+        "properties": {
+          "incoming_count": {
+            "type": "integer",
+            "title": "Incoming Count"
+          },
+          "technical_excluded_count": {
+            "type": "integer",
+            "title": "Technical Excluded Count"
+          },
+          "created_count": {
+            "type": "integer",
+            "title": "Created Count"
+          },
+          "converted_count": {
+            "type": "integer",
+            "title": "Converted Count"
+          },
+          "refused_count": {
+            "type": "integer",
+            "title": "Refused Count"
+          },
+          "conversion_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversion Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "incoming_count",
+          "technical_excluded_count",
+          "created_count",
+          "converted_count",
+          "refused_count",
+          "conversion_percent"
+        ],
+        "title": "LeadSummary"
+      },
+      "LeadsRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/application__entities__schemas__reports__responses__LeadRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/LeadSummary"
+          },
+          "by_source": {
+            "items": {
+              "$ref": "#/components/schemas/SourceCount"
+            },
+            "type": "array",
+            "title": "By Source"
+          },
+          "by_stage": {
+            "items": {
+              "$ref": "#/components/schemas/StageCount"
+            },
+            "type": "array",
+            "title": "By Stage"
+          },
+          "by_responsible": {
+            "items": {
+              "$ref": "#/components/schemas/ResponsibleCount"
+            },
+            "type": "array",
+            "title": "By Responsible"
+          },
+          "by_refusal_reason": {
+            "items": {
+              "$ref": "#/components/schemas/RefusalCount"
+            },
+            "type": "array",
+            "title": "By Refusal Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size",
+          "summary",
+          "by_source",
+          "by_stage",
+          "by_responsible",
+          "by_refusal_reason"
+        ],
+        "title": "LeadsRead"
+      },
+      "PageRead_EmployeeRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EmployeeRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "PageRead[EmployeeRead]"
+      },
+      "PageRead_ProjectRead_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/application__entities__schemas__reports__responses__ProjectRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page"
+          },
+          "page_size": {
+            "type": "integer",
+            "title": "Page Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "PageRead[ProjectRead]"
+      },
+      "PeriodRead": {
+        "properties": {
+          "date_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Date From"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Date To"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "default": "Europe/Kyiv"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_from",
+          "date_to"
+        ],
+        "title": "PeriodRead"
+      },
+      "ProjectDetailSummary": {
+        "properties": {
+          "total_seconds": {
+            "type": "integer",
+            "title": "Total Seconds"
+          },
+          "total_hours": {
+            "type": "string",
+            "title": "Total Hours"
+          },
+          "employees_count": {
+            "type": "integer",
+            "title": "Employees Count"
+          },
+          "tasks_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tasks Count"
+          },
+          "completed_tasks_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed Tasks Count"
+          },
+          "completed_events_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed Events Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_seconds",
+          "total_hours",
+          "employees_count",
+          "tasks_count",
+          "completed_tasks_count",
+          "completed_events_count"
+        ],
+        "title": "ProjectDetailSummary"
+      },
+      "ProjectIdentity": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status"
+        ],
+        "title": "ProjectIdentity"
+      },
+      "ProjectStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "in_progress",
+          "suspended",
+          "completed"
+        ],
+        "title": "ProjectStatus"
+      },
+      "ProjectTaskCounts": {
+        "properties": {
+          "total_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Count"
+          },
+          "completed_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed Count"
+          },
+          "open_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_count",
+          "completed_count",
+          "open_count"
+        ],
+        "title": "ProjectTaskCounts"
+      },
+      "ProjectTotal": {
+        "properties": {
+          "total_seconds": {
+            "type": "integer",
+            "title": "Total Seconds"
+          },
+          "total_hours": {
+            "type": "string",
+            "title": "Total Hours"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "project_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_seconds",
+          "total_hours",
+          "project_id",
+          "project_name"
+        ],
+        "title": "ProjectTotal"
+      },
+      "ReferenceRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "ReferenceRead"
+      },
+      "RefusalCount": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "count"
+        ],
+        "title": "RefusalCount"
+      },
+      "RequestValidationExceptionResponseModel": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationErrorDetail"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message",
+          "request_id",
+          "errors"
+        ],
+        "title": "RequestValidationExceptionResponseModel"
+      },
+      "ResponsibleCount": {
+        "properties": {
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "user_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "user_name",
+          "count"
+        ],
+        "title": "ResponsibleCount"
+      },
+      "SourceCount": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "count"
+        ],
+        "title": "SourceCount"
+      },
+      "StageCount": {
+        "properties": {
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "count"
+        ],
+        "title": "StageCount"
+      },
+      "TaskCounts": {
+        "properties": {
+          "completed_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed Count"
+          },
+          "in_progress_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Progress Count"
+          },
+          "overdue_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overdue Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "completed_count",
+          "in_progress_count",
+          "overdue_count"
+        ],
+        "title": "TaskCounts"
+      },
+      "TaskReference": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "TaskReference"
+      },
+      "TaskTotal": {
+        "properties": {
+          "total_seconds": {
+            "type": "integer",
+            "title": "Total Seconds"
+          },
+          "total_hours": {
+            "type": "string",
+            "title": "Total Hours"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "task_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_seconds",
+          "total_hours",
+          "task_id",
+          "task_title"
+        ],
+        "title": "TaskTotal"
+      },
+      "TimeRead": {
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/PeriodRead"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/TimeSummary"
+          },
+          "by_day": {
+            "items": {
+              "$ref": "#/components/schemas/DayTotal"
+            },
+            "type": "array",
+            "title": "By Day"
+          },
+          "by_employee": {
+            "items": {
+              "$ref": "#/components/schemas/EmployeeTotal"
+            },
+            "type": "array",
+            "title": "By Employee"
+          },
+          "by_project": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectTotal"
+            },
+            "type": "array",
+            "title": "By Project"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "summary",
+          "by_day",
+          "by_employee",
+          "by_project"
+        ],
+        "title": "TimeRead"
+      },
+      "TimeSummary": {
+        "properties": {
+          "total_seconds": {
+            "type": "integer",
+            "title": "Total Seconds"
+          },
+          "total_hours": {
+            "type": "string",
+            "title": "Total Hours"
+          },
+          "entries_count": {
+            "type": "integer",
+            "title": "Entries Count"
+          },
+          "employees_count": {
+            "type": "integer",
+            "title": "Employees Count"
+          },
+          "projects_count": {
+            "type": "integer",
+            "title": "Projects Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_seconds",
+          "total_hours",
+          "entries_count",
+          "employees_count",
+          "projects_count"
+        ],
+        "title": "TimeSummary"
+      },
+      "TimeTotal": {
+        "properties": {
+          "total_seconds": {
+            "type": "integer",
+            "title": "Total Seconds"
+          },
+          "total_hours": {
+            "type": "string",
+            "title": "Total Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_seconds",
+          "total_hours"
+        ],
+        "title": "TimeTotal"
+      },
+      "TypeCount": {
+        "properties": {
+          "event_type": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Type"
+          },
+          "event_type_name": {
+            "type": "string",
+            "title": "Event Type Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_type",
+          "event_type_name",
+          "count"
+        ],
+        "title": "TypeCount"
+      },
+      "ValidationErrorDetail": {
+        "properties": {
+          "location": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "location",
+          "message",
+          "type"
+        ],
+        "title": "ValidationErrorDetail"
+      },
+      "application__entities__schemas__reports__responses__EventRead": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "event_type": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Event Type"
+          },
+          "event_type_name": {
+            "type": "string",
+            "title": "Event Type Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "responsible_user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Responsible User Id"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "reschedule_count": {
+            "type": "integer",
+            "title": "Reschedule Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "event_id",
+          "title",
+          "event_type",
+          "event_type_name",
+          "status",
+          "project_id",
+          "responsible_user_id",
+          "starts_at",
+          "reschedule_count"
+        ],
+        "title": "EventRead"
+      },
+      "application__entities__schemas__reports__responses__InvoiceRead": {
+        "properties": {
+          "invoice_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invoice Id"
+          },
+          "invoice_number": {
+            "type": "string",
+            "title": "Invoice Number"
+          },
+          "invoice_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Invoice Date"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "client_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Client Id"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "payment_status": {
+            "type": "string",
+            "title": "Payment Status"
+          },
+          "paid_amount": {
+            "type": "string",
+            "title": "Paid Amount"
+          },
+          "outstanding_amount": {
+            "type": "string",
+            "title": "Outstanding Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "invoice_id",
+          "invoice_number",
+          "invoice_date",
+          "project_id",
+          "client_id",
+          "currency",
+          "amount",
+          "payment_status",
+          "paid_amount",
+          "outstanding_amount"
+        ],
+        "title": "InvoiceRead"
+      },
+      "application__entities__schemas__reports__responses__LeadRead": {
+        "properties": {
+          "lead_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lead Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "status_group": {
+            "type": "string",
+            "title": "Status Group"
+          },
+          "responsible_user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible User Id"
+          },
+          "converted_to_client": {
+            "type": "boolean",
+            "title": "Converted To Client"
+          },
+          "exclusion_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclusion Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lead_id",
+          "created_at",
+          "source",
+          "stage",
+          "status_group",
+          "responsible_user_id",
+          "converted_to_client",
+          "exclusion_reason"
+        ],
+        "title": "LeadRead"
+      },
+      "application__entities__schemas__reports__responses__ProjectDetailRead": {
+        "properties": {
+          "project": {
+            "$ref": "#/components/schemas/ProjectIdentity"
+          },
+          "client": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/ProjectDetailSummary"
+          },
+          "by_employee": {
+            "items": {
+              "$ref": "#/components/schemas/EmployeeTotal"
+            },
+            "type": "array",
+            "title": "By Employee"
+          },
+          "by_day": {
+            "items": {
+              "$ref": "#/components/schemas/DayTotal"
+            },
+            "type": "array",
+            "title": "By Day"
+          },
+          "by_task": {
+            "items": {
+              "$ref": "#/components/schemas/TaskTotal"
+            },
+            "type": "array",
+            "title": "By Task"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project",
+          "client",
+          "summary",
+          "by_employee",
+          "by_day",
+          "by_task"
+        ],
+        "title": "ProjectDetailRead"
+      },
+      "application__entities__schemas__reports__responses__ProjectRead": {
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "project_name": {
+            "type": "string",
+            "title": "Project Name"
+          },
+          "client": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manager": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "time": {
+            "$ref": "#/components/schemas/TimeTotal"
+          },
+          "employees_count": {
+            "type": "integer",
+            "title": "Employees Count"
+          },
+          "tasks": {
+            "$ref": "#/components/schemas/ProjectTaskCounts"
+          },
+          "events": {
+            "$ref": "#/components/schemas/EventCounts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "project_id",
+          "project_name",
+          "client",
+          "manager",
+          "status",
+          "time",
+          "employees_count",
+          "tasks",
+          "events"
+        ],
+        "title": "ProjectRead"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Landing-Api-Key"
+      },
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "crm_session"
+      }
+    }
+  }
+}

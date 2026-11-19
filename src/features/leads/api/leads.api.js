@@ -31,3 +31,9 @@ const catalogPaths = { stages: endpoints.leadStages, rejectionReasons: endpoints
 export const getCatalog = async (type, params) => listResult(await apiClient.get(catalogPaths[type], { params }), type);
 export const createCatalogItem = async (type, data) => unwrap(await apiClient.post(catalogPaths[type], data));
 export const updateCatalogItem = async (type, id, data) => unwrap(await apiClient.patch(`${catalogPaths[type]}/${encodeURIComponent(id)}`, data));
+
+export const getAgencyAttribution = async () => unwrap(await apiClient.get(endpoints.leadAgencyAttribution));
+export const replaceAgencyAttribution = async (data) => unwrap(await apiClient.put(endpoints.leadAgencyAttribution, {
+  fallback_agency_id: data.fallback_agency_id,
+  rules: data.rules.map(({ agency_id, field, operator, pattern, priority, is_active }) => ({ agency_id, field, operator, pattern, priority: Number(priority), is_active })),
+}));

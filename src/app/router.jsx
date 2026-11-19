@@ -1,3 +1,4 @@
+import { ReportsPage } from "@/features/reports/pages/ReportsPage";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AuthLayout } from "@/components/layout/AuthLayout";
@@ -51,6 +52,9 @@ export const router = createBrowserRouter([
         children: [
           { path: "/", element: <DashboardPage /> },
           { path: "/dashboard", element: <Navigate to="/" replace /> },
+          { path: "/reports", element: <ReportsPage /> },
+          { path: "/reports/:reportType", element: <ReportsPage /> },
+          { path: "/reports/:reportType/:reportId", element: <ReportsPage /> },
           { path: "/settings/security", element: <SecuritySettingsPage /> },
           { path: "/forbidden", element: <ForbiddenPage /> },
           { path: "/users", element: <ProtectedRoute permission="users.view"><UsersPage /></ProtectedRoute> },

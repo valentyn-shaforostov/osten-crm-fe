@@ -1,4 +1,5 @@
-import { BriefcaseBusiness, CalendarClock, CalendarDays, CheckSquare2, ChevronLeft, Clock3, FolderKanban, LayoutDashboard, LogOut, Menu, ReceiptText, Settings, ShieldCheck, Users, KeyRound, UserRoundSearch } from "lucide-react";
+import { allowedTabs } from "@/features/reports/utils/reportFilters";
+import { ChartNoAxesCombined, BriefcaseBusiness, CalendarClock, CalendarDays, CheckSquare2, ChevronLeft, Clock3, FolderKanban, LayoutDashboard, LogOut, Menu, ReceiptText, Settings, ShieldCheck, Users, KeyRound, UserRoundSearch } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/common/BrandLogo";
@@ -83,6 +84,7 @@ export function AppLayout() {
           {(hasPermission("tasks.view") || hasPermission("tasks.view_all") || hasPermission("events.view") || hasPermission("events.view_all")) && <NavItem to="/calendar" label="Календар" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={CalendarDays} />}
           {hasPermission("tasks.track_time") && <NavItem to="/activities" label="Активності" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={Clock3} />}
           {hasPermission("projects.view") && hasPermission("invoices.manage") && <NavItem to="/invoices" label="Рахунки" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={ReceiptText} />}
+          {allowedTabs(hasPermission).length > 0 && <NavItem to="/reports" label="Звіти" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={ChartNoAxesCombined} />}
           {hasPermission("roles.manage") && <NavItem to="/settings/roles" label="Ролі та права" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={KeyRound} />}
           {(hasPermission("invoices.manage") || hasPermission("events.manage_catalogs")) && <NavItem to={hasPermission("invoices.manage") ? "/settings/invoices" : "/settings/events/types"} label="Налаштування" collapsed={collapsed} onClick={() => setMobileOpen(false)} icon={Settings} />}
         </nav>

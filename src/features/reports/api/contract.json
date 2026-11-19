@@ -1,0 +1,1340 @@
+{
+  "time": {
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "User Id"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "client_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Client Id"
+    },
+    "billable": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Billable"
+    }
+  },
+  "time/entries": {
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "User Id"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "client_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Client Id"
+    },
+    "billable": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Billable"
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Task Id"
+    },
+    "activity_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Activity is the same persisted TimeEntry; use its ID.",
+      "title": "Activity Id"
+    },
+    "sort_by": {
+      "enum": [
+        "date",
+        "started_at",
+        "duration_seconds",
+        "user_name",
+        "project_name"
+      ],
+      "type": "string",
+      "default": "started_at",
+      "title": "Sort By"
+    },
+    "sort_order": {
+      "enum": ["asc", "desc"],
+      "type": "string",
+      "default": "desc",
+      "title": "Sort Order"
+    }
+  },
+  "employees": {
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "User Id"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "sort_by": {
+      "enum": ["user_name", "actual_seconds", "completion_percent"],
+      "type": "string",
+      "default": "user_name",
+      "title": "Sort By"
+    },
+    "sort_order": {
+      "enum": ["asc", "desc"],
+      "type": "string",
+      "default": "asc",
+      "title": "Sort Order"
+    }
+  },
+  "projects": {
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "client_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Client Id"
+    },
+    "manager_user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Manager User Id"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/ProjectStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Status"
+    },
+    "sort_by": {
+      "enum": ["project_name", "total_seconds", "status"],
+      "type": "string",
+      "default": "project_name",
+      "title": "Sort By"
+    },
+    "sort_order": {
+      "enum": ["asc", "desc"],
+      "type": "string",
+      "default": "asc",
+      "title": "Sort Order"
+    }
+  },
+  "events": {
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "responsible_user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Responsible User Id"
+    },
+    "event_type": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Existing event_types catalog UUID, not an invented code.",
+      "title": "Event Type"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/EventStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Status"
+    }
+  },
+  "leads": {
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "responsible_user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Responsible User Id"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/LeadChannel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Source"
+    },
+    "stage": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Stage"
+    },
+    "status_group": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/LeadStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Status Group"
+    }
+  },
+  "finances": {
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "client_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Client Id"
+    },
+    "payment_status": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/InvoicePaymentStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Payment Status"
+    }
+  },
+  "time/export": {
+    "format": {
+      "$ref": "#/components/schemas/ExportFormat"
+    },
+    "view": {
+      "enum": ["summary", "detailed"],
+      "type": "string",
+      "default": "detailed",
+      "title": "View"
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "User Id"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "client_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Client Id"
+    },
+    "billable": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Billable"
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Task Id"
+    },
+    "activity_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Activity is the same persisted TimeEntry; use its ID.",
+      "title": "Activity Id"
+    },
+    "sort_by": {
+      "enum": [
+        "date",
+        "started_at",
+        "duration_seconds",
+        "user_name",
+        "project_name"
+      ],
+      "type": "string",
+      "default": "started_at",
+      "title": "Sort By"
+    },
+    "sort_order": {
+      "enum": ["asc", "desc"],
+      "type": "string",
+      "default": "desc",
+      "title": "Sort Order"
+    }
+  },
+  "employees/export": {
+    "format": {
+      "$ref": "#/components/schemas/ExportFormat"
+    },
+    "view": {
+      "enum": ["summary", "detailed"],
+      "type": "string",
+      "default": "detailed",
+      "title": "View"
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "User Id"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "sort_by": {
+      "enum": ["user_name", "actual_seconds", "completion_percent"],
+      "type": "string",
+      "default": "user_name",
+      "title": "Sort By"
+    },
+    "sort_order": {
+      "enum": ["asc", "desc"],
+      "type": "string",
+      "default": "asc",
+      "title": "Sort Order"
+    }
+  },
+  "projects/export": {
+    "format": {
+      "$ref": "#/components/schemas/ExportFormat"
+    },
+    "view": {
+      "enum": ["summary", "detailed"],
+      "type": "string",
+      "default": "detailed",
+      "title": "View"
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "client_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Client Id"
+    },
+    "manager_user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Manager User Id"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/ProjectStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Status"
+    },
+    "sort_by": {
+      "enum": ["project_name", "total_seconds", "status"],
+      "type": "string",
+      "default": "project_name",
+      "title": "Sort By"
+    },
+    "sort_order": {
+      "enum": ["asc", "desc"],
+      "type": "string",
+      "default": "asc",
+      "title": "Sort Order"
+    }
+  },
+  "events/export": {
+    "format": {
+      "$ref": "#/components/schemas/ExportFormat"
+    },
+    "view": {
+      "enum": ["summary", "detailed"],
+      "type": "string",
+      "default": "detailed",
+      "title": "View"
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "responsible_user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Responsible User Id"
+    },
+    "event_type": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Existing event_types catalog UUID, not an invented code.",
+      "title": "Event Type"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/EventStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Status"
+    }
+  },
+  "leads/export": {
+    "format": {
+      "$ref": "#/components/schemas/ExportFormat"
+    },
+    "view": {
+      "enum": ["summary", "detailed"],
+      "type": "string",
+      "default": "detailed",
+      "title": "View"
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "responsible_user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Responsible User Id"
+    },
+    "source": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/LeadChannel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Source"
+    },
+    "stage": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Stage"
+    },
+    "status_group": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/LeadStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Status Group"
+    }
+  },
+  "finances/export": {
+    "format": {
+      "$ref": "#/components/schemas/ExportFormat"
+    },
+    "view": {
+      "enum": ["summary", "detailed"],
+      "type": "string",
+      "default": "detailed",
+      "title": "View"
+    },
+    "page": {
+      "type": "integer",
+      "minimum": 1,
+      "default": 1,
+      "title": "Page"
+    },
+    "page_size": {
+      "type": "integer",
+      "maximum": 100,
+      "minimum": 1,
+      "default": 25,
+      "title": "Page Size"
+    },
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    },
+    "client_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Client Id"
+    },
+    "payment_status": {
+      "anyOf": [
+        {
+          "$ref": "#/components/schemas/InvoicePaymentStatus"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Payment Status"
+    }
+  },
+  "employees/{user_id}": {
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "project_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Project Id"
+    }
+  },
+  "projects/{project_id}/client-report/export": {
+    "date_from": {
+      "type": "string",
+      "format": "date",
+      "title": "Date From"
+    },
+    "date_to": {
+      "type": "string",
+      "format": "date",
+      "title": "Date To"
+    },
+    "include_employee_name": {
+      "type": "boolean",
+      "default": false,
+      "title": "Include Employee Name"
+    },
+    "format": {
+      "$ref": "#/components/schemas/ExportFormat"
+    }
+  },
+  "projects/{project_id}/client-report": {
+    "date_from": {
+      "type": "string",
+      "format": "date",
+      "title": "Date From"
+    },
+    "date_to": {
+      "type": "string",
+      "format": "date",
+      "title": "Date To"
+    },
+    "include_employee_name": {
+      "type": "boolean",
+      "default": false,
+      "title": "Include Employee Name"
+    }
+  },
+  "projects/{project_id}": {
+    "date_from": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date From"
+    },
+    "date_to": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Date To"
+    },
+    "user_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "User Id"
+    }
+  }
+}

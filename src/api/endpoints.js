@@ -19,6 +19,7 @@ export const endpoints = {
   leadStages: "/lead-stages",
   leadRejectionReasons: "/lead-rejection-reasons",
   leadAgencies: "/lead-agencies",
+  leadAgencyAttribution: "/lead-agency-attribution",
   projects: "/projects",
   projectPractices: "/project-practices",
   projectPracticeTags: "/project-practice-tags",

@@ -10,7 +10,7 @@ export function closeUkrainianOperatorCode(value, isDeleting = false) {
   return /^\+38 \(0\d{2}$/.test(value) ? `${value}) ` : value;
 }
 
-const optionalPhone = z.string()
+export const optionalPhone = z.string()
   .trim()
   .max(50, "Не більше 50 символів")
   .transform((value) => value === DEFAULT_PHONE_PREFIX ? "" : value)

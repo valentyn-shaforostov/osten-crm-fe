@@ -11,3 +11,21 @@ describe("leads API", () => {
   it("uses the nested existing-client conversion contract", async () => { const payload = { client: { mode: "existing", existing_client_id: "c1" }, project: { name: "Проєкт", manager_id: "u1" } }; server.use(csrf, http.post("*/api/v1/leads/l1/conversion", async ({ request }) => { expect(await request.json()).toEqual(payload); return HttpResponse.json({ conversion: { conversion_status: "converted", client: { id: "c1" }, project: { id: "p1" } } }); })); await expect(api.convertLead("l1", payload)).resolves.toMatchObject({ conversion_status: "converted" }); });
   it("loads conversion state and normalizes the client_matches list wrapper", async () => { server.use(http.get("*/api/v1/leads/l1/conversion", () => HttpResponse.json({ conversion: { conversion_status: "converted" } })), http.get("*/api/v1/leads/l1/conversion/client-matches", () => HttpResponse.json({ client_matches: [{ client_id: "c1", client_name: "Існуючий клієнт", match_reason: "phone" }] }))); await expect(api.getConversion("l1")).resolves.toMatchObject({ conversion_status: "converted" }); await expect(api.getClientMatches("l1")).resolves.toMatchObject({ items: [{ client_id: "c1", client_name: "Існуючий клієнт" }] }); });
 });
+
+
+describe("agency attribution API", () => {
+  it("loads configuration and replaces all rules with CSRF, excluding response metadata", async () => {
+    const rule = { agency_id: "agency-api", field: "utm_term", operator: "contains", pattern: "partner", priority: "10", is_active: false };
+    server.use(csrf,
+      http.get("*/api/v1/lead-agency-attribution", () => HttpResponse.json({ data: { fallback_agency_id: "agency-api", rules: [rule], updated_at: "today" } })),
+      http.put("*/api/v1/lead-agency-attribution", async ({ request }) => {
+        expect(request.headers.get("x-csrf-token")).toBe("csrf-leads");
+        expect(await request.json()).toEqual({ fallback_agency_id: "agency-api", rules: [{ ...rule, priority: 10 }] });
+        return HttpResponse.json({ fallback_agency_id: "agency-api", rules: [rule] });
+      }),
+    );
+    const config = await api.getAgencyAttribution();
+    expect(config.updated_at).toBe("today");
+    await api.replaceAgencyAttribution({ ...config, rules: [{ ...rule, id: "server-rule-id" }] });
+  });
+});
