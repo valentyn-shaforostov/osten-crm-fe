@@ -1,3 +1,4 @@
+import { FinancesPage } from "@/features/finances/pages/FinancesPage";
 import { ReportsPage } from "@/features/reports/pages/ReportsPage";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -52,31 +53,171 @@ export const router = createBrowserRouter([
         children: [
           { path: "/", element: <DashboardPage /> },
           { path: "/dashboard", element: <Navigate to="/" replace /> },
+          { path: "/finances", element: <FinancesPage /> },
+          { path: "/finances/:financeTab", element: <FinancesPage /> },
           { path: "/reports", element: <ReportsPage /> },
           { path: "/reports/:reportType", element: <ReportsPage /> },
           { path: "/reports/:reportType/:reportId", element: <ReportsPage /> },
           { path: "/settings/security", element: <SecuritySettingsPage /> },
           { path: "/forbidden", element: <ForbiddenPage /> },
-          { path: "/users", element: <ProtectedRoute permission="users.view"><UsersPage /></ProtectedRoute> },
-          { path: "/users/:userId", element: <ProtectedRoute permission="users.view"><UserDetailsPage /></ProtectedRoute> },
-          { path: "/settings/roles", element: <ProtectedRoute permission="roles.manage"><RolesPage /></ProtectedRoute> },
-          { path: "/settings/roles/:roleId", element: <ProtectedRoute permission="roles.manage"><RoleDetailsPage /></ProtectedRoute> },
-          { path: "/settings/invoices", element: <ProtectedRoute permission="invoices.manage"><InvoiceSettingsPage /></ProtectedRoute> },
-          { path: "/clients", element: <ProtectedRoute permission="clients.view"><ClientsPage /></ProtectedRoute> },
-          { path: "/clients/:clientId", element: <ProtectedRoute permission="clients.view"><ClientDetailsPage /></ProtectedRoute> },
-          { path: "/leads", element: <ProtectedRoute permission="leads.view"><LeadsPage /></ProtectedRoute> },
-          { path: "/leads/:leadId", element: <ProtectedRoute permission="leads.view"><LeadDetailsPage /></ProtectedRoute> },
-          { path: "/projects", element: <ProtectedRoute permission="projects.view"><ProjectsPage /></ProtectedRoute> },
-          { path: "/projects/:projectId", element: <ProtectedRoute permission="projects.view"><ProjectDetailsPage /></ProtectedRoute> },
-          { path: "/tasks", element: <TasksRoute><TasksPage /></TasksRoute> },
-          { path: "/tasks/:taskId", element: <TasksRoute><TaskDetailsPage /></TasksRoute> },
-          { path: "/activities", element: <ProtectedRoute permission="tasks.track_time"><ActivitiesPage /></ProtectedRoute> },
-          { path: "/events", element: <EventsRoute><EventsPage /></EventsRoute> },
-          { path: "/events/:eventId", element: <EventsRoute><EventDetailsPage /></EventsRoute> },
-          { path: "/calendar", element: <CalendarRoute><CalendarPage /></CalendarRoute> },
-          { path: "/settings/events/types", element: <ProtectedRoute permission="events.manage_catalogs"><EventTypesPage /></ProtectedRoute> },
-          { path: "/settings/event-types", element: <Navigate to="/settings/events/types" replace /> },
-          { path: "/invoices", element: <ProtectedRoute permission="projects.view"><ProtectedRoute permission="invoices.manage"><InvoicesPage /></ProtectedRoute></ProtectedRoute> },
+          {
+            path: "/users",
+            element: (
+              <ProtectedRoute permission="users.view">
+                <UsersPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/users/:userId",
+            element: (
+              <ProtectedRoute permission="users.view">
+                <UserDetailsPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/settings/roles",
+            element: (
+              <ProtectedRoute permission="roles.manage">
+                <RolesPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/settings/roles/:roleId",
+            element: (
+              <ProtectedRoute permission="roles.manage">
+                <RoleDetailsPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/settings/invoices",
+            element: (
+              <ProtectedRoute permission="invoices.manage">
+                <InvoiceSettingsPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/clients",
+            element: (
+              <ProtectedRoute permission="clients.view">
+                <ClientsPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/clients/:clientId",
+            element: (
+              <ProtectedRoute permission="clients.view">
+                <ClientDetailsPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/leads",
+            element: (
+              <ProtectedRoute permission="leads.view">
+                <LeadsPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/leads/:leadId",
+            element: (
+              <ProtectedRoute permission="leads.view">
+                <LeadDetailsPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/projects",
+            element: (
+              <ProtectedRoute permission="projects.view">
+                <ProjectsPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/projects/:projectId",
+            element: (
+              <ProtectedRoute permission="projects.view">
+                <ProjectDetailsPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/tasks",
+            element: (
+              <TasksRoute>
+                <TasksPage />
+              </TasksRoute>
+            ),
+          },
+          {
+            path: "/tasks/:taskId",
+            element: (
+              <TasksRoute>
+                <TaskDetailsPage />
+              </TasksRoute>
+            ),
+          },
+          {
+            path: "/activities",
+            element: (
+              <ProtectedRoute permission="tasks.track_time">
+                <ActivitiesPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/events",
+            element: (
+              <EventsRoute>
+                <EventsPage />
+              </EventsRoute>
+            ),
+          },
+          {
+            path: "/events/:eventId",
+            element: (
+              <EventsRoute>
+                <EventDetailsPage />
+              </EventsRoute>
+            ),
+          },
+          {
+            path: "/calendar",
+            element: (
+              <CalendarRoute>
+                <CalendarPage />
+              </CalendarRoute>
+            ),
+          },
+          {
+            path: "/settings/events/types",
+            element: (
+              <ProtectedRoute permission="events.manage_catalogs">
+                <EventTypesPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/settings/event-types",
+            element: <Navigate to="/settings/events/types" replace />,
+          },
+          {
+            path: "/invoices",
+            element: (
+              <ProtectedRoute permission="projects.view">
+                <ProtectedRoute permission="invoices.manage">
+                  <InvoicesPage />
+                </ProtectedRoute>
+              </ProtectedRoute>
+            ),
+          },
         ],
       },
     ],

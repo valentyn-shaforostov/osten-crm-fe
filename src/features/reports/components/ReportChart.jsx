@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ReportEmptyState } from "./ReportTable";
 // Dashboard uses CSS bars; this module also needs no chart dependency.
-export function ReportChart({ title, items = [], variant = "category", emptyMessage }) {
+export function ReportChart({
+  title,
+  items = [],
+  variant = "category",
+  emptyMessage,
+}) {
   const chartRef = useRef(null);
   const [chartWidth, setChartWidth] = useState(800);
   useEffect(() => {
@@ -18,13 +23,30 @@ export function ReportChart({ title, items = [], variant = "category", emptyMess
     return () => observer.disconnect();
   }, [variant, items.length]);
   const plotWidth = chartWidth - 68;
-  const max = Math.max(1, ...items.map((x) => Number(x.value) || 0));
+  const max = Math.max(
+    1,
+    ...items.map((x) =>
+      variant === "signed"
+        ? Math.abs(Number(x.value) || 0)
+        : Number(x.value) || 0,
+    ),
+  );
   const label = `${title}: ${items.map((x) => `${x.label}: ${x.display}`).join("; ")}`;
   return (
     <section className="min-w-0 rounded-2xl border border-outline bg-surface p-4">
-      <h2 className={variant === "daily" ? "mb-2 text-sm font-bold" : "mb-4 font-bold"}>{title}</h2>
+      <h2
+        className={
+          variant === "daily" ? "mb-2 text-sm font-bold" : "mb-4 font-bold"
+        }
+      >
+        {title}
+      </h2>
       {!items.length ? (
-        emptyMessage ? <p className="py-5 text-sm text-copy-muted">{emptyMessage}</p> : <ReportEmptyState />
+        emptyMessage ? (
+          <p className="py-5 text-sm text-copy-muted">{emptyMessage}</p>
+        ) : (
+          <ReportEmptyState />
+        )
       ) : variant === "daily" ? (
         <div
           ref={chartRef}
@@ -132,14 +154,32 @@ export function ReportChart({ title, items = [], variant = "category", emptyMess
                 <span className="break-words">{x.label}</span>
                 <b className="shrink-0">{x.display}</b>
               </div>
-              <div className="h-2 rounded bg-canvas-soft" aria-hidden="true">
+              {variant === "signed" ? (
                 <div
-                  className="h-full rounded bg-lime-dark"
-                  style={{
-                    width: `${(Math.max(0, Number(x.value) || 0) / max) * 100}%`,
-                  }}
-                />
-              </div>
+                  className="relative h-2 rounded bg-canvas-soft"
+                  aria-hidden="true"
+                >
+                  <span className="absolute left-1/2 top-0 h-2 border-l border-ink/40" />
+                  <div
+                    className={`absolute h-2 rounded ${Number(x.value) < 0 ? "bg-ink/60" : "bg-lime-dark"}`}
+                    style={{
+                      width: `${(Math.abs(Number(x.value) || 0) / max) * 50}%`,
+                      ...(Number(x.value) < 0
+                        ? { right: "50%" }
+                        : { left: "50%" }),
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="h-2 rounded bg-canvas-soft" aria-hidden="true">
+                  <div
+                    className="h-full rounded bg-lime-dark"
+                    style={{
+                      width: `${(Math.max(0, Number(x.value) || 0) / max) * 100}%`,
+                    }}
+                  />
+                </div>
+              )}
             </div>
           ))}
         </div>

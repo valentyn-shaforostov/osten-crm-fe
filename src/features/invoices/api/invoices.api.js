@@ -1,4 +1,4 @@
-import { apiClient } from "@/api/client";
+import { ApiError, apiClient } from "@/api/client";
 import { endpoints } from "@/api/endpoints";
 import { listResult, unwrap } from "@/lib/api-data";
 
@@ -14,4 +14,14 @@ export async function createInvoice(projectId, data) { return unwrap(await apiCl
 export async function updateInvoice(projectId, invoiceId, data) { return unwrap(await apiClient.patch(invoicePath(projectId, invoiceId), data), ["invoice"]); }
 export async function deleteInvoice(projectId, invoiceId) { await apiClient.delete(invoicePath(projectId, invoiceId)); }
 export async function getFinanceSummary(projectId) { return unwrap(await apiClient.get(`${projectPath(projectId)}/finance/summary`), ["summary", "finance_summary"]); }
-export async function getInvoicePdf(projectId, invoiceId) { return apiClient.get(`${invoicePath(projectId, invoiceId)}/pdf`, { responseType: "blob" }); }
+export async function getInvoicePdf(projectId, invoiceId) {
+  try { return await apiClient.get(`${invoicePath(projectId, invoiceId)}/pdf`, { responseType: "blob" }); }
+  catch (error) {
+    if (error.data instanceof Blob) {
+      let body;
+      try { body = JSON.parse(await error.data.text()); } catch { throw error; }
+      if (/tax code.*linked client/i.test(body.message || "")) throw new ApiError("Для PDF рахунку заповніть ЄДРПОУ або РНОКПП у картці клієнта", { status: error.status, data: body });
+    }
+    throw error;
+  }
+}

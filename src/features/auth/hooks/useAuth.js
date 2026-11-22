@@ -7,6 +7,14 @@ export const authQueryKey = ["auth", "me"];
 
 export async function clearAuthenticatedState(queryClient) {
   clearCsrfToken();
+  for (const mutation of queryClient
+    .getMutationCache()
+    .findAll({ mutationKey: ["finances"] }))
+    queryClient.getMutationCache().remove(mutation);
+  await queryClient.cancelQueries({ queryKey: ["finances"] });
+  queryClient.removeQueries({ queryKey: ["finances"] });
+  await queryClient.cancelQueries({ queryKey: ["invoices"] });
+  queryClient.removeQueries({ queryKey: ["invoices"] });
   await queryClient.cancelQueries({ queryKey: ["reports"] });
   queryClient.removeQueries({ queryKey: ["reports"] });
   await queryClient.cancelQueries({ queryKey: ["notifications"] });
@@ -25,8 +33,17 @@ export function useAuth() {
     staleTime: 30_000,
   });
 
-  useEffect(() => onSessionExpired(() => clearAuthenticatedState(queryClient)), [queryClient]);
-  useEffect(() => onForbidden(() => queryClient.invalidateQueries({ queryKey: authQueryKey })), [queryClient]);
+  useEffect(
+    () => onSessionExpired(() => clearAuthenticatedState(queryClient)),
+    [queryClient],
+  );
+  useEffect(
+    () =>
+      onForbidden(() =>
+        queryClient.invalidateQueries({ queryKey: authQueryKey }),
+      ),
+    [queryClient],
+  );
 
   useEffect(() => {
     if (authQuery.data) authApi.fetchCsrfToken().catch(() => clearCsrfToken());
@@ -46,8 +63,11 @@ export function useAuth() {
     onSettled: () => clearAuthenticatedState(queryClient),
   });
 
-  const isUnauthenticated = authQuery.error?.status === 401 || authQuery.data === null;
-  const permissions = Array.isArray(authQuery.data?.permissions) ? authQuery.data.permissions : [];
+  const isUnauthenticated =
+    authQuery.error?.status === 401 || authQuery.data === null;
+  const permissions = Array.isArray(authQuery.data?.permissions)
+    ? authQuery.data.permissions
+    : [];
 
   return {
     user: authQuery.data ?? null,

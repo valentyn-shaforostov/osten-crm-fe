@@ -1,3 +1,4 @@
+import { installFinanceCacheGuard } from "@/features/finances/hooks/useFinances";
 import { installReportCacheGuard } from "@/features/reports/utils/reportCache";
 import { QueryClient } from "@tanstack/react-query";
 
@@ -9,3 +10,5 @@ export const queryClient = new QueryClient({
 });
 
 installReportCacheGuard(queryClient);
+
+installFinanceCacheGuard(queryClient);
