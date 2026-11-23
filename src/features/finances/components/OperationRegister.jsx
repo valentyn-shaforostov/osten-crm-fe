@@ -1,3 +1,4 @@
+import { DataTable } from "@/components/ui/data-table";
 import { Eye, Pencil, Ban } from "lucide-react";
 import { FinanceEntityName } from "./FinanceEntityName";
 import { useState } from "react";
@@ -150,7 +151,7 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-bold">
+        <h2 className="section-title  ">
           {debts
             ? "Поточна заборгованість"
             : payments
@@ -221,7 +222,7 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
         </>
       )}
       {!invoice && (
-        <div className="grid gap-3 rounded-xl border border-outline bg-surface p-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className={`grid rounded-xl border border-outline bg-surface ${projectId ? "project-finance-filters" : "gap-3 p-3 sm:grid-cols-2 xl:grid-cols-4"}`}>
           {!debts && <FinancePeriod filters={filters} onChange={change} />}
           <CurrencyFilter
             value={filters.currency}
@@ -235,7 +236,7 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
               onChange={(project_id) => change({ project_id })}
             />
           )}
-          {(payments || debts) && has("clients.view") && (
+          {debts && has("clients.view") && (
             <FinanceLookup
               resource="clients"
               label="Клієнт"
@@ -338,11 +339,11 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
       ) : (
         <FinanceState query={query}>
           <div className="overflow-x-auto rounded-xl border border-outline bg-surface">
-            <table className="w-full min-w-[1000px] text-left text-sm">
+            <DataTable className="data-table w-full  text-left ">
               <thead className="bg-canvas-soft">
                 <tr>
                   {headings.map((x) => (
-                    <th className="p-3" key={x}>
+                    <th className="" key={x}>
                       {x}
                     </th>
                   ))}
@@ -403,7 +404,7 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
                           {cell}
                         </td>
                       ))}
-                      <td className="p-3">
+                      <td className="">
                         <div className={`flex gap-1 ${invoice ? "flex-nowrap" : "flex-wrap"}`}>
                           {debts ? (
                             <>
@@ -450,7 +451,7 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
                   );
                 })}
               </tbody>
-            </table>
+            </DataTable>
             {!rows.length && (
               <p className="p-8 text-center text-copy-muted">
                 Операцій не знайдено

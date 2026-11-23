@@ -1,3 +1,4 @@
+import { DataTable } from "@/components/ui/data-table";
 import { useState } from "react";
 import { Field, Select } from "@/components/ui/field";
 import { ReportChart } from "@/features/reports/components/ReportChart";
@@ -7,6 +8,7 @@ import { FinanceState, FinanceSummaryCards } from "./FinanceShared";
 export function FinanceAnalytics({
   filters,
   projectId,
+  compact = false,
   overview = true,
   categoryScope,
   cashFlow = true,
@@ -40,10 +42,10 @@ export function FinanceAnalytics({
     cash_result: "Грошовий результат",
   };
   return (
-    <div className="space-y-5">
+    <div className={compact ? "space-y-2 text-xs" : "space-y-5"}>
       {overview && (
         <FinanceState query={summary}>
-          <FinanceSummaryCards data={summary.isError ? null : summary.data} />
+          <FinanceSummaryCards compact={compact} data={summary.isError ? null : summary.data} />
         </FinanceState>
       )}
       {!projectId && cashFlow && (
@@ -60,7 +62,7 @@ export function FinanceAnalytics({
             )}
             {cash.data?.by_currency.map((currency) => (
               <section key={currency.currency} className="space-y-3">
-                <h2 className="text-xl font-bold">
+                <h2 className="section-title  ">
                   Рух коштів · {currency.currency}
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -89,7 +91,7 @@ export function FinanceAnalytics({
           )}
           {category.data?.by_currency.map((currency) => (
             <section key={currency.currency} className="space-y-3">
-              <ReportChart
+              {!compact && <ReportChart
                 title={`Витрати за категоріями · ${currency.currency}`}
                 items={currency.items.map((x) => ({
                   key: x.category_id,
@@ -97,12 +99,12 @@ export function FinanceAnalytics({
                   value: x.amount,
                   display: money(x.amount, currency.currency),
                 }))}
-              />
+              />}
               <div className="overflow-x-auto rounded-xl border border-outline bg-surface">
-                <table className="w-full text-left text-sm">
+                <DataTable className="data-table w-full text-left ">
                   <thead>
                     <tr>
-                      <th className="p-3">Категорія</th>
+                      <th className="">Категорія</th>
                       <th>Сума</th>
                       <th>Кількість витрат</th>
                     </tr>
@@ -113,13 +115,13 @@ export function FinanceAnalytics({
                         className="border-t border-outline"
                         key={x.category_id}
                       >
-                        <td className="p-3">{x.category_name}</td>
+                        <td className="">{x.category_name}</td>
                         <td>{money(x.amount, currency.currency)}</td>
                         <td>{x.expenses_count}</td>
                       </tr>
                     ))}
                   </tbody>
-                </table>
+                </DataTable>
               </div>
             </section>
           ))}

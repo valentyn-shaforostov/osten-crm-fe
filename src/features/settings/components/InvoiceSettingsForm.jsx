@@ -20,5 +20,5 @@ export function InvoiceSettingsForm({ settings, isPending, onSubmit }) {
     <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" disabled={!isDirty || isPending} onClick={() => reset(defaults)}>Скасувати зміни</Button><Button type="submit" disabled={!isDirty || isPending}>{isPending ? "Зберігаємо…" : "Зберегти налаштування"}</Button></div>
   </form>;
 }
-function SettingsSection({ title, children }) { return <section className="rounded-[18px] border border-outline bg-surface p-5"><h2 className="mb-4 text-lg font-bold">{title}</h2>{children}</section>; }
+function SettingsSection({ title, children }) { return <section className="rounded-[18px] border border-outline bg-surface p-5"><h2 className="section-title mb-4  ">{title}</h2>{children}</section>; }
 function Textarea({ className = "", ...props }) { return <textarea className={`min-h-24 w-full rounded-xl border border-outline bg-surface px-4 py-3 text-sm outline-none focus:border-ink ${className}`} {...props} />; }

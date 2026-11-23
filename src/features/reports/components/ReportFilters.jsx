@@ -84,7 +84,7 @@ function Lookup({ label, resource, value, onChange, scope }) {
       <div className="flex items-center gap-1">
         <div className="relative min-w-0 flex-1">
           <Select
-            className="h-10 min-w-0 pr-12"
+            className="h-9 min-w-0 pr-12"
             aria-busy={query.isFetching}
             aria-label={label}
             value={value || ""}
@@ -170,7 +170,7 @@ function CatalogFilter({
     <label className="text-xs font-semibold">
       {label}
       <Select
-        className="mt-1 h-10"
+        className="mt-1 h-9"
         value={value || ""}
         onChange={(e) => onChange(e.target.value)}
       >
@@ -206,7 +206,7 @@ export function ReportFilters({ type, filters, onChange, detail = false }) {
     <label key={key} className="text-xs font-semibold">
       {label}
       <Select
-        className="mt-1 h-10"
+        className="mt-1 h-9"
         value={filters[key] || ""}
         onChange={(e) => onChange({ [key]: e.target.value })}
       >

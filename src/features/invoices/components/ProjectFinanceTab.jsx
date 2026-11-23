@@ -1,3 +1,4 @@
+import { TablePagination } from "@/components/ui/table-pagination";
 import { ProjectFinanceExtension } from "@/features/finances/components/ProjectFinanceExtension";
 import { Plus } from "lucide-react";
 import { useState } from "react";
@@ -33,6 +34,14 @@ const defaults = {
   page_size: 20,
 };
 export function ProjectFinanceTab({ project, enabled }) {
+  return (
+    <ProjectFinanceExtension key={project.id} project={project} invoicesEnabled={enabled}>
+      <ProjectInvoices project={project} enabled={enabled} />
+    </ProjectFinanceExtension>
+  );
+}
+
+function ProjectInvoices({ project, enabled }) {
   const [filters, setFilters] = useState(defaults);
   const [editing, setEditing] = useState(null);
   const [viewingId, setViewingId] = useState(null);
@@ -97,16 +106,11 @@ export function ProjectFinanceTab({ project, enabled }) {
       setDownloadingId(null);
     }
   };
-  const totalPages = Math.max(
-    1,
-    Math.ceil((invoices.data?.total || 0) / filters.page_size),
-  );
   return (
-    <div className="space-y-5">
-      <ProjectFinanceExtension project={project} />
-      {enabled && <FinanceSummary query={summary} />}
+    <div className="space-y-2">
+      {enabled && <FinanceSummary query={summary} compact />}
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">Рахунки</h2>
+        <h2 className="section-title  ">Рахунки</h2>
         {canEdit && (
           <Button size="sm" onClick={() => setEditing({})}>
             <Plus className="size-4" />
@@ -145,37 +149,7 @@ export function ProjectFinanceTab({ project, enabled }) {
         {!invoices.isPending &&
           !invoices.isError &&
           invoices.data.total > filters.page_size && (
-            <div className="flex items-center justify-end gap-2 border-t border-outline p-3">
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={filters.page <= 1}
-                onClick={() =>
-                  setFilters((current) => ({
-                    ...current,
-                    page: current.page - 1,
-                  }))
-                }
-              >
-                Назад
-              </Button>
-              <span className="text-xs">
-                {filters.page} / {totalPages}
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={filters.page >= totalPages}
-                onClick={() =>
-                  setFilters((current) => ({
-                    ...current,
-                    page: current.page + 1,
-                  }))
-                }
-              >
-                Далі
-              </Button>
-            </div>
+            <TablePagination page={filters.page} pageSize={filters.page_size} total={invoices.data.total} pending={invoices.isFetching} onPage={page => setFilters(current => ({ ...current, page }))} />
           )}
       </Card>
       <Modal

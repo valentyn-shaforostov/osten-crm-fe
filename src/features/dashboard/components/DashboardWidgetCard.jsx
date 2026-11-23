@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export function DashboardWidgetCard({ title, description, query, children }) {
   return <Card className="h-full min-w-0 p-3.5 sm:p-4">
-    <div className="mb-3"><h2 className="text-base font-bold text-ink">{title}</h2>{description && <p className="mt-1 text-xs text-copy-muted">{description}</p>}</div>
+    <div className="mb-3"><h2 className="section-title text-base  text-ink">{title}</h2>{description && <p className="mt-1 text-xs text-copy-muted">{description}</p>}</div>
     {query.isPending ? <div className="space-y-2" aria-label="Завантаження"><div className="h-10 animate-pulse rounded-lg bg-canvas-soft" /><div className="h-10 animate-pulse rounded-lg bg-canvas-soft" /><div className="h-10 animate-pulse rounded-lg bg-canvas-soft" /></div>
       : query.isError ? <div className="rounded-xl border border-danger/30 bg-danger/5 p-4 text-sm"><div className="flex gap-2 text-danger"><AlertCircle className="size-4 shrink-0" /><span>{query.error?.status === 403 ? "Немає доступу до даних віджета" : "Не вдалося завантажити дані"}</span></div><Button variant="outline" className="mt-3" onClick={() => query.refetch()}><RotateCcw className="size-4" />Повторити</Button></div>
         : children(query.data)}

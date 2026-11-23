@@ -178,7 +178,7 @@ export function AggregateReportPage({ type, filters, onChange, onDetail }) {
             <div className="space-y-4">
               {data.summary_by_currency.map((x) => (
                 <section key={x.currency} className="space-y-3">
-                  <h2 className="font-bold">Валюта: {x.currency}</h2>
+                  <h2 className="section-title ">Валюта: {x.currency}</h2>
                   <ReportSummary
                     items={[
                       ["Виставлено рахунків", x.invoices_count],

@@ -1,3 +1,7 @@
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { formatDate } from "@/lib/api-data";
+import { FinanceEntityName } from "./FinanceEntityName";
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -425,50 +429,93 @@ export function OperationVoidDialog({ kind, operation, onClose, onSuccess }) {
   );
 }
 export function OperationDetailsDialog({ kind, operation, onClose }) {
+  const payment = kind === "payments";
   const query = useFinanceQuery(
-    kind === "payments" ? "paymentDetail" : "expenseDetail",
+    payment ? "paymentDetail" : "expenseDetail",
     {},
     true,
     operation.id,
   );
-  const row = query.isError ? null : query.data;
-  const labels = {
-    invoice_number: "Рахунок",
-    payment_date: "Дата надходження",
-    expense_date: "Дата витрати",
-    currency: "Валюта",
-    reference: "Номер документа",
-    description: "Опис",
-    created_at: "Створено",
-    created_by_user_id: "Автор (ідентифікатор)",
-    updated_at: "Оновлено",
-    version: "Версія",
-    void_reason: "Причина скасування",
-    voided_at: "Скасовано",
-    voided_by_user_id: "Скасував (ідентифікатор)",
-  };
+  const row = query.data;
+  const canceled = row?.status === "voided";
+  const DirectionIcon = payment ? ArrowDownLeft : ArrowUpRight;
+
   return (
-    <FinanceDialog title="Деталі операції" onClose={onClose}>
+    <FinanceDialog title={payment ? "Надходження" : "Витрата"} onClose={onClose}>
       <FinanceState query={query}>
         {row && (
-          <>
-            <p className="text-xl font-bold">
-              {money(row.amount, row.currency)}
-            </p>
-            <p>{row.status === "voided" ? "Скасовано" : "Підтверджено"}</p>
-            <dl className="space-y-3">
-              {Object.entries(labels).map(([key, label]) => (
-                <div key={key}>
-                  <dt className="text-xs text-copy-muted">{label}</dt>
-                  <dd className="whitespace-pre-wrap break-words text-sm">
-                    {row[key] ?? "—"}
-                  </dd>
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-outline bg-canvas-soft p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface text-ink">
+                  <DirectionIcon className="size-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs text-copy-muted">Сума операції</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums [overflow-wrap:anywhere]">
+                    {money(row.amount, row.currency)}
+                  </p>
                 </div>
-              ))}
+              </div>
+              <StatusBadge status={canceled ? "canceled" : "completed"}>
+                {canceled ? "Скасовано" : "Підтверджено"}
+              </StatusBadge>
+            </div>
+
+            <dl className="grid gap-x-5 gap-y-3 rounded-xl border border-outline p-4 sm:grid-cols-2">
+              <OperationDetail label={payment ? "Дата надходження" : "Дата витрати"}>
+                {formatDate(payment ? row.payment_date : row.expense_date)}
+              </OperationDetail>
+              <OperationDetail label="Валюта">{row.currency}</OperationDetail>
+              {payment ? (
+                <OperationDetail label="Рахунок">{row.invoice_number}</OperationDetail>
+              ) : (
+                <OperationDetail label="Категорія">{row.category?.name}</OperationDetail>
+              )}
+              <OperationDetail label="Номер документа">{row.reference}</OperationDetail>
+              {row.client_id && (
+                <OperationDetail label="Клієнт"><FinanceEntityName id={row.client_id} type="clients" /></OperationDetail>
+              )}
+              {row.project_id && (
+                <OperationDetail label="Проєкт"><FinanceEntityName id={row.project_id} type="projects" /></OperationDetail>
+              )}
+              <OperationDetail label="Опис" className="sm:col-span-2">{row.description}</OperationDetail>
             </dl>
-          </>
+
+            {canceled && (
+              <dl className="rounded-xl border border-outline bg-canvas-soft p-4">
+                <OperationDetail label="Причина скасування">{row.void_reason}</OperationDetail>
+              </dl>
+            )}
+
+            <details className="rounded-xl border border-outline">
+              <summary className="cursor-pointer px-4 py-3 text-sm font-medium">Службові дані</summary>
+              <dl className="grid gap-x-5 gap-y-3 border-t border-outline p-4 sm:grid-cols-2">
+                <OperationDetail label="Створено">{row.created_at}</OperationDetail>
+                <OperationDetail label="Автор (ідентифікатор)">{row.created_by_user_id}</OperationDetail>
+                <OperationDetail label="Оновлено">{row.updated_at}</OperationDetail>
+                {canceled && (
+                  <>
+                    <OperationDetail label="Скасовано">{row.voided_at}</OperationDetail>
+                    <OperationDetail label="Скасував (ідентифікатор)">{row.voided_by_user_id}</OperationDetail>
+                  </>
+                )}
+              </dl>
+            </details>
+          </div>
         )}
       </FinanceState>
     </FinanceDialog>
+  );
+}
+
+function OperationDetail({ label, children, className }) {
+  return (
+    <div className={className}>
+      <dt className="text-xs text-copy-muted">{label}</dt>
+      <dd className="mt-1 whitespace-pre-wrap text-sm font-medium [overflow-wrap:anywhere]">
+        {children ?? "—"}
+      </dd>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/field";
+import { TablePagination } from "@/components/ui/table-pagination";
 import { reportError } from "../utils/reportFormatting";
 const entryWidths = { work_date: 112, user: 160, client: 200, project: 220, task: 210, activity: 210, description: 280, started_at: 112, ended_at: 112, duration_hours: 104 };
 export function ReportEmptyState() {
@@ -60,7 +60,7 @@ export function ReportState({ query, children }) {
         </div>
       ) : query.isError ? (
         <div role="alert" className="space-y-3 p-6">
-          <h2 className="font-bold">Не вдалося завантажити звіт</h2>
+          <h2 className="section-title ">Не вдалося завантажити звіт</h2>
           <p className="text-sm text-copy-muted">{reportError(query.error)}</p>
           <Button variant="outline" onClick={() => query.refetch()}>
             Спробувати ще раз
@@ -85,7 +85,7 @@ export function ReportTable({
 }) {
   return (
     <section className="min-w-0 overflow-hidden rounded-2xl border border-outline bg-surface">
-      <h2 className="p-4 text-base font-bold">{title}</h2>
+      <h2 className="section-title p-4 text-base ">{title}</h2>
       {rows.length ? (
         <div
           className="overflow-x-auto"
@@ -146,7 +146,7 @@ export function ReportTable({
                   className="border-t border-outline"
                 >
                   {columns.map((c) => (
-                    <td key={c.key} className={compact ? `px-3 py-2 text-left align-middle ${["work_date", "started_at", "ended_at", "duration_hours"].includes(c.key) ? "whitespace-nowrap tabular-nums" : "whitespace-normal [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:text-left"}` : "min-w-32 p-3 align-top"}>
+                    <td key={c.key} className={compact ? `px-3 py-2 text-left align-middle ${["work_date", "started_at", "ended_at", "duration_hours"].includes(c.key) ? "whitespace-nowrap tabular-nums" : "whitespace-normal [overflow-wrap:anywhere] [&_button]:max-w-full [&_button]:text-left"}` : " p-3 align-top"}>
                       {c.render ? c.render(row) : (row[c.key] ?? "—")}
                     </td>
                   ))}
@@ -173,49 +173,8 @@ export function ReportTable({
           {footer && <p className="p-4 font-bold">{footer}</p>}
         </>
       )}
-      {pagination && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-outline p-4 text-sm">
-          <p>
-            Сторінка {pagination.page} · Усього записів: {pagination.total}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2">
-              Рядків
-              <Select
-                className="h-9 w-20 px-2"
-                value={filters.page_size}
-                onChange={(e) =>
-                  onChange({ page_size: Number(e.target.value) })
-                }
-              >
-                {[...new Set([25, 50, 100, filters.page_size])]
-                  .sort((a, b) => a - b)
-                  .map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-              </Select>
-            </label>
-            <Button
-              variant="outline"
-              disabled={pagination.page <= 1}
-              onClick={() => onChange({ page: pagination.page - 1 }, false)}
-            >
-              Назад
-            </Button>
-            <Button
-              variant="outline"
-              disabled={
-                pagination.page * pagination.page_size >= pagination.total
-              }
-              onClick={() => onChange({ page: pagination.page + 1 }, false)}
-            >
-              Далі
-            </Button>
-          </div>
-        </div>
-      )}
+      {pagination && <TablePagination page={pagination.page} pageSize={pagination.page_size || filters.page_size} total={pagination.total} onPage={page => onChange({ page }, false)} onPageSize={page_size => onChange({ page_size })} />}
+
     </section>
   );
 }

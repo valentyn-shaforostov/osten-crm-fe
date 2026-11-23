@@ -1,3 +1,4 @@
+import { DataTable } from "@/components/ui/data-table";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Notice } from "@/components/ui/field";
@@ -81,7 +82,7 @@ export function ExpenseCategoriesDialog({ onClose }) {
       )}
       <FinanceState query={query}>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <DataTable className="data-table w-full text-left ">
             <thead>
               <tr>
                 {["Назва", "Код", "Статус", "Дії"].map((x) => (
@@ -121,7 +122,7 @@ export function ExpenseCategoriesDialog({ onClose }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </DataTable>
         </div>
         <FinancePagination data={query.data} page={page} onPage={setPage} />
       </FinanceState>

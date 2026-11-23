@@ -23,7 +23,7 @@ export function NotificationPopover({ children, onClose, onReadAll, canReadAll, 
   return <div className="fixed inset-0 z-50" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="absolute right-2 top-16 flex max-h-[calc(100dvh-5rem)] w-[min(440px,calc(100vw-1rem))] flex-col overflow-hidden rounded-2xl border border-outline bg-surface text-ink shadow-xl outline-none sm:right-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline p-4">
-        <h2 id={titleId} className="font-bold">Сповіщення</h2>
+        <h2 id={titleId} className="section-title ">Сповіщення</h2>
         <Button variant="ghost" size="icon" onClick={onClose} aria-label="Закрити сповіщення"><X className="size-4" /></Button>
         <Button className="h-auto whitespace-normal py-2 text-left text-xs" variant="ghost" size="sm" disabled={!canReadAll || pending} onClick={onReadAll}>Позначити всі як прочитані</Button>
       </div>

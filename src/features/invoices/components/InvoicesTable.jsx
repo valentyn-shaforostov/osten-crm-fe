@@ -1,13 +1,25 @@
+import { OpenRow } from "@/components/ui/row-open";
+import { DataTable } from "@/components/ui/data-table";
 import { QuickInvoicePayment } from "./QuickInvoicePayment";
 import { reconciliationRequired } from "@/features/finances/utils/finance";
-import { Download, Eye, FileCheck2, Pencil, Trash2 } from "lucide-react";
+import { Download, FileCheck2, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { formatDate } from "@/lib/api-data";
 import {
   PAYMENT_STATUSES,
   paymentStatusClass,
 } from "@/features/invoices/utils/invoiceLabels";
 import { formatMoney } from "@/features/invoices/utils/money";
+
+const invoiceDateFormatter = new Intl.DateTimeFormat("uk-UA", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+function invoiceDate(value) {
+  const date = new Date(value);
+  return value && !Number.isNaN(date.getTime()) ? invoiceDateFormatter.format(date) : "—";
+}
 
 export function InvoicesTable({
   invoices,
@@ -28,7 +40,7 @@ export function InvoicesTable({
     );
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[1160px] text-left text-sm">
+      <DataTable className="data-table w-full  text-left ">
         <thead className="border-b border-outline bg-canvas-soft/60 text-xs text-copy-muted">
           <tr>
             {[
@@ -42,42 +54,46 @@ export function InvoicesTable({
               "Статус",
               "Дії",
             ].map((item) => (
-              <th key={item} className="px-3 py-3 font-semibold">
+              <th key={item} className="  font-semibold">
                 {item}
               </th>
             ))}
-            <th className="w-36 px-3 py-3" aria-label="Оплата" />
           </tr>
         </thead>
         <tbody>
           {invoices.map((invoice) => (
-            <tr
-              key={invoice.id}
-              className="border-b border-outline last:border-0"
-            >
-              <td className="px-3 py-3 font-bold">{invoice.invoice_number}</td>
-              <td className="px-3 py-3">{formatDate(invoice.issue_date)}</td>
-              <td className="px-3 py-3">{formatDate(invoice.due_date)}</td>
+            <OpenRow key={invoice.id} onOpen={() => onView(invoice)} className="border-b border-outline last:border-0"><td className="font-bold">
+                <button
+                  type="button"
+                  className="text-left hover:underline focus-visible:outline focus-visible:outline-2"
+                  aria-label={`Переглянути ${invoice.invoice_number}`}
+                  onClick={() => onView(invoice)}
+                >
+                  {invoice.invoice_number}
+                </button>
+              </td>
+              <td className=" ">{invoiceDate(invoice.issue_date)}</td>
+              <td className=" ">{invoiceDate(invoice.due_date)}</td>
               <td
-                className="max-w-56 truncate px-3 py-3"
+                className="max-w-56 [overflow-wrap:anywhere]"
                 title={invoice.description}
               >
                 {invoice.description}
               </td>
-              <td className="px-3 py-3 font-semibold">
+              <td className="  font-semibold">
                 {formatMoney(invoice.amount, invoice.currency)}
               </td>
-              <td className="px-3 py-3">
+              <td className=" ">
                 {reconciliationRequired(invoice)
                   ? "Не підтверджено"
                   : formatMoney(invoice.paid_amount, invoice.currency)}
               </td>
-              <td className="px-3 py-3">
+              <td className=" ">
                 {reconciliationRequired(invoice)
                   ? "Не підтверджено"
                   : formatMoney(invoice.outstanding_amount, invoice.currency)}
               </td>
-              <td className="px-3 py-3">
+              <td className=" ">
                 <span
                   className={`rounded-full px-2 py-1 text-xs font-semibold ${paymentStatusClass(invoice.payment_status)}`}
                 >
@@ -87,17 +103,9 @@ export function InvoicesTable({
                       invoice.payment_status}
                 </span>
               </td>
-              <td className="px-3 py-3">
-                <div className="flex items-center gap-0.5">
+              <td className=" ">
+                <div className="flex w-max items-center gap-0.5 [&>button]:size-7 [&>button]:shrink-0 [&>div>button]:shrink-0">
 
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={`Переглянути ${invoice.invoice_number}`}
-                    onClick={() => onView(invoice)}
-                  >
-                    <Eye className="size-4" />
-                  </Button>
                   {canEdit && (
                     <Button
                       size="icon"
@@ -140,13 +148,13 @@ export function InvoicesTable({
                     </Button>
                   )}
                 <QuickInvoicePayment invoice={invoice} onHistory={onView} readOnly={!canEdit} mode="menu" />
-                  </div>
+                  <QuickInvoicePayment invoice={invoice} onHistory={onView} readOnly={!canEdit} mode="payment" />
+                </div>
               </td>
-              <td className="w-36 whitespace-nowrap px-3 py-3"><QuickInvoicePayment invoice={invoice} onHistory={onView} readOnly={!canEdit} mode="payment" /></td>
-            </tr>
+            </OpenRow>
           ))}
         </tbody>
-      </table>
+      </DataTable>
     </div>
   );
 }

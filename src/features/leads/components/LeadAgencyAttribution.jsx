@@ -1,3 +1,4 @@
+import { DataTable } from "@/components/ui/data-table";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
@@ -58,21 +59,21 @@ function AttributionForm({ initial, agencies }) {
     setForm({ ...form, rules: [...form.rules, { agency_id: "", field: "utm_source", operator: "equals", pattern: "", priority, is_active: true }] });
     setNotice(null);
   };
-  return <Card className="space-y-5 p-5"><div><h2 className="text-lg font-bold">Автоматичне визначення агентства</h2><p className="mt-2 text-sm text-copy-muted">Агентство визначається за першим правилом, яке спрацювало. Правила з меншим пріоритетом перевіряються раніше. Регістр і пробіли на початку та в кінці ігноруються. Якщо жодне правило не спрацювало, використовується резервне агентство. Зміни діють лише для нових заявок.</p></div>
+  return <Card className="space-y-5 p-5"><div><h2 className="section-title  ">Автоматичне визначення агентства</h2><p className="mt-2 text-sm text-copy-muted">Агентство визначається за першим правилом, яке спрацювало. Правила з меншим пріоритетом перевіряються раніше. Регістр і пробіли на початку та в кінці ігноруються. Якщо жодне правило не спрацювало, використовується резервне агентство. Зміни діють лише для нових заявок.</p></div>
     <form onSubmit={save} noValidate className="space-y-5">
       <fieldset disabled={mutation.isPending} className="min-w-0 space-y-5">
         <Field label="Резервне агентство (обов’язково)" error={submitted && errors.fallback_agency_id}><Select required value={form.fallback_agency_id} onChange={(e) => { setForm({ ...form, fallback_agency_id: e.target.value }); setNotice(null); }}>{options(form.fallback_agency_id, true)}</Select></Field>
         <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="font-bold">Правила ({form.rules.length}/200)</h3><Button type="button" variant="outline" disabled={form.rules.length >= 200} onClick={add}><Plus className="size-4" />Додати правило</Button></div>
         {submitted && errors.rules && <Notice kind="error">{errors.rules}</Notice>}
-        <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-sm"><thead><tr>{["Агентство", "Поле", "Оператор", "Шаблон", "Пріоритет", "Увімкнено", ""].map((label, i) => <th key={i} className="px-2 pb-3">{label}</th>)}</tr></thead><tbody>{form.rules.map((rule, index) => <tr key={index} className="border-t border-outline align-top">
+        <div className="overflow-x-auto"><DataTable className="data-table w-full  text-left "><thead><tr>{["Агентство", "Поле", "Оператор", "Шаблон", "Пріоритет", "Увімкнено", ""].map((label, i) => <th key={i} className="px-2 pb-3">{label}</th>)}</tr></thead><tbody>{form.rules.map((rule, index) => <tr key={index} className="border-t border-outline align-top">
           <td className="min-w-52 p-2"><Select aria-label={`Агентство правила ${index + 1}`} value={rule.agency_id} onChange={(e) => update(index, { agency_id: e.target.value })}>{options(rule.agency_id, rule.is_active)}</Select></td>
           <td className="p-2"><Select aria-label={`Поле правила ${index + 1}`} value={rule.field} onChange={(e) => update(index, { field: e.target.value })}>{attributionFields.map((field) => <option key={field}>{field}</option>)}</Select></td>
-          <td className="min-w-48 p-2"><Select aria-label={`Оператор правила ${index + 1}`} value={rule.operator} onChange={(e) => update(index, { operator: e.target.value })}>{Object.entries(attributionOperators).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select></td>
-          <td className="min-w-48 p-2"><Input aria-label={`Шаблон правила ${index + 1}`} maxLength={255} value={rule.pattern} onChange={(e) => update(index, { pattern: e.target.value })} />{submitted && errors[index] && <p role="alert" className="mt-2 text-xs text-danger">{errors[index]}</p>}</td>
+          <td className=" p-2"><Select aria-label={`Оператор правила ${index + 1}`} value={rule.operator} onChange={(e) => update(index, { operator: e.target.value })}>{Object.entries(attributionOperators).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select></td>
+          <td className=" p-2"><Input aria-label={`Шаблон правила ${index + 1}`} maxLength={255} value={rule.pattern} onChange={(e) => update(index, { pattern: e.target.value })} />{submitted && errors[index] && <p role="alert" className="mt-2 text-xs text-danger">{errors[index]}</p>}</td>
           <td className="w-32 p-2"><Input aria-label={`Пріоритет правила ${index + 1}`} type="number" min="0" step="1" value={rule.priority} onChange={(e) => update(index, { priority: e.target.value })} /></td>
           <td className="p-2 pt-5"><input aria-label={`Увімкнути правило ${index + 1}`} type="checkbox" checked={rule.is_active} onChange={(e) => update(index, { is_active: e.target.checked })} /></td>
           <td className="p-2"><Button type="button" variant="ghost" size="icon" aria-label={`Видалити правило ${index + 1}`} onClick={() => { setForm({ ...form, rules: form.rules.filter((_, i) => i !== index) }); setNotice(null); }}><Trash2 className="size-4" /></Button></td>
-        </tr>)}</tbody></table>{!form.rules.length && <p className="py-5 text-sm text-copy-muted">Правил поки немає. Для нових заявок використовується резервне агентство.</p>}</div>
+        </tr>)}</tbody></DataTable>{!form.rules.length && <p className="py-5 text-sm text-copy-muted">Правил поки немає. Для нових заявок використовується резервне агентство.</p>}</div>
         <div className="flex justify-end gap-3"><Button type="button" variant="outline" disabled={!dirty} onClick={() => { setForm(attributionForm(saved)); setSubmitted(false); setNotice(null); }}>Скасувати зміни</Button><Button type="submit" disabled={!dirty}>{mutation.isPending ? "Зберігаємо…" : "Зберегти"}</Button></div>
       </fieldset><Notice kind={notice?.kind}>{notice?.text}</Notice>
     </form></Card>;

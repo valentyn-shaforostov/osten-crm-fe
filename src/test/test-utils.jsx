@@ -8,5 +8,5 @@ export function createTestQueryClient() {
 }
 
 export function renderWithQuery(ui, { client = createTestQueryClient() } = {}) {
-  return { client, ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>) };
+  return { client, ...render(ui, { wrapper: ({ children }) => <QueryClientProvider client={client}>{children}</QueryClientProvider> }) };
 }

@@ -29,7 +29,7 @@ export function ReportDetailPage({ type, id, filters }) {
         <div className="space-y-4">
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-xl font-bold">
+              <h2 className="section-title  ">
                 {employee ? data.user.name : data.project.name}
               </h2>
               {!employee && (

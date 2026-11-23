@@ -4,7 +4,7 @@ export function Field({ label, error, children, className }) {
   return <label className={cn("block space-y-2 text-sm font-semibold text-ink", className)}><span>{label}</span>{children}{error && <span className="block text-xs font-medium text-danger">{error}</span>}</label>;
 }
 export function Select({ className = "", ...props }) {
-  return <select className={`h-12 w-full rounded-xl border border-outline bg-surface px-4 text-sm outline-none focus:border-ink ${className}`} {...props} />;
+  return <select className={`h-9 min-w-0 w-full rounded-lg border border-outline bg-surface px-3 text-sm font-normal outline-none focus:border-ink focus:ring-2 focus:ring-ink/8 disabled:opacity-60 ${className}`} {...props} />;
 }
 export function Notice({ kind = "success", children }) {
   if (!children) return null;

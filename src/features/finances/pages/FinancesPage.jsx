@@ -32,7 +32,7 @@ function FinanceContent({ has }) {
   return (
     <section className="space-y-5">
       <header>
-        <h1 className="text-3xl font-extrabold">Фінанси</h1>
+        <h1 className="page-title  ">Фінанси</h1>
         <p className="mt-1 text-sm text-copy-muted">
           Надходження, витрати та підтверджені фінансові показники
         </p>
@@ -88,7 +88,7 @@ function FinanceContent({ has }) {
           <OperationRegister key={financeTab} kind={financeTab} />
           {financeTab === "expenses" && (
             <section className="space-y-4">
-              <h2 className="text-xl font-bold">Витрати за категоріями</h2>
+              <h2 className="section-title  ">Витрати за категоріями</h2>
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <FinancePeriod
                   filters={filters}

@@ -1,3 +1,4 @@
+import { semanticStatusStyle } from "@/lib/status";
 export const PROJECT_STATUSES = {
   new: "Новий",
   in_progress: "У роботі",
@@ -15,7 +16,7 @@ export const PROJECT_STATUS_STYLES = {
 };
 
 export function projectStatusLabel(status) { return PROJECT_STATUSES[status] || status || "Не вказано"; }
-export function projectStatusStyle(status) { return PROJECT_STATUS_STYLES[status] || "bg-slate-100 text-copy-muted"; }
+export function projectStatusStyle(status) { return semanticStatusStyle(status); }
 
 export function personName(person) {
   return [person?.first_name, person?.last_name].filter(Boolean).join(" ") || person?.full_name || person?.email || "—";

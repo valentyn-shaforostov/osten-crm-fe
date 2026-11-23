@@ -1,0 +1,314 @@
+[
+  {
+    "route": "/finances/overview",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":1280,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances/overview",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":2560,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances/overview",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":1024,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances/payments",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/payments\",\"width\":1280,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/finances/payments",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/payments\",\"width\":2560,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/finances/payments",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/payments\",\"width\":1024,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[{\"width\":750,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/finances/expenses",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/expenses\",\"width\":1280,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/finances/expenses",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/expenses\",\"width\":2560,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/finances/expenses",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/expenses\",\"width\":1024,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[{\"width\":750,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/finances/debts",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/debts\",\"width\":1280,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/finances/debts",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/debts\",\"width\":2560,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/finances/debts",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/debts\",\"width\":1024,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[{\"width\":750,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/reports/time",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":1280,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":494,\"container\":494},{\"width\":494,\"container\":494},{\"width\":1720,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/reports/time",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":2560,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":1126,\"container\":1126},{\"width\":1126,\"container\":1126},{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/reports/time",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":1024,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":750,\"container\":750},{\"width\":750,\"container\":750},{\"width\":1720,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/reports/employees",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/employees\",\"width\":1280,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/reports/employees",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/employees\",\"width\":2560,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/reports/employees",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/employees\",\"width\":1024,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":942,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/reports/projects",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/projects\",\"width\":1280,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/reports/projects",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/projects\",\"width\":2560,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/reports/projects",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/projects\",\"width\":1024,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":977,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/reports/events",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/events\",\"width\":1280,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/reports/events",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/events\",\"width\":2560,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/reports/events",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/events\",\"width\":1024,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":758,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/reports/leads",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/leads\",\"width\":1280,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/reports/leads",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/leads\",\"width\":2560,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/reports/leads",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/leads\",\"width\":1024,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":750,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/reports/finances",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/finances\",\"width\":1280,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/reports/finances",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/finances\",\"width\":2560,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/reports/finances",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/finances\",\"width\":1024,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":856,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/projects/ad416427-2896-486f-adb1-794b3dd8e922?tab=finance",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects/ad416427-2896-486f-adb1-794b3dd8e922\",\"width\":1280,\"overflow\":0,\"title\":\"[ТЕСТ] Юридичний супровід — Ковальова А.О.\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006},{\"width\":1006,\"container\":1006},{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/projects/ad416427-2896-486f-adb1-794b3dd8e922?tab=finance",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects/ad416427-2896-486f-adb1-794b3dd8e922\",\"width\":2560,\"overflow\":0,\"title\":\"[ТЕСТ] Юридичний супровід — Ковальова А.О.\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270},{\"width\":2270,\"container\":2270},{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/projects/ad416427-2896-486f-adb1-794b3dd8e922?tab=finance",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects/ad416427-2896-486f-adb1-794b3dd8e922\",\"width\":1024,\"overflow\":0,\"title\":\"[ТЕСТ] Юридичний супровід — Ковальова А.О.\",\"font\":\"24px\",\"tables\":[{\"width\":750,\"container\":750},{\"width\":750,\"container\":750},{\"width\":750,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/projects/ad416427-2896-486f-adb1-794b3dd8e922?tab=history",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects/ad416427-2896-486f-adb1-794b3dd8e922\",\"width\":1280,\"overflow\":0,\"title\":\"[ТЕСТ] Юридичний супровід — Ковальова А.О.\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/projects/ad416427-2896-486f-adb1-794b3dd8e922?tab=history",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects/ad416427-2896-486f-adb1-794b3dd8e922\",\"width\":2560,\"overflow\":0,\"title\":\"[ТЕСТ] Юридичний супровід — Ковальова А.О.\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/projects/ad416427-2896-486f-adb1-794b3dd8e922?tab=history",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects/ad416427-2896-486f-adb1-794b3dd8e922\",\"width\":1024,\"overflow\":0,\"title\":\"[ТЕСТ] Юридичний супровід — Ковальова А.О.\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/projects/ad416427-2896-486f-adb1-794b3dd8e922?tab=notes",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects/ad416427-2896-486f-adb1-794b3dd8e922\",\"width\":1280,\"overflow\":0,\"title\":\"[ТЕСТ] Юридичний супровід — Ковальова А.О.\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/projects/ad416427-2896-486f-adb1-794b3dd8e922?tab=notes",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects/ad416427-2896-486f-adb1-794b3dd8e922\",\"width\":2560,\"overflow\":0,\"title\":\"[ТЕСТ] Юридичний супровід — Ковальова А.О.\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/projects/ad416427-2896-486f-adb1-794b3dd8e922?tab=notes",
+    "viewport": [
+      1024,
+      640
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects/ad416427-2896-486f-adb1-794b3dd8e922\",\"width\":1024,\"overflow\":0,\"title\":\"[ТЕСТ] Юридичний супровід — Ковальова А.О.\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  }
+]

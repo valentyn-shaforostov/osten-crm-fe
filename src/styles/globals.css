@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: Manrope, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-manrope: Manrope, ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #10232b;
+  --color-ink: #10252C;
   --color-ink-soft: #1f3a44;
   --color-ink-muted: #2c4b57;
-  --color-lime: #b6d28c;
+  --color-lime: #9FBE73;
   --color-lime-dark: #9bbb6c;
   --color-lime-soft: #e4eed2;
   --color-canvas: #dde0d8;
@@ -33,110 +33,78 @@
 @layer base {
   * { border-color: theme(--color-slate-200); }
   html { color-scheme: light; }
-  body { min-width: 320px; min-height: 100vh; background: var(--color-canvas); color: var(--color-ink); font-family: Manrope, ui-sans-serif, system-ui, sans-serif; }
-  button, input { font: inherit; }
+  html:has([aria-modal="true"]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  body { min-width: 320px; min-height: 100vh; background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans), sans-serif; font-size: .875rem; line-height: 1.5; }
+  button, input, select, textarea { font-family: inherit; }
 }
 
 @utility text-0 { font-size: 0; }
 
-/* Invoice settings use a denser scale than primary workspace pages. */
-section.max-w-6xl > header h1 {
-  font-size: 1.5rem;
+
+@theme {
+  --text-page-title: 1.5rem;
+  --text-section-title: 1.125rem;
+  --text-table: 0.875rem;
+  --color-status-success: #166534;
+  --color-status-warning: #92400e;
+  --color-status-danger: #b91c1c;
+  --color-status-info: #1e40af;
+}
+
+@layer components {
+  .page-title { font-size: var(--text-page-title); font-weight: 600; line-height: 1.3; letter-spacing: -0.025em; overflow-wrap: break-word; }
+  .section-title { font-size: var(--text-section-title); font-weight: 600; line-height: 1.4; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: var(--text-table); line-height: 1.5; }
+  .data-table th { padding: .75rem .625rem; font-size: .75rem; font-weight: 600; color: var(--color-copy-muted); text-align: start; hyphens: none; }
+  .data-table td { padding: .625rem; overflow-wrap: break-word; }
+  .data-table tr { border-bottom: 1px solid var(--color-outline); }
+  .data-table tbody tr:hover { background: rgb(255 255 255 / .5); }
+  .data-table .rounded-full { display: inline-flex; white-space: nowrap; hyphens: none; font-size: .75rem; font-weight: 500; line-height: 1.5; }
+  .workspace { container-type: inline-size; min-width: 0; }
+}
+
+@layer components {
+  .status-badge { display: inline-flex; align-items: center; min-height: 1.5rem; padding: .125rem .5rem; border-radius: 9999px; font-size: .75rem; font-weight: 500; line-height: 1.5; white-space: nowrap; hyphens: none; }
+}
+
+@container (max-width: 66rem) {
+  .data-table[data-dense="true"] { display: block; }
+  .data-table[data-dense="true"] thead { display: block; }
+  .data-table[data-dense="true"] thead tr { display: flex; flex-wrap: wrap; }
+  .data-table[data-dense="true"] thead th { display: none; }
+  .data-table[data-dense="true"] thead th:has(button) { display: block; }
+  .data-table[data-dense="true"] tbody { display: block; }
+  .data-table[data-dense="true"] tbody tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .25rem .75rem; padding: .75rem; }
+  .data-table[data-dense="true"] tbody td { display: block; min-width: 0; max-width: none; width: auto; white-space: normal; padding: .25rem; }
+  .data-table[data-dense="true"] tbody td::before { content: attr(data-label); display: block; margin-bottom: .125rem; font-size: .75rem; font-weight: 600; color: var(--color-copy-muted); }
+}
+
+@layer components {
+  .task-table { table-layout: fixed; }
+  .task-table th { white-space: normal; overflow-wrap: normal; padding-inline: .375rem; }
+  .task-table td { padding-inline: .375rem; }
+  .task-table th button { max-width: 100%; text-align: start; }
+}
+
+.project-finance-filters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  align-items: start;
+  gap: .375rem .5rem;
+  padding: .5rem;
+}
+.project-finance-filters label {
+  font-size: .75rem;
   line-height: 1.25;
 }
-
-section.max-w-6xl > nav span {
-  padding: 0.5rem 0.75rem;
-  font-size: 0.75rem;
+.project-finance-filters input,
+.project-finance-filters select {
+  height: 1.875rem;
+  padding-inline: .5rem;
+  font-size: .75rem;
 }
-
-section.max-w-6xl > form > section,
-section.max-w-6xl > form > details > summary,
-section.max-w-6xl > form > details > div {
-  padding: 1rem;
-}
-
-section.max-w-6xl > form > section > h2 {
-  margin-bottom: 0.75rem;
-  font-size: 0.9375rem;
-}
-
-section.max-w-6xl > form label,
-section.max-w-6xl > form input,
-section.max-w-6xl > form textarea {
-  font-size: 0.75rem;
-}
-
-/* Compact wide record tables on 13–14″ laptops. The direct-child selector
-   also covers tables inside project, client and invoice tabs consistently. */
-@media (min-width: 1024px) and (max-width: 1535px) {
-  .overflow-x-auto > table {
-    width: 100%;
-    min-width: 100% !important;
-    table-layout: auto;
-    font-size: 0.6875rem !important;
-    line-height: 1.25;
-  }
-
-  .overflow-x-auto > table th,
-  .overflow-x-auto > table td {
-    min-width: 0 !important;
-    max-width: 11rem;
-    padding: 0.5rem 0.375rem !important;
-    overflow-wrap: anywhere;
-  }
-
-  .overflow-x-auto > table th {
-    white-space: normal !important;
-    font-size: 0.625rem;
-    line-height: 1.15;
-  }
-
-  .overflow-x-auto > table td > span.block,
-  .overflow-x-auto > table td > a,
-  .overflow-x-auto > table td > div:not(.flex) { min-width: 0; }
-
-  .overflow-x-auto > table td .rounded-full {
-    padding: 0.2rem 0.4rem;
-    font-size: 0.625rem;
-    white-space: normal;
-  }
-
-  .overflow-x-auto > table td .inline-flex.font-semibold {
-    gap: 0.125rem;
-    font-size: 0.6875rem;
-  }
-
-  /* Action cells must stay usable even in invoice tables with many controls. */
-  .overflow-x-auto > table th:last-child,
-  .overflow-x-auto > table td:last-child {
-    max-width: none;
-    white-space: nowrap;
-    overflow-wrap: normal;
-  }
-
-  .overflow-x-auto > table td:last-child > .flex {
-    flex-wrap: nowrap;
-    gap: 0.125rem;
-  }
-
-  .overflow-x-auto > table td:last-child button {
-    height: 1.75rem;
-    min-width: 1.75rem;
-    padding-inline: 0.375rem;
-    gap: 0.2rem;
-    font-size: 0.625rem;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  .overflow-x-auto > table td:last-child button[aria-label] {
-    width: 1.75rem;
-    padding: 0;
-  }
-
-  .overflow-x-auto > table td:last-child button svg {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
+.project-finance-filters label > :not(:last-child) {
+  margin-bottom: .125rem;
 }

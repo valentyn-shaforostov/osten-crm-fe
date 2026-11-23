@@ -71,7 +71,7 @@ export function AppLayout() {
     <div
       className={cn(
         "min-h-screen bg-canvas lg:grid",
-        collapsed ? "lg:grid-cols-[76px_1fr]" : "lg:grid-cols-[248px_1fr]",
+        collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[224px_minmax(0,1fr)]",
       )}
     >
       {mobileOpen && (
@@ -85,7 +85,7 @@ export function AppLayout() {
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-62 flex-col border-r border-outline bg-surface px-3.5 py-4.5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-40 flex w-62 flex-col border-r border-outline bg-surface px-3.5 py-4.5 transition-transform lg:sticky lg:top-0 lg:h-screen overflow-y-auto lg:w-auto lg:translate-x-0",
           mobileOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -335,7 +335,7 @@ export function AppLayout() {
           </div>
         </div>
         <GlobalActiveTimers enabled={hasPermission("tasks.track_time")} />
-        <header className="relative z-20 flex min-h-12 items-center justify-between px-4 pt-2 sm:px-6 lg:px-[clamp(2rem,3vw,4rem)] 2xl:px-[clamp(3rem,4vw,6rem)]">
+        <header className="relative z-20 flex min-h-12 items-center justify-between px-4 pt-2 sm:px-6 lg:px-6 2xl:px-8">
           <button
             type="button"
             className="grid size-10 place-items-center rounded-xl border border-outline bg-surface lg:hidden"
@@ -350,7 +350,7 @@ export function AppLayout() {
             )}
           </div>
         </header>
-        <main className="relative z-10 min-h-screen w-full max-w-none px-4 pb-7 pt-3 sm:px-6 lg:px-[clamp(2rem,3vw,4rem)] lg:pb-9 lg:pt-4 2xl:px-[clamp(3rem,4vw,6rem)]">
+        <main className="workspace relative z-10 min-h-screen w-full max-w-none px-4 pb-7 pt-3 sm:px-6 lg:px-6 lg:pb-9 lg:pt-4 2xl:px-8">
           <Outlet />
         </main>
       </div>

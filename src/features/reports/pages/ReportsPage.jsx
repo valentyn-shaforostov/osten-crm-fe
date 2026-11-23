@@ -88,7 +88,7 @@ function ReportsContent({ user, has }) {
   return (
     <section className="min-w-0 space-y-5">
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight">Звіти</h1>
+        <h1 className="page-title   ">Звіти</h1>
         <p className="mt-1 text-sm text-copy-muted">
           Робочий час, результати роботи та показники юридичної практики
         </p>

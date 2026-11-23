@@ -1,0 +1,26 @@
+[
+  {
+    "source": "/clients",
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/clients/7830f50b-92d6-47aa-876b-98385404b522\",\"title\":\"[ТЕСТ] ТОВ «Демо клієнт Остен»\",\"overflow\":0,\"dialogs\":0}\n```\n"
+  },
+  {
+    "source": "/leads",
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/leads/7fc9f375-ef9d-4c78-b95c-235812bb5871\",\"title\":\"Тестовий лід з телефону\",\"overflow\":0,\"dialogs\":0}\n```\n"
+  },
+  {
+    "source": "/projects",
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects/9b8dbe50-493f-450e-8e75-51b98b9c991a\",\"title\":\"Стягнення онлайн\",\"overflow\":0,\"dialogs\":0}\n```\n"
+  },
+  {
+    "source": "/users",
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/users/7aa9d004-2bea-4848-a4fe-4a2194082c13\",\"title\":\"Іван Іванов\",\"overflow\":0,\"dialogs\":0}\n```\n"
+  },
+  {
+    "source": "/events",
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/events/5706a0cc-486b-4761-9165-265c42facabc\",\"title\":\"подзвонити Тимошенко\",\"overflow\":0,\"dialogs\":0}\n```\n"
+  },
+  {
+    "source": "/settings/roles",
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/roles/cf85e094-fc64-4293-9acf-112aa1efd263\",\"title\":\"Адвокат\",\"overflow\":0,\"dialogs\":0}\n```\n"
+  }
+]

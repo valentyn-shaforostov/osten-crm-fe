@@ -1,6 +1,7 @@
+import { DataTable } from "@/components/ui/data-table";
 import { QuickInvoicePayment } from "./QuickInvoicePayment";
 import { reconciliationRequired } from "@/features/finances/utils/finance";
-import { Download, Eye, Pencil } from "lucide-react";
+import { Download, Pencil } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/api-data";
@@ -28,7 +29,7 @@ export function AllInvoicesTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[900px] text-left text-[11px] sm:text-xs lg:min-w-[1120px] lg:text-sm xl:min-w-[1360px]">
+      <DataTable className="data-table w-full  text-left text-[11px] sm: lg: lg: xl:">
         <thead className="border-b border-outline bg-canvas-soft/60 text-[10px] text-copy-muted sm:text-[11px] lg:text-xs">
           <tr>
             {[
@@ -48,7 +49,7 @@ export function AllInvoicesTable({
                 {item}
               </th>
             ))}
-            <th className="w-36 px-3 py-3" aria-label="Оплата" />
+            <th className="w-36  " aria-label="Оплата" />
           </tr>
         </thead>
         <tbody>
@@ -57,11 +58,7 @@ export function AllInvoicesTable({
 
 
             return (
-              <tr
-                key={invoice.id}
-                className="border-b border-outline last:border-0"
-              >
-                <td className={`${cellClass} font-bold`}>
+              <tr key={invoice.id} className="border-b border-outline last:border-0"><td className={`${cellClass} font-bold`}>
                   {invoice.invoice_number}
                 </td>
                 <td className={cellClass}>
@@ -118,16 +115,7 @@ export function AllInvoicesTable({
                 </td>
                 <td className={cellClass}>
                   <div className="flex items-center gap-0.5">
-                    
-                    <Button
-                      className="size-8 lg:size-10"
-                      size="icon"
-                      variant="ghost"
-                      aria-label={`Переглянути ${invoice.invoice_number}`}
-                      onClick={() => onView(invoice)}
-                    >
-                      <Eye className="size-3.5 lg:size-4" />
-                    </Button>
+
                     {!projectArchived && (
                       <Button
                         className="size-8 lg:size-10"
@@ -155,12 +143,12 @@ export function AllInvoicesTable({
                   <QuickInvoicePayment invoice={invoice} onHistory={onView} readOnly={projectArchived} mode="menu" />
                   </div>
                 </td>
-              <td className="w-36 whitespace-nowrap px-3 py-3"><QuickInvoicePayment invoice={invoice} onHistory={onView} readOnly={projectArchived} mode="payment" /></td>
+              <td className="w-36 whitespace-nowrap  "><QuickInvoicePayment invoice={invoice} onHistory={onView} readOnly={projectArchived} mode="payment" /></td>
               </tr>
             );
           })}
         </tbody>
-      </table>
+      </DataTable>
     </div>
   );
 }

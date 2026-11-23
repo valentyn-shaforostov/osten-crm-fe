@@ -1,0 +1,1154 @@
+[
+  {
+    "route": "/",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/\",\"width\":1280,\"overflow\":0,\"title\":\"Головна\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/\",\"width\":1366,\"overflow\":0,\"title\":\"Головна\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/\",\"width\":1440,\"overflow\":0,\"title\":\"Головна\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/\",\"width\":1512,\"overflow\":0,\"title\":\"Головна\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/\",\"width\":1920,\"overflow\":0,\"title\":\"Головна\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/\",\"width\":2560,\"overflow\":0,\"title\":\"Головна\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/\",\"width\":1024,\"overflow\":0,\"title\":\"Головна\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/\",\"width\":768,\"overflow\":0,\"title\":\"Головна\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/\",\"width\":390,\"overflow\":0,\"title\":\"Головна\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/clients",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/clients\",\"width\":1280,\"overflow\":0,\"title\":\"Клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1016,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/clients",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/clients\",\"width\":1366,\"overflow\":0,\"title\":\"Клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1092,\"container\":1092}]}\n```\n"
+  },
+  {
+    "route": "/clients",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/clients\",\"width\":1440,\"overflow\":0,\"title\":\"Клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1166,\"container\":1166}]}\n```\n"
+  },
+  {
+    "route": "/clients",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/clients\",\"width\":1512,\"overflow\":0,\"title\":\"Клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1238,\"container\":1238}]}\n```\n"
+  },
+  {
+    "route": "/clients",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/clients\",\"width\":1920,\"overflow\":0,\"title\":\"Клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1630,\"container\":1630}]}\n```\n"
+  },
+  {
+    "route": "/clients",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/clients\",\"width\":2560,\"overflow\":0,\"title\":\"Клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/clients",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/clients\",\"width\":1024,\"overflow\":0,\"title\":\"Клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1016,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/clients",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/clients\",\"width\":768,\"overflow\":0,\"title\":\"Клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1016,\"container\":718}]}\n```\n"
+  },
+  {
+    "route": "/clients",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/clients\",\"width\":390,\"overflow\":0,\"title\":\"Клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1016,\"container\":356}]}\n```\n"
+  },
+  {
+    "route": "/leads",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/leads\",\"width\":1280,\"overflow\":0,\"title\":\"Потенційні клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1185,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/leads",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/leads\",\"width\":1366,\"overflow\":0,\"title\":\"Потенційні клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1185,\"container\":1092}]}\n```\n"
+  },
+  {
+    "route": "/leads",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/leads\",\"width\":1440,\"overflow\":0,\"title\":\"Потенційні клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1185,\"container\":1166}]}\n```\n"
+  },
+  {
+    "route": "/leads",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/leads\",\"width\":1512,\"overflow\":0,\"title\":\"Потенційні клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1238,\"container\":1238}]}\n```\n"
+  },
+  {
+    "route": "/leads",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/leads\",\"width\":1920,\"overflow\":0,\"title\":\"Потенційні клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1630,\"container\":1630}]}\n```\n"
+  },
+  {
+    "route": "/leads",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/leads\",\"width\":2560,\"overflow\":0,\"title\":\"Потенційні клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/leads",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/leads\",\"width\":1024,\"overflow\":0,\"title\":\"Потенційні клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1185,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/leads",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/leads\",\"width\":768,\"overflow\":0,\"title\":\"Потенційні клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1185,\"container\":718}]}\n```\n"
+  },
+  {
+    "route": "/leads",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/leads\",\"width\":390,\"overflow\":0,\"title\":\"Потенційні клієнти\",\"font\":\"24px\",\"tables\":[{\"width\":1185,\"container\":356}]}\n```\n"
+  },
+  {
+    "route": "/projects",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects\",\"width\":1280,\"overflow\":0,\"title\":\"Проєкти\",\"font\":\"24px\",\"tables\":[{\"width\":1315,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/projects",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects\",\"width\":1366,\"overflow\":0,\"title\":\"Проєкти\",\"font\":\"24px\",\"tables\":[{\"width\":1315,\"container\":1092}]}\n```\n"
+  },
+  {
+    "route": "/projects",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects\",\"width\":1440,\"overflow\":0,\"title\":\"Проєкти\",\"font\":\"24px\",\"tables\":[{\"width\":1315,\"container\":1166}]}\n```\n"
+  },
+  {
+    "route": "/projects",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects\",\"width\":1512,\"overflow\":0,\"title\":\"Проєкти\",\"font\":\"24px\",\"tables\":[{\"width\":1315,\"container\":1238}]}\n```\n"
+  },
+  {
+    "route": "/projects",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects\",\"width\":1920,\"overflow\":0,\"title\":\"Проєкти\",\"font\":\"24px\",\"tables\":[{\"width\":1630,\"container\":1630}]}\n```\n"
+  },
+  {
+    "route": "/projects",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects\",\"width\":2560,\"overflow\":0,\"title\":\"Проєкти\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/projects",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects\",\"width\":1024,\"overflow\":0,\"title\":\"Проєкти\",\"font\":\"24px\",\"tables\":[{\"width\":1315,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/projects",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects\",\"width\":768,\"overflow\":0,\"title\":\"Проєкти\",\"font\":\"24px\",\"tables\":[{\"width\":1315,\"container\":718}]}\n```\n"
+  },
+  {
+    "route": "/projects",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/projects\",\"width\":390,\"overflow\":0,\"title\":\"Проєкти\",\"font\":\"24px\",\"tables\":[{\"width\":1315,\"container\":356}]}\n```\n"
+  },
+  {
+    "route": "/tasks",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/tasks\",\"width\":1280,\"overflow\":0,\"title\":\"Завдання\",\"font\":\"24px\",\"tables\":[{\"width\":1396,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/tasks",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/tasks\",\"width\":1366,\"overflow\":0,\"title\":\"Завдання\",\"font\":\"24px\",\"tables\":[{\"width\":1396,\"container\":1092}]}\n```\n"
+  },
+  {
+    "route": "/tasks",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/tasks\",\"width\":1440,\"overflow\":0,\"title\":\"Завдання\",\"font\":\"24px\",\"tables\":[{\"width\":1396,\"container\":1166}]}\n```\n"
+  },
+  {
+    "route": "/tasks",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/tasks\",\"width\":1512,\"overflow\":0,\"title\":\"Завдання\",\"font\":\"24px\",\"tables\":[{\"width\":1396,\"container\":1238}]}\n```\n"
+  },
+  {
+    "route": "/tasks",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/tasks\",\"width\":1920,\"overflow\":0,\"title\":\"Завдання\",\"font\":\"24px\",\"tables\":[{\"width\":1630,\"container\":1630}]}\n```\n"
+  },
+  {
+    "route": "/tasks",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/tasks\",\"width\":2560,\"overflow\":0,\"title\":\"Завдання\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/tasks",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/tasks\",\"width\":1024,\"overflow\":0,\"title\":\"Завдання\",\"font\":\"24px\",\"tables\":[{\"width\":1396,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/tasks",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/tasks\",\"width\":768,\"overflow\":0,\"title\":\"Завдання\",\"font\":\"24px\",\"tables\":[{\"width\":1252,\"container\":718}]}\n```\n"
+  },
+  {
+    "route": "/tasks",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/tasks\",\"width\":390,\"overflow\":0,\"title\":\"Завдання\",\"font\":\"24px\",\"tables\":[{\"width\":1252,\"container\":356}]}\n```\n"
+  },
+  {
+    "route": "/events",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/events\",\"width\":1280,\"overflow\":0,\"title\":\"Події\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/events",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/events\",\"width\":1366,\"overflow\":0,\"title\":\"Події\",\"font\":\"24px\",\"tables\":[{\"width\":1092,\"container\":1092}]}\n```\n"
+  },
+  {
+    "route": "/events",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/events\",\"width\":1440,\"overflow\":0,\"title\":\"Події\",\"font\":\"24px\",\"tables\":[{\"width\":1166,\"container\":1166}]}\n```\n"
+  },
+  {
+    "route": "/events",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/events\",\"width\":1512,\"overflow\":0,\"title\":\"Події\",\"font\":\"24px\",\"tables\":[{\"width\":1238,\"container\":1238}]}\n```\n"
+  },
+  {
+    "route": "/events",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/events\",\"width\":1920,\"overflow\":0,\"title\":\"Події\",\"font\":\"24px\",\"tables\":[{\"width\":1630,\"container\":1630}]}\n```\n"
+  },
+  {
+    "route": "/events",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/events\",\"width\":2560,\"overflow\":0,\"title\":\"Події\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/events",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/events\",\"width\":1024,\"overflow\":0,\"title\":\"Події\",\"font\":\"24px\",\"tables\":[{\"width\":936,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/events",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/events\",\"width\":768,\"overflow\":0,\"title\":\"Події\",\"font\":\"24px\",\"tables\":[{\"width\":936,\"container\":718}]}\n```\n"
+  },
+  {
+    "route": "/events",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/events\",\"width\":390,\"overflow\":0,\"title\":\"Події\",\"font\":\"24px\",\"tables\":[{\"width\":936,\"container\":356}]}\n```\n"
+  },
+  {
+    "route": "/calendar",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/calendar\",\"width\":1280,\"overflow\":0,\"title\":\"Календар\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/calendar",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/calendar\",\"width\":1366,\"overflow\":0,\"title\":\"Календар\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/calendar",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/calendar\",\"width\":1440,\"overflow\":0,\"title\":\"Календар\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/calendar",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/calendar\",\"width\":1512,\"overflow\":0,\"title\":\"Календар\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/calendar",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/calendar\",\"width\":1920,\"overflow\":0,\"title\":\"Календар\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/calendar",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/calendar\",\"width\":2560,\"overflow\":0,\"title\":\"Календар\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/calendar",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/calendar\",\"width\":1024,\"overflow\":0,\"title\":\"Календар\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/calendar",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/calendar\",\"width\":768,\"overflow\":0,\"title\":\"Календар\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/calendar",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/calendar\",\"width\":390,\"overflow\":26,\"title\":\"Календар\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/activities",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/activities\",\"width\":1280,\"overflow\":0,\"title\":\"Активності\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/activities",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/activities\",\"width\":1366,\"overflow\":0,\"title\":\"Активності\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/activities",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/activities\",\"width\":1440,\"overflow\":0,\"title\":\"Активності\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/activities",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/activities\",\"width\":1512,\"overflow\":0,\"title\":\"Активності\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/activities",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/activities\",\"width\":1920,\"overflow\":0,\"title\":\"Активності\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/activities",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/activities\",\"width\":2560,\"overflow\":0,\"title\":\"Активності\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/activities",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/activities\",\"width\":1024,\"overflow\":0,\"title\":\"Активності\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/activities",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/activities\",\"width\":768,\"overflow\":0,\"title\":\"Активності\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/activities",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/activities\",\"width\":390,\"overflow\":0,\"title\":\"Активності\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/users",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/users\",\"width\":1280,\"overflow\":0,\"title\":\"Співробітники\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/users",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/users\",\"width\":1366,\"overflow\":0,\"title\":\"Співробітники\",\"font\":\"24px\",\"tables\":[{\"width\":1092,\"container\":1092}]}\n```\n"
+  },
+  {
+    "route": "/users",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/users\",\"width\":1440,\"overflow\":0,\"title\":\"Співробітники\",\"font\":\"24px\",\"tables\":[{\"width\":1166,\"container\":1166}]}\n```\n"
+  },
+  {
+    "route": "/users",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/users\",\"width\":1512,\"overflow\":0,\"title\":\"Співробітники\",\"font\":\"24px\",\"tables\":[{\"width\":1238,\"container\":1238}]}\n```\n"
+  },
+  {
+    "route": "/users",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/users\",\"width\":1920,\"overflow\":0,\"title\":\"Співробітники\",\"font\":\"24px\",\"tables\":[{\"width\":1630,\"container\":1630}]}\n```\n"
+  },
+  {
+    "route": "/users",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/users\",\"width\":2560,\"overflow\":0,\"title\":\"Співробітники\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/users",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/users\",\"width\":1024,\"overflow\":0,\"title\":\"Співробітники\",\"font\":\"24px\",\"tables\":[{\"width\":815,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/users",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/users\",\"width\":768,\"overflow\":0,\"title\":\"Співробітники\",\"font\":\"24px\",\"tables\":[{\"width\":815,\"container\":718}]}\n```\n"
+  },
+  {
+    "route": "/users",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/users\",\"width\":390,\"overflow\":0,\"title\":\"Співробітники\",\"font\":\"24px\",\"tables\":[{\"width\":815,\"container\":356}]}\n```\n"
+  },
+  {
+    "route": "/settings/roles",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/roles\",\"width\":1280,\"overflow\":0,\"title\":\"Ролі та права доступу\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/settings/roles",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/roles\",\"width\":1366,\"overflow\":0,\"title\":\"Ролі та права доступу\",\"font\":\"24px\",\"tables\":[{\"width\":1092,\"container\":1092}]}\n```\n"
+  },
+  {
+    "route": "/settings/roles",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/roles\",\"width\":1440,\"overflow\":0,\"title\":\"Ролі та права доступу\",\"font\":\"24px\",\"tables\":[{\"width\":1166,\"container\":1166}]}\n```\n"
+  },
+  {
+    "route": "/settings/roles",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/roles\",\"width\":1512,\"overflow\":0,\"title\":\"Ролі та права доступу\",\"font\":\"24px\",\"tables\":[{\"width\":1238,\"container\":1238}]}\n```\n"
+  },
+  {
+    "route": "/settings/roles",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/roles\",\"width\":1920,\"overflow\":0,\"title\":\"Ролі та права доступу\",\"font\":\"24px\",\"tables\":[{\"width\":1630,\"container\":1630}]}\n```\n"
+  },
+  {
+    "route": "/settings/roles",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/roles\",\"width\":2560,\"overflow\":0,\"title\":\"Ролі та права доступу\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/settings/roles",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/roles\",\"width\":1024,\"overflow\":0,\"title\":\"Ролі та права доступу\",\"font\":\"24px\",\"tables\":[{\"width\":750,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/settings/roles",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/roles\",\"width\":768,\"overflow\":0,\"title\":\"Ролі та права доступу\",\"font\":\"24px\",\"tables\":[{\"width\":718,\"container\":718}]}\n```\n"
+  },
+  {
+    "route": "/settings/roles",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/roles\",\"width\":390,\"overflow\":0,\"title\":\"Ролі та права доступу\",\"font\":\"24px\",\"tables\":[{\"width\":488,\"container\":356}]}\n```\n"
+  },
+  {
+    "route": "/invoices",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/invoices\",\"width\":1280,\"overflow\":0,\"title\":\"Рахунки\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/invoices",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/invoices\",\"width\":1366,\"overflow\":0,\"title\":\"Рахунки\",\"font\":\"24px\",\"tables\":[{\"width\":1239,\"container\":1092}]}\n```\n"
+  },
+  {
+    "route": "/invoices",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/invoices\",\"width\":1440,\"overflow\":0,\"title\":\"Рахунки\",\"font\":\"24px\",\"tables\":[{\"width\":1239,\"container\":1166}]}\n```\n"
+  },
+  {
+    "route": "/invoices",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/invoices\",\"width\":1512,\"overflow\":0,\"title\":\"Рахунки\",\"font\":\"24px\",\"tables\":[{\"width\":1239,\"container\":1238}]}\n```\n"
+  },
+  {
+    "route": "/invoices",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/invoices\",\"width\":1920,\"overflow\":0,\"title\":\"Рахунки\",\"font\":\"24px\",\"tables\":[{\"width\":1630,\"container\":1630}]}\n```\n"
+  },
+  {
+    "route": "/invoices",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/invoices\",\"width\":2560,\"overflow\":0,\"title\":\"Рахунки\",\"font\":\"24px\",\"tables\":[{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/invoices",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/invoices\",\"width\":1024,\"overflow\":0,\"title\":\"Рахунки\",\"font\":\"24px\",\"tables\":[{\"width\":750,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/invoices",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/invoices\",\"width\":768,\"overflow\":0,\"title\":\"Рахунки\",\"font\":\"24px\",\"tables\":[{\"width\":718,\"container\":718}]}\n```\n"
+  },
+  {
+    "route": "/invoices",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/invoices\",\"width\":390,\"overflow\":0,\"title\":\"Рахунки\",\"font\":\"24px\",\"tables\":[{\"width\":356,\"container\":356}]}\n```\n"
+  },
+  {
+    "route": "/finances",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":1280,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":1366,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":1440,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":1512,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":1920,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":2560,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":1024,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":768,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/finances",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/finances/overview\",\"width\":390,\"overflow\":0,\"title\":\"Фінанси\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/reports",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":1280,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":494,\"container\":494},{\"width\":494,\"container\":494},{\"width\":1720,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/reports",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":1366,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":537,\"container\":537},{\"width\":537,\"container\":537},{\"width\":1720,\"container\":1092}]}\n```\n"
+  },
+  {
+    "route": "/reports",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":1440,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":574,\"container\":574},{\"width\":574,\"container\":574},{\"width\":1720,\"container\":1166}]}\n```\n"
+  },
+  {
+    "route": "/reports",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":1512,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":610,\"container\":610},{\"width\":610,\"container\":610},{\"width\":1720,\"container\":1238}]}\n```\n"
+  },
+  {
+    "route": "/reports",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":1920,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":806,\"container\":806},{\"width\":806,\"container\":806},{\"width\":1720,\"container\":1630}]}\n```\n"
+  },
+  {
+    "route": "/reports",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":2560,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":1126,\"container\":1126},{\"width\":1126,\"container\":1126},{\"width\":2270,\"container\":2270}]}\n```\n"
+  },
+  {
+    "route": "/reports",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":1024,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":750,\"container\":750},{\"width\":750,\"container\":750},{\"width\":1720,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/reports",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":768,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":718,\"container\":718},{\"width\":718,\"container\":718},{\"width\":1720,\"container\":718}]}\n```\n"
+  },
+  {
+    "route": "/reports",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/reports/time\",\"width\":390,\"overflow\":0,\"title\":\"Звіти\",\"font\":\"24px\",\"tables\":[{\"width\":356,\"container\":356},{\"width\":356,\"container\":356},{\"width\":1720,\"container\":356}]}\n```\n"
+  },
+  {
+    "route": "/settings/invoices",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/invoices\",\"width\":1280,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/invoices",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/invoices\",\"width\":1366,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/invoices",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/invoices\",\"width\":1440,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/invoices",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/invoices\",\"width\":1512,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/invoices",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/invoices\",\"width\":1920,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/invoices",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/invoices\",\"width\":2560,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/invoices",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/invoices\",\"width\":1024,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/invoices",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/invoices\",\"width\":768,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/invoices",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/invoices\",\"width\":390,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/events/types",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/events/types\",\"width\":1280,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[{\"width\":1006,\"container\":1006}]}\n```\n"
+  },
+  {
+    "route": "/settings/events/types",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/events/types\",\"width\":1366,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[{\"width\":1092,\"container\":1092}]}\n```\n"
+  },
+  {
+    "route": "/settings/events/types",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/events/types\",\"width\":1440,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[{\"width\":1150,\"container\":1150}]}\n```\n"
+  },
+  {
+    "route": "/settings/events/types",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/events/types\",\"width\":1512,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[{\"width\":1150,\"container\":1150}]}\n```\n"
+  },
+  {
+    "route": "/settings/events/types",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/events/types\",\"width\":1920,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[{\"width\":1150,\"container\":1150}]}\n```\n"
+  },
+  {
+    "route": "/settings/events/types",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/events/types\",\"width\":2560,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[{\"width\":1150,\"container\":1150}]}\n```\n"
+  },
+  {
+    "route": "/settings/events/types",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/events/types\",\"width\":1024,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[{\"width\":750,\"container\":750}]}\n```\n"
+  },
+  {
+    "route": "/settings/events/types",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/events/types\",\"width\":768,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[{\"width\":718,\"container\":718}]}\n```\n"
+  },
+  {
+    "route": "/settings/events/types",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/events/types\",\"width\":390,\"overflow\":0,\"title\":\"Налаштування\",\"font\":\"24px\",\"tables\":[{\"width\":411,\"container\":356}]}\n```\n"
+  },
+  {
+    "route": "/settings/security",
+    "viewport": [
+      1280,
+      800
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/security\",\"width\":1280,\"overflow\":0,\"title\":\"Безпека\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/security",
+    "viewport": [
+      1366,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/security\",\"width\":1366,\"overflow\":0,\"title\":\"Безпека\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/security",
+    "viewport": [
+      1440,
+      900
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/security\",\"width\":1440,\"overflow\":0,\"title\":\"Безпека\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/security",
+    "viewport": [
+      1512,
+      982
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/security\",\"width\":1512,\"overflow\":0,\"title\":\"Безпека\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/security",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/security\",\"width\":1920,\"overflow\":0,\"title\":\"Безпека\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/security",
+    "viewport": [
+      2560,
+      1440
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/security\",\"width\":2560,\"overflow\":0,\"title\":\"Безпека\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/security",
+    "viewport": [
+      1024,
+      768
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/security\",\"width\":1024,\"overflow\":0,\"title\":\"Безпека\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/security",
+    "viewport": [
+      768,
+      1024
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/security\",\"width\":768,\"overflow\":0,\"title\":\"Безпека\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  },
+  {
+    "route": "/settings/security",
+    "viewport": [
+      390,
+      844
+    ],
+    "result": "Script ran on page and returned:\n```json\n{\"url\":\"/settings/security\",\"width\":390,\"overflow\":0,\"title\":\"Безпека\",\"font\":\"24px\",\"tables\":[]}\n```\n"
+  }
+]

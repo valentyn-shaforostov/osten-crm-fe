@@ -10,7 +10,7 @@ export function AuthPageCard({ eyebrow, title, description, children }) {
         <div className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-copy-muted">
           <span className="h-px w-6 bg-lime-dark" />{eyebrow}
         </div>
-        <h1 className="text-[28px] font-bold leading-tight tracking-[-0.035em] text-ink">{title}</h1>
+        <h1 className="page-title   leading-tight  text-ink">{title}</h1>
         {description && <p className="mt-1 text-sm leading-6 text-copy-muted">{description}</p>}
       </CardHeader>
       <CardContent className="px-6 pb-8 sm:px-9 sm:pb-9">{children}</CardContent>

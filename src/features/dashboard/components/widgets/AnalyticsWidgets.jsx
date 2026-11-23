@@ -1,10 +1,11 @@
+import { DataTable } from "@/components/ui/data-table";
 import { reconciliationRequired } from "@/features/finances/utils/finance";
 import { Link } from "react-router-dom";
 import { DashboardWidgetCard, Empty, formatDate, formatDuration, itemsOf, money, projectOf } from "@/features/dashboard/components/DashboardWidgetCard";
 import { PAYMENT_STATUSES } from "@/features/invoices/utils/invoiceLabels";
 
 const value = (x) => x == null ? <span className="text-copy-faint">Немає доступу</span> : x;
-const Table = ({ heads, rows }) => <div className="overflow-x-auto"><table className="w-full min-w-130 text-left text-xs"><thead className="text-copy-muted"><tr>{heads.map(x => <th className="border-b border-outline p-2" key={x}>{x}</th>)}</tr></thead><tbody>{rows}</tbody></table></div>;
+const Table = ({ heads, rows }) => <div className="overflow-x-auto"><DataTable className="data-table w-full min-w-130 text-left "><thead className="text-copy-muted"><tr>{heads.map(x => <th className="border-b border-outline p-2" key={x}>{x}</th>)}</tr></thead><tbody>{rows}</tbody></DataTable></div>;
 const employeeName = (row) => {
   const person = row?.employee || row?.user || row?.member || row;
   return person?.full_name

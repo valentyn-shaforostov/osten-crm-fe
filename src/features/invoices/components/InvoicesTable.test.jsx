@@ -20,21 +20,15 @@ const invoice = {
 };
 
 describe("InvoicesTable", () => {
-  it("opens payment registration instead of writing paid_amount", async () => {
-    const user = userEvent.setup();
-    const onMarkPaid = vi.fn();
-    renderWithQuery(<InvoicesTable invoices={[invoice]} canEdit onMarkPaid={onMarkPaid} onView={vi.fn()} onEdit={vi.fn()} onDownload={vi.fn()} onDelete={vi.fn()} />);
-
-    await user.click(screen.getByRole("button", { name: "Додати платіж" }));
-    expect(onMarkPaid).toHaveBeenCalledWith(invoice);
-  });
-
-  it("does not show the action for paid invoices or in read-only mode", () => {
-    const { rerender } = renderWithQuery(<InvoicesTable invoices={[{ ...invoice, payment_status: "paid" }]} canEdit onMarkPaid={vi.fn()} onView={vi.fn()} onEdit={vi.fn()} onDownload={vi.fn()} onDelete={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: "Додати платіж" })).not.toBeInTheDocument();
-
-    rerender(<InvoicesTable invoices={[invoice]} canEdit={false} onMarkPaid={vi.fn()} onView={vi.fn()} onEdit={vi.fn()} onDownload={vi.fn()} onDelete={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: "Додати платіж" })).not.toBeInTheDocument();
+  it("shows quick payment only for unpaid editable invoices", () => {
+    const { rerender } = renderWithQuery(<InvoicesTable invoices={[invoice]} canEdit onView={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Оплачено" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Додаткові дії рахунку" })).toBeInTheDocument();
+    rerender(<InvoicesTable invoices={[{ ...invoice, payment_status: "paid" }]} canEdit onView={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Оплачено" })).not.toBeInTheDocument();
+    rerender(<InvoicesTable invoices={[invoice]} canEdit={false} onView={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Оплачено" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Додаткові дії рахунку" })).not.toBeInTheDocument();
   });
 
   it("shows act actions only when explicitly enabled by project finance", async () => {

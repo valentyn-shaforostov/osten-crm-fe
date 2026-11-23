@@ -1,3 +1,4 @@
+import { TablePagination } from "@/components/ui/table-pagination";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
@@ -76,31 +77,9 @@ export function FinanceState({ query, children }) {
 }
 export function FinancePagination({ data, page, onPage }) {
   if (!data) return null;
-  const pages = Math.max(1, Math.ceil(data.total / data.page_size));
-  return (
-    <div className="flex flex-wrap items-center justify-end gap-3 p-3 text-sm">
-      <span>
-        Усього: {data.total}. Сторінка {page} / {pages}
-      </span>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={page <= 1}
-        onClick={() => onPage(page - 1)}
-      >
-        Назад
-      </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        disabled={page >= pages}
-        onClick={() => onPage(page + 1)}
-      >
-        Далі
-      </Button>
-    </div>
-  );
+  return <TablePagination page={page} pageSize={data.page_size} total={data.total} onPage={onPage} />;
 }
+
 export function FinancePeriod({ filters, onChange }) {
   return (
     <>
@@ -249,26 +228,13 @@ export function FinanceLookup({
           {operationError(query.error)}
         </p>
       )}
-      <div className="flex gap-2">
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={page <= 1 || query.isFetching}
-          onClick={() => setPage(page - 1)}
-        >
-          Назад
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          disabled={
-            !query.data || page * 25 >= query.data.total || query.isFetching
-          }
-          onClick={() => setPage(page + 1)}
-        >
-          Далі
-        </Button>
-      </div>
+      <TablePagination
+        page={page}
+        pageSize={25}
+        total={query.data?.total}
+        pending={query.isFetching}
+        onPage={setPage}
+      />
     </div>
   );
 }
@@ -286,7 +252,7 @@ export function ReconciliationWarning({ invoice }) {
     </div>
   ) : null;
 }
-export function FinanceSummaryCards({ data }) {
+export function FinanceSummaryCards({ data, compact = false }) {
   const labels = {
     invoiced_amount: "Виставлено рахунків",
     received_payments: "Отримано від клієнтів",
@@ -299,23 +265,23 @@ export function FinanceSummaryCards({ data }) {
       "Грошовий результат проєкту до загальних витрат",
   };
   return (
-    <div className="space-y-4">
+    <div className={compact ? "space-y-2" : "space-y-4"}>
       {!data?.by_currency?.length && (
         <p className="p-4 text-copy-muted">Немає даних за вибраний період</p>
       )}
       {data?.by_currency?.map((row) => (
         <section key={row.currency}>
-          <h3 className="mb-2 font-bold">{row.currency}</h3>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <h3 className={compact ? "mb-1 text-xs font-semibold" : "mb-2 font-bold"}>{row.currency}</h3>
+          <div className={compact ? "grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2" : "grid gap-3 sm:grid-cols-2 xl:grid-cols-3"}>
             {Object.entries(labels)
               .filter(([key]) => Object.hasOwn(row, key))
               .map(([key, label]) => (
                 <div
                   key={key}
-                  className="rounded-xl border border-outline bg-surface p-4"
+                  className={compact ? "min-w-0 rounded-md bg-canvas-soft px-2 py-1" : "rounded-xl border border-outline bg-surface p-4"}
                 >
-                  <p className="text-sm text-copy-muted">{label}</p>
-                  <p className="mt-2 text-xl font-bold">
+                  <p className={compact ? "text-xs text-copy-muted" : "text-sm text-copy-muted"}>{label}</p>
+                  <p className={compact ? "text-sm font-semibold tabular-nums [overflow-wrap:anywhere]" : "mt-2 text-xl font-bold"}>
                     {money(row[key], row.currency)}
                   </p>
                 </div>
