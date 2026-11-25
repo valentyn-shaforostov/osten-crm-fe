@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { Navigate, NavLink, useParams } from "react-router-dom";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { Button } from "@/components/ui/button";
 import { presetRange, validDate } from "@/features/reports/utils/reportFilters";
 import { financeScope, financeTabs } from "../utils/finance";
 import { OperationRegister } from "../components/OperationRegister";
 import { FinanceAnalytics } from "../components/FinanceAnalytics";
 import { FinancePeriod, CurrencyFilter } from "../components/FinanceShared";
-import { ExpenseCategoriesDialog } from "../components/ExpenseCategoriesDialog";
 export function FinancesPage() {
   const { user, hasPermission, isLoading } = useAuth();
   if (isLoading) return <p role="status">Завантаження…</p>;
@@ -17,7 +15,6 @@ function FinanceContent({ has }) {
   const { financeTab } = useParams();
   const tabs = financeTabs(has);
   const [filters, setFilters] = useState({ ...presetRange(), currency: "" });
-  const [categories, setCategories] = useState(false);
   if (!tabs.length || (financeTab && !tabs.some(([key]) => key === financeTab)))
     return <Navigate to="/forbidden" replace />;
   if (!financeTab) return <Navigate to={`/finances/${tabs[0][0]}`} replace />;
@@ -78,13 +75,6 @@ function FinanceContent({ has }) {
         </>
       ) : (
         <>
-          {financeTab === "expenses" &&
-            has("expense_categories.manage") &&
-            has("expense_categories.view") && (
-              <Button variant="outline" onClick={() => setCategories(true)}>
-                Категорії витрат
-              </Button>
-            )}
           <OperationRegister key={financeTab} kind={financeTab} />
           {financeTab === "expenses" && (
             <section className="space-y-4">
@@ -120,9 +110,6 @@ function FinanceContent({ has }) {
             </section>
           )}
         </>
-      )}
-      {categories && (
-        <ExpenseCategoriesDialog onClose={() => setCategories(false)} />
       )}
     </section>
   );

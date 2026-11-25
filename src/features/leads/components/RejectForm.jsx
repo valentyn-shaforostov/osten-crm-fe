@@ -1,0 +1,5 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Field, Select } from "@/components/ui/field";
+
+export function RejectForm({ reasons, pending, onCancel, onSubmit }) { const [reason, setReason] = useState(""); const [comment, setComment] = useState(""); return <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); onSubmit({ rejection_reason_id: reason || null, rejection_comment: comment || null }); }}><Field label="Причина відмови"><Select value={reason} onChange={(e) => setReason(e.target.value)}><option value="">Оберіть причину</option>{reasons.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select></Field><Field label="Коментар"><textarea className="min-h-24 w-full rounded-xl border border-outline p-3" value={comment} onChange={(e) => setComment(e.target.value)} /></Field><div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onCancel}>Скасувати</Button><Button type="submit" disabled={pending || (!reason && !comment.trim())}>Зберегти відмову</Button></div></form>; }

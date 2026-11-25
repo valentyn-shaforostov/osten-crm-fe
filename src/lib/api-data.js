@@ -4,13 +4,13 @@ export function unwrap(response, keys = []) {
   return data?.data ?? data;
 }
 
-export function listResult(response, key) {
+export function listResult(response, key, { serverTotalOnly = false } = {}) {
   const body = response.data ?? {};
   const nested = body.data && !Array.isArray(body.data) ? body.data : null;
   const items = Array.isArray(body) ? body : body[key] ?? body.items ?? nested?.[key] ?? nested?.items ?? body.data ?? [];
   return {
     items: Array.isArray(items) ? items : [],
-    total: body.total ?? body.count ?? body.pagination?.total ?? nested?.total ?? nested?.count ?? (Array.isArray(items) ? items.length : 0),
+    total: body.total ?? body.count ?? body.pagination?.total ?? nested?.total ?? nested?.count ?? (serverTotalOnly ? undefined : Array.isArray(items) ? items.length : 0),
     page: body.page ?? body.pagination?.page ?? nested?.page,
     pageSize: body.page_size ?? body.limit ?? body.pagination?.page_size ?? nested?.page_size,
   };

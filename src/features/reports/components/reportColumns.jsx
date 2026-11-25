@@ -20,14 +20,6 @@ const action = (label, callback) => (
     {label}
   </button>
 );
-const sourceLink = (has, permission, to, label) =>
-  has(permission) ? (
-    <Link className="font-semibold underline underline-offset-4" to={to}>
-      {label}
-    </Link>
-  ) : (
-    "Назву не надано"
-  );
 export function entryColumns(change) {
   return [
     col("work_date", "Дата", (x) => reportDate(x.work_date), "date"),
@@ -197,26 +189,16 @@ export function leadColumns(has, stages = {}, responsibleNames = {}) {
     ),
   ];
 }
-export function financeColumns(has) {
+export function financeColumns() {
   return [
     col("invoice_number", "Номер рахунку"),
     col("invoice_date", "Дата рахунку", (x) => reportDate(x.invoice_date)),
-    col("client_id", "Клієнт", (x) =>
-      sourceLink(
-        has,
-        "clients.view",
-        `/clients/${x.client_id}`,
-        "Відкрити клієнта",
-      ),
-    ),
-    col("project_id", "Проєкт", (x) =>
-      sourceLink(
-        has,
-        "projects.view",
-        `/projects/${x.project_id}`,
-        "Відкрити проєкт",
-      ),
-    ),
+    col("client_id", "Клієнт", (x) => (
+      <ReportEntityName type="clients" id={x.client_id} name={x.client_name || x.client?.name} />
+    )),
+    col("project_id", "Проєкт", (x) => (
+      <ReportEntityName type="projects" id={x.project_id} name={x.project_name || x.project?.name} />
+    )),
     col("amount", "Сума", (x) => formatMoney(x.amount, x.currency)),
     col("currency", "Валюта"),
     col(

@@ -16,6 +16,7 @@ import { installReportCacheGuard } from "../utils/reportCache";
 import { reportScope } from "../utils/reportFilters";
 import {
   authUser,
+  clientId,
   employee,
   entries,
   entry,
@@ -243,6 +244,16 @@ it.each(["employees", "projects", "events", "leads", "finances"])(
     }
   },
 );
+it("shows client and project names for finance rows using their IDs", async () => {
+  server.use(
+    http.get(`*/clients/${clientId}`, () => HttpResponse.json({ id: clientId, name: "Клієнт А" })),
+    http.get(`*/projects/${projectId}`, () => HttpResponse.json({ id: projectId, name: "Судовий супровід" })),
+  );
+  renderReports(`/reports/finances?${rangeQuery}`, ["reports.finances.view", "clients.view", "projects.view"]);
+  expect(await screen.findByRole("link", { name: "Клієнт А" })).toHaveAttribute("href", `/clients/${clientId}`);
+  expect(await screen.findByRole("link", { name: "Судовий супровід" })).toHaveAttribute("href", `/projects/${projectId}`);
+});
+
 it.each([null, "0.00"])(
   "shows an undefined or zero employee plan without frontend division: %j",
   async (target) => {

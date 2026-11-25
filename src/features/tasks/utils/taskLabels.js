@@ -1,6 +1,6 @@
 import { semanticPriorityStyle } from "@/lib/status";
 import { semanticStatusStyle } from "@/lib/status";
-export const TASK_STATUSES = { new: "Нова", in_progress: "У роботі", in_review: "На перевірці", canceled: "Скасована", completed: "Завершена" };
+export const TASK_STATUSES = { new: "Нова", in_progress: "У роботі", waiting: "На очікуванні", canceled: "Скасована", completed: "Завершена" };
 export const TASK_PRIORITIES = { low: "Низький", medium: "Середній", high: "Високий", urgent: "Терміновий" };
 export const TASK_STATUS_OPTIONS = Object.entries(TASK_STATUSES).map(([value, label]) => ({ value, label }));
 export const TASK_PRIORITY_OPTIONS = Object.entries(TASK_PRIORITIES).map(([value, label]) => ({ value, label }));

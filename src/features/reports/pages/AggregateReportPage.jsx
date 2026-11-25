@@ -50,7 +50,7 @@ export function AggregateReportPage({ type, filters, onChange, onDetail }) {
           ? eventColumns(has)
           : type === "leads"
             ? leadColumns(has, stageNames, responsibleNames)
-            : financeColumns(has);
+            : financeColumns();
   const keys = {
     employees: "user_id",
     projects: "project_id",

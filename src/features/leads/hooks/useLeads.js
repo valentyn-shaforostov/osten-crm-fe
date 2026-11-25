@@ -4,7 +4,7 @@ import { projectKeys } from "@/features/projects/hooks/useProjects";
 import { clientQueryKeys } from "@/features/clients/hooks/useClients";
 
 export const leadKeys = { all: ["leads"], lists: () => ["leads", "list"], list: (filters) => ["leads", "list", filters], detail: (id) => ["leads", "detail", id], notesRoot: (id) => ["leads", id, "notes"], notes: (id, params) => ["leads", id, "notes", params], historyRoot: (id) => ["leads", id, "history"], history: (id, params) => ["leads", id, "history", params], conversion: (id) => ["leads", id, "conversion"], matches: (id) => ["leads", id, "conversion", "client-matches"], catalogs: (type, params) => ["leads", "catalogs", type, params] };
-export const useLeads = (filters) => useQuery({ queryKey: leadKeys.list(filters), queryFn: () => api.getLeads(filters) });
+export const useLeads = (filters, options) => useQuery({ queryKey: leadKeys.list(filters), queryFn: ({ signal }) => api.getLeads(filters, { signal }), ...options });
 export const useLead = (id) => useQuery({ queryKey: leadKeys.detail(id), queryFn: () => api.getLead(id), enabled: Boolean(id) });
 export const useLeadNotes = (id, params = { page: 1, page_size: 100 }) => useQuery({ queryKey: leadKeys.notes(id, params), queryFn: () => api.getNotes(id, params), enabled: Boolean(id) });
 export const useLeadHistory = (id, params) => useQuery({ queryKey: leadKeys.history(id, params), queryFn: () => api.getHistory(id, params), enabled: Boolean(id) });

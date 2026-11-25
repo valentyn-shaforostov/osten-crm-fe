@@ -13,7 +13,7 @@ import {
   OperationFormDialog,
   OperationVoidDialog,
 } from "../components/OperationDialogs";
-import { ExpenseCategoriesDialog } from "../components/ExpenseCategoriesDialog";
+import { ExpenseCategoriesPage } from "../pages/ExpenseCategoriesPage";
 import { FinanceSummaryCards } from "../components/FinanceShared";
 const access = vi.hoisted(() => ({
   permissions: [
@@ -496,7 +496,7 @@ it("manages category names and deactivation while preserving historical entries"
       return HttpResponse.json({});
     }),
   );
-  render(<ExpenseCategoriesDialog onClose={vi.fn()} />);
+  render(<ExpenseCategoriesPage />);
   await screen.findByText("Збори");
   await userEvent.click(screen.getByRole("button", { name: "Деактивувати" }));
   await screen.findByText("Неактивна");
@@ -517,7 +517,7 @@ it("shows category duplicate code conflict without discarding the form", async (
       HttpResponse.json({ detail: "Duplicate" }, { status: 409 }),
     ),
   );
-  render(<ExpenseCategoriesDialog onClose={vi.fn()} />);
+  render(<ExpenseCategoriesPage />);
   await userEvent.click(
     screen.getByRole("button", { name: "Створити категорію" }),
   );

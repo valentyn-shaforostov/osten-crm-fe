@@ -5,7 +5,7 @@ import { listResult, unwrap } from "@/lib/api-data";
 const path = (id) => `${endpoints.tasks}/${encodeURIComponent(id)}`;
 function normalizeTask(task) { return task ? { ...task, creator: task.assigner, reporter: task.assigner, client_name: task.client?.name } : task; }
 function normalizeListParams(params = {}) { const next = { ...params }; const sortable = new Set(["created_at", "updated_at", "due_at", "priority", "status"]); if (!sortable.has(String(next.sort || "").replace(/^-/, ""))) { delete next.sort; delete next.order; } for (const key of ["due_from", "created_from"]) if (/^\d{4}-\d{2}-\d{2}$/.test(next[key] || "")) next[key] = `${next[key]}T00:00:00`; for (const key of ["due_to", "created_to"]) if (/^\d{4}-\d{2}-\d{2}$/.test(next[key] || "")) next[key] = `${next[key]}T23:59:59`; return next; }
-export async function getTasks(params) { const result = listResult(await apiClient.get(endpoints.tasks, { params: normalizeListParams(params) }), "tasks"); return { ...result, items: result.items.map(normalizeTask) }; }
+export async function getTasks(params, { signal, serverTotalOnly } = {}) { const result = listResult(await apiClient.get(endpoints.tasks, { params: normalizeListParams(params), signal }), "tasks", { serverTotalOnly }); return { ...result, items: result.items.map(normalizeTask) }; }
 export async function getTask(id) { return normalizeTask(unwrap(await apiClient.get(path(id), { params: { cache_bust: Date.now() }, headers: { "Cache-Control": "no-cache" } }), ["task"])); }
 export async function createTask(data) { return unwrap(await apiClient.post(endpoints.tasks, data), ["task"]); }
 export async function updateTask(id, data) { return unwrap(await apiClient.patch(path(id), data), ["task"]); }

@@ -1,3 +1,4 @@
+import { allowedSettingsSections } from "@/features/settings/components/settingsSections";
 import { financeTabs } from "@/features/finances/utils/finance";
 import { WalletCards } from "lucide-react";
 import { allowedTabs } from "@/features/reports/utils/reportFilters";
@@ -17,7 +18,6 @@ import {
   Settings,
   ShieldCheck,
   Users,
-  KeyRound,
   UserRoundSearch,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -220,23 +220,9 @@ export function AppLayout() {
               icon={ChartNoAxesCombined}
             />
           )}
-          {hasPermission("roles.manage") && (
+          {allowedSettingsSections(hasPermission).length > 0 && (
             <NavItem
-              to="/settings/roles"
-              label="Ролі та права"
-              collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
-              icon={KeyRound}
-            />
-          )}
-          {(hasPermission("invoices.manage") ||
-            hasPermission("events.manage_catalogs")) && (
-            <NavItem
-              to={
-                hasPermission("invoices.manage")
-                  ? "/settings/invoices"
-                  : "/settings/events/types"
-              }
+              to="/settings"
               label="Налаштування"
               collapsed={collapsed}
               onClick={() => setMobileOpen(false)}

@@ -1,7 +1,8 @@
+import { SettingsAction } from "@/features/settings/components/SettingsAction";
 import { DataTable } from "@/components/ui/data-table";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Notice, Select } from "@/components/ui/field";
@@ -72,7 +73,7 @@ function AttributionForm({ initial, agencies }) {
           <td className=" p-2"><Input aria-label={`Шаблон правила ${index + 1}`} maxLength={255} value={rule.pattern} onChange={(e) => update(index, { pattern: e.target.value })} />{submitted && errors[index] && <p role="alert" className="mt-2 text-xs text-danger">{errors[index]}</p>}</td>
           <td className="w-32 p-2"><Input aria-label={`Пріоритет правила ${index + 1}`} type="number" min="0" step="1" value={rule.priority} onChange={(e) => update(index, { priority: e.target.value })} /></td>
           <td className="p-2 pt-5"><input aria-label={`Увімкнути правило ${index + 1}`} type="checkbox" checked={rule.is_active} onChange={(e) => update(index, { is_active: e.target.checked })} /></td>
-          <td className="p-2"><Button type="button" variant="ghost" size="icon" aria-label={`Видалити правило ${index + 1}`} onClick={() => { setForm({ ...form, rules: form.rules.filter((_, i) => i !== index) }); setNotice(null); }}><Trash2 className="size-4" /></Button></td>
+          <td className="p-2"><SettingsAction action="delete" label={`Видалити правило ${index + 1}`} onClick={() => { setForm({ ...form, rules: form.rules.filter((_, i) => i !== index) }); setNotice(null); }} /></td>
         </tr>)}</tbody></DataTable>{!form.rules.length && <p className="py-5 text-sm text-copy-muted">Правил поки немає. Для нових заявок використовується резервне агентство.</p>}</div>
         <div className="flex justify-end gap-3"><Button type="button" variant="outline" disabled={!dirty} onClick={() => { setForm(attributionForm(saved)); setSubmitted(false); setNotice(null); }}>Скасувати зміни</Button><Button type="submit" disabled={!dirty}>{mutation.isPending ? "Зберігаємо…" : "Зберегти"}</Button></div>
       </fieldset><Notice kind={notice?.kind}>{notice?.text}</Notice>

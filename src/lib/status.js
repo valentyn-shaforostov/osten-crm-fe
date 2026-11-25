@@ -1,6 +1,6 @@
 // Backend codes remain unchanged; modules retain their own translated labels.
 export const statusConfig = {
-  new: "neutral", in_progress: "warning", in_review: "info",
+  new: "neutral", in_progress: "warning", in_review: "info", waiting: "info",
   completed: "success", paid: "success", client: "success",
   rejected: "danger", canceled: "danger", cancelled: "danger",
   suspended: "neutral", paused: "neutral", planned: "info",

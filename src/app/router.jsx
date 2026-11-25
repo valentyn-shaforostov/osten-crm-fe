@@ -35,6 +35,12 @@ import { EventTypesPage } from "@/features/events/pages/EventTypesPage";
 import { CalendarPage } from "@/features/calendar/pages/CalendarPage";
 import { CalendarRoute } from "@/features/calendar/components/CalendarRoute";
 
+import { LeadCatalogs } from "@/features/leads/components/LeadCatalogs";
+import { ProjectCatalogsPage } from "@/features/projects/pages/ProjectCatalogsPage";
+import { ExpenseCategoriesPage } from "@/features/finances/pages/ExpenseCategoriesPage";
+import { SettingsLayout } from "@/features/settings/components/SettingsNavigation";
+import { LegacyCatalogRoute } from "@/features/settings/components/LegacyCatalogRoute";
+
 export const router = createBrowserRouter([
   {
     element: <AuthLayout />,
@@ -77,28 +83,32 @@ export const router = createBrowserRouter([
             ),
           },
           {
-            path: "/settings/roles",
-            element: (
-              <ProtectedRoute permission="roles.manage">
-                <RolesPage />
-              </ProtectedRoute>
-            ),
-          },
-          {
-            path: "/settings/roles/:roleId",
-            element: (
-              <ProtectedRoute permission="roles.manage">
-                <RoleDetailsPage />
-              </ProtectedRoute>
-            ),
-          },
-          {
-            path: "/settings/invoices",
-            element: (
-              <ProtectedRoute permission="invoices.manage">
-                <InvoiceSettingsPage />
-              </ProtectedRoute>
-            ),
+            path: "/settings",
+            element: <SettingsLayout />,
+            children: [
+              { index: true, element: <SettingsLayout index /> },
+              { path: "leads", element: (
+                <ProtectedRoute permission="leads.view">
+                  <ProtectedRoute permission="leads.manage_catalogs"><LeadCatalogs /></ProtectedRoute>
+                </ProtectedRoute>
+              ) },
+              { path: "projects", element: (
+                <ProtectedRoute permission="projects.view">
+                  <ProtectedRoute permission="projects.manage_catalogs"><ProjectCatalogsPage /></ProtectedRoute>
+                </ProtectedRoute>
+              ) },
+              { path: "events/types", element: <ProtectedRoute permission="events.manage_catalogs"><EventTypesPage /></ProtectedRoute> },
+              { path: "event-types", element: <Navigate to="/settings/events/types" replace /> },
+              { path: "expense-categories", element: (
+                <ProtectedRoute permission="expense_categories.view">
+                  <ProtectedRoute permission="expense_categories.manage"><ExpenseCategoriesPage /></ProtectedRoute>
+                </ProtectedRoute>
+              ) },
+              { path: "invoices", element: <ProtectedRoute permission="invoices.manage"><InvoiceSettingsPage /></ProtectedRoute> },
+              { path: "roles", element: <ProtectedRoute permission="roles.manage"><RolesPage /></ProtectedRoute> },
+              { path: "roles/:roleId", element: <ProtectedRoute permission="roles.manage"><RoleDetailsPage /></ProtectedRoute> },
+              { path: "dashboard", element: <Navigate to="/" replace /> },
+            ],
           },
           {
             path: "/clients",
@@ -119,9 +129,9 @@ export const router = createBrowserRouter([
           {
             path: "/leads",
             element: (
-              <ProtectedRoute permission="leads.view">
-                <LeadsPage />
-              </ProtectedRoute>
+              <LegacyCatalogRoute feature="leads">
+                <ProtectedRoute permission="leads.view"><LeadsPage /></ProtectedRoute>
+              </LegacyCatalogRoute>
             ),
           },
           {
@@ -135,9 +145,9 @@ export const router = createBrowserRouter([
           {
             path: "/projects",
             element: (
-              <ProtectedRoute permission="projects.view">
-                <ProjectsPage />
-              </ProtectedRoute>
+              <LegacyCatalogRoute feature="projects">
+                <ProtectedRoute permission="projects.view"><ProjectsPage /></ProtectedRoute>
+              </LegacyCatalogRoute>
             ),
           },
           {
@@ -195,18 +205,6 @@ export const router = createBrowserRouter([
                 <CalendarPage />
               </CalendarRoute>
             ),
-          },
-          {
-            path: "/settings/events/types",
-            element: (
-              <ProtectedRoute permission="events.manage_catalogs">
-                <EventTypesPage />
-              </ProtectedRoute>
-            ),
-          },
-          {
-            path: "/settings/event-types",
-            element: <Navigate to="/settings/events/types" replace />,
           },
           {
             path: "/invoices",

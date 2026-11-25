@@ -3,7 +3,7 @@ import { endpoints } from "@/api/endpoints";
 import { listResult, unwrap } from "@/lib/api-data";
 
 const leadPath = (id) => `${endpoints.leads}/${encodeURIComponent(id)}`;
-export const getLeads = async (params) => listResult(await apiClient.get(endpoints.leads, { params }), "leads");
+export const getLeads = async (params, { signal, serverTotalOnly } = {}) => listResult(await apiClient.get(endpoints.leads, { params, signal }), "leads", { serverTotalOnly });
 export const getLead = async (id) => unwrap(await apiClient.get(leadPath(id)), ["lead"]);
 export const createLead = async (data) => unwrap(await apiClient.post(endpoints.leads, data), ["lead"]);
 export const updateLead = async (id, data) => unwrap(await apiClient.patch(leadPath(id), data), ["lead"]);
