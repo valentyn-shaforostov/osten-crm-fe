@@ -1,0 +1,117 @@
+name: Frontend Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Publish a commit or restore an existing release
+        type: choice
+        options:
+          - publish
+          - rollback
+        default: publish
+      commit_sha:
+        description: Full SHA from development (publish)
+        type: string
+      release_id:
+        description: Existing SHA-run_id-run_attempt (rollback)
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: frontend-production
+      url: ${{ vars.FRONTEND_SITE_ORIGIN }}
+    steps:
+      - name: Validate deployment request
+        id: request
+        shell: bash
+        env:
+          OPERATION: ${{ inputs.operation || 'publish' }}
+          COMMIT_SHA: ${{ github.event_name == 'push' && github.sha || inputs.commit_sha }}
+          RELEASE_ID: ${{ inputs.release_id }}
+        run: |
+          set -euo pipefail
+          case "$OPERATION" in
+            publish)
+              [[ $COMMIT_SHA =~ ^[a-f0-9]{40}$ ]] || { echo "Full lowercase commit SHA required"; exit 1; }
+              RELEASE_ID="$COMMIT_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+              ;;
+            rollback)
+              [[ $RELEASE_ID =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]] || { echo "Invalid release ID"; exit 1; }
+              COMMIT_SHA=$GITHUB_SHA
+              ;;
+            *) exit 1 ;;
+          esac
+          printf 'sha=%s\nrelease=%s\noperation=%s\n' "$COMMIT_SHA" "$RELEASE_ID" "$OPERATION" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout verified input
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.request.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify checkout and development ancestry
+        shell: bash
+        env:
+          COMMIT_SHA: ${{ steps.request.outputs.sha }}
+        run: |
+          [[ $(git rev-parse HEAD) == "$COMMIT_SHA" ]]
+          git merge-base --is-ancestor "$COMMIT_SHA" refs/remotes/origin/development
+
+      - uses: actions/setup-node@v6
+        if: steps.request.outputs.operation == 'publish'
+        with:
+          node-version: '24.19.0'
+          cache: npm
+
+      - name: Install, lint, typecheck and test
+        if: steps.request.outputs.operation == 'publish'
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          npm test
+
+      - name: Build and verify production artifacts
+        if: steps.request.outputs.operation == 'publish'
+        env:
+          VITE_API_URL: ${{ vars.FRONTEND_API_URL }}
+          FRONTEND_RELEASE_ID: ${{ steps.request.outputs.release }}
+        run: npm run build:release
+
+      - name: Publish or roll back over SSH and verify HTTPS
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.FRONTEND_SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.FRONTEND_SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ vars.FRONTEND_SSH_HOST }}
+          SSH_PORT: ${{ vars.FRONTEND_SSH_PORT }}
+          SSH_USER: ${{ vars.FRONTEND_SSH_USER }}
+          DOCUMENT_ROOT: ${{ vars.FRONTEND_DOCUMENT_ROOT }}
+          SITE_ORIGIN: ${{ vars.FRONTEND_SITE_ORIGIN }}
+          OPERATION: ${{ steps.request.outputs.operation }}
+          RELEASE_ID: ${{ steps.request.outputs.release }}
+        run: |
+          set -euo pipefail
+          : "${SSH_PRIVATE_KEY:?Missing SSH key}" "${SSH_KNOWN_HOSTS:?Missing known_hosts}"
+          umask 077
+          ssh_config=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_config"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_config/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_config/known_hosts"
+          unset SSH_PRIVATE_KEY SSH_KNOWN_HOSTS
+          export FRONTEND_SSH_IDENTITY="$ssh_config/key" FRONTEND_KNOWN_HOSTS="$ssh_config/known_hosts"
+          bash deploy/ssh-release.sh "$OPERATION" "$RELEASE_ID" dist
+          printf '%s %s\n' "$OPERATION" "$RELEASE_ID" >> "$GITHUB_STEP_SUMMARY"

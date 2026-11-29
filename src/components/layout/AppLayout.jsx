@@ -49,7 +49,7 @@ function initials(user) {
 export function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout, isLoggingOut, hasPermission } = useAuth();
+  const { user, logout, logoutError, isLoggingOut, hasPermission } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -60,10 +60,9 @@ export function AppLayout() {
   async function handleLogout() {
     try {
       await logout();
-    } catch {
-      // Local auth state is cleared even if the server session has expired.
-    } finally {
       navigate("/login", { replace: true });
+    } catch (error) {
+      if (error.status === 401) navigate("/login", { replace: true });
     }
   }
 
@@ -287,6 +286,9 @@ export function AppLayout() {
             <LogOut className="size-4.25" />
             {!collapsed && <span>{isLoggingOut ? "Виходимо…" : "Вийти"}</span>}
           </button>
+          {logoutError && logoutError.status !== 401 && (
+            <p role="alert" className="px-3 text-xs text-danger">Не вдалося завершити сеанс. Спробуйте ще раз.</p>
+          )}
 
           <button
             type="button"

@@ -1,0 +1,19 @@
+Options -Indexes
+DirectoryIndex index.html
+
+RewriteEngine On
+# Leave certificate validation to the hosting provider.
+RewriteRule ^\.well-known(?:/|$) - [L]
+RewriteRule (^|/)\. - [R=404,L]
+RewriteRule ^(?:__osten_releases|api)(?:/|$) - [L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]
+
+<IfModule mod_headers.c>
+    <Files "index.html">
+        Header always set Cache-Control "no-cache"
+        Header always set Referrer-Policy "no-referrer"
+    </Files>
+</IfModule>

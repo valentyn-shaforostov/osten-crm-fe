@@ -163,3 +163,7 @@ Frontend використовує такі бізнес-endpoint-и віднос
 ## Stage 10.2 — Звіти та аналітика
 
 Розділ `/reports`: шість напрямів аналітики, URL-фільтри, деталізація TimeEntry, план/факт, клієнтський preview, Excel/PDF через backend та Dynamic RBAC. [Склад модуля, endpoints, перевірки та обмеження](docs/stage-10.2-reports.md).
+
+## Розгортання frontend
+
+[Інструкція для HOSTiQ і GitHub Actions](docs/frontend-deployment-hostiq.md).

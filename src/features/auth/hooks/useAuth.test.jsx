@@ -10,8 +10,8 @@ import { renderWithQuery } from "@/test/test-utils";
 const employee = { id: "1", email: "employee@example.com", first_name: "Іван", last_name: "Петренко", is_active: true };
 
 function AuthProbe() {
-  const { user, isAuthenticated, isLoading, login, logout, hasPermission } = useAuth();
-  return <div><span>{isLoading ? "loading" : isAuthenticated ? user.email : "guest"}</span><span>{hasPermission("users.view") ? "users-visible" : "users-hidden"}</span><button onClick={() => login({ email: employee.email, password: "password" }).catch(() => {})}>login</button><button onClick={() => logout().catch(() => {})}>logout</button></div>;
+  const { user, isAuthenticated, isLoading, login, logout, logoutError, hasPermission } = useAuth();
+  return <div><span>{isLoading ? "loading" : isAuthenticated ? user.email : "guest"}</span>{logoutError && <span role="alert">{logoutError.status}</span>}<span>{hasPermission("users.view") ? "users-visible" : "users-hidden"}</span><button onClick={() => login({ email: employee.email, password: "password" }).catch(() => {})}>login</button><button onClick={() => logout().catch(() => {})}>logout</button></div>;
 }
 
 describe("useAuth", () => {
@@ -52,6 +52,23 @@ describe("useAuth", () => {
     await user.click(screen.getByRole("button", { name: "logout" }));
     expect(await screen.findByText("guest")).toBeInTheDocument();
     expect(getCsrfToken()).toBeNull();
+  });
+
+  it("keeps the session visible when the server cannot log out", async () => {
+    server.use(
+      http.get("*/api/v1/auth/me", () => HttpResponse.json(employee)),
+      http.get("*/api/v1/auth/csrf", () => HttpResponse.json({ token: "csrf" })),
+      http.post("*/api/v1/auth/logout", () => new HttpResponse(null, { status: 500 })),
+    );
+    const user = userEvent.setup();
+    renderWithQuery(<AuthProbe />);
+    expect(await screen.findByText(employee.email)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "logout" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("500");
+    expect(screen.getByText(employee.email)).toBeInTheDocument();
+    expect(getCsrfToken()).toBe("csrf");
   });
 
   it("loads the complete /me profile with permissions immediately after login", async () => {

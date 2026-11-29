@@ -60,7 +60,7 @@ export function useAuth() {
 
   const logoutMutation = useMutation({
     mutationFn: authApi.logout,
-    onSettled: () => clearAuthenticatedState(queryClient),
+    onSuccess: () => clearAuthenticatedState(queryClient),
   });
 
   const isUnauthenticated =
@@ -78,6 +78,7 @@ export function useAuth() {
     isLoggingIn: loginMutation.isPending,
     isLoggingOut: logoutMutation.isPending,
     loginError: loginMutation.error,
+    logoutError: logoutMutation.error,
     hasPermission: (permission) => permissions.includes(permission),
     isOwner: authQuery.data?.role?.code === "owner",
     refetch: authQuery.refetch,
