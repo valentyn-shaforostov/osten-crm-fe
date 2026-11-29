@@ -1,6 +1,8 @@
 name: Frontend Deploy
 
 on:
+  push:
+    branches: [development]
   workflow_dispatch:
     inputs:
       operation:
@@ -23,6 +25,7 @@ permissions:
 concurrency:
   group: frontend-production
   cancel-in-progress: false
+  queue: max
 
 jobs:
   deploy:
@@ -37,11 +40,15 @@ jobs:
         id: request
         shell: bash
         env:
-          OPERATION: ${{ inputs.operation || 'publish' }}
-          COMMIT_SHA: ${{ github.event_name == 'push' && github.sha || inputs.commit_sha }}
+          OPERATION: ${{ inputs.operation }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
           RELEASE_ID: ${{ inputs.release_id }}
         run: |
           set -euo pipefail
+          if [[ $GITHUB_EVENT_NAME == push ]]; then
+            OPERATION=publish
+            COMMIT_SHA=$GITHUB_SHA
+          fi
           case "$OPERATION" in
             publish)
               [[ $COMMIT_SHA =~ ^[a-f0-9]{40}$ ]] || { echo "Full lowercase commit SHA required"; exit 1; }
@@ -75,6 +82,7 @@ jobs:
         with:
           node-version: '24.19.0'
           cache: npm
+          cache-dependency-path: package-lock.json
 
       - name: Install, lint, typecheck and test
         if: steps.request.outputs.operation == 'publish'
@@ -103,6 +111,7 @@ jobs:
           SITE_ORIGIN: ${{ vars.FRONTEND_SITE_ORIGIN }}
           OPERATION: ${{ steps.request.outputs.operation }}
           RELEASE_ID: ${{ steps.request.outputs.release }}
+          GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
         run: |
           set -euo pipefail
           : "${SSH_PRIVATE_KEY:?Missing SSH key}" "${SSH_KNOWN_HOSTS:?Missing known_hosts}"
@@ -113,5 +122,15 @@ jobs:
           printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_config/known_hosts"
           unset SSH_PRIVATE_KEY SSH_KNOWN_HOSTS
           export FRONTEND_SSH_IDENTITY="$ssh_config/key" FRONTEND_KNOWN_HOSTS="$ssh_config/known_hosts"
-          bash deploy/ssh-release.sh "$OPERATION" "$RELEASE_ID" dist
+          if [[ $GITHUB_EVENT_NAME == push ]]; then
+            status=0
+            bash deploy/ssh-release.sh auto-publish "$RELEASE_ID" dist || status=$?
+            if [[ $status == 78 ]]; then
+              echo "Skipped superseded commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            [[ $status == 0 ]] || exit "$status"
+          else
+            bash deploy/ssh-release.sh "$OPERATION" "$RELEASE_ID" dist
+          fi
           printf '%s %s\n' "$OPERATION" "$RELEASE_ID" >> "$GITHUB_STEP_SUMMARY"

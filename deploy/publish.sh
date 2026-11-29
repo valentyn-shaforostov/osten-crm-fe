@@ -8,8 +8,10 @@ root=${1:?Document Root required}
 origin=${2:?HTTPS origin required}
 operation=${3:?Operation required}
 release=${4:?Release ID required}
+archive_size=${5:-}
 [[ $origin =~ ^https://[a-zA-Z0-9][a-zA-Z0-9.-]+$ ]] || fail "Invalid HTTPS origin"
 [[ $release =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]] || fail "Invalid release ID"
+[[ -z $archive_size || $archive_size =~ ^[1-9][0-9]*$ ]] || fail "Invalid archive size"
 [[ $root == /* && $root != / && $(cd -- "$root" && pwd -P) == "$root" ]] || fail "Expected canonical Document Root"
 cd -- "$root"
 marker=.osten-frontend-target
@@ -65,7 +67,12 @@ case "$operation" in
   publish)
     [[ ! -e $target && ! -L $target ]] || fail "Release ID already exists"
     mkdir "$stage/build"
-    tar --no-same-owner -xf - -C "$stage/build"
+    if [[ -n $archive_size ]]; then
+      # Leave the rest of stdin available for the runner's activation decision.
+      head -c "$archive_size" | tar --no-same-owner -xf - -C "$stage/build"
+    else
+      tar --no-same-owner -xf - -C "$stage/build"
+    fi
     [[ -s $stage/build/index.html && -s $stage/build/.htaccess ]] || fail "Incomplete release"
     if [[ -e .htaccess ]]; then
       cmp -s .htaccess "$stage/build/.htaccess" || fail "Existing .htaccess differs from the deployment template"
@@ -151,6 +158,16 @@ while IFS= read -r entry; do
   [[ $entry == "/$target/assets/"* ]] || fail "Unexpected release asset URL"
   fetch "$entry" "${entry#/}"
 done <<< "$entries"
+
+if [[ -n $archive_size ]]; then
+  printf 'osten-ready\n'
+  IFS= read -r -t 30 decision || fail "No activation approval from runner"
+  case "$decision" in
+    activate) ;;
+    superseded) exit 0 ;;
+    *) fail "Invalid activation approval" ;;
+  esac
+fi
 
 deadline=0
 if [[ $operation == publish && ! -e .htaccess ]]; then
