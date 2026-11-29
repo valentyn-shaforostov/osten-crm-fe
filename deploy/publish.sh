@@ -81,29 +81,67 @@ case "$operation" in
 esac
 
 fetch() {
-  local path=$1 expected=$2 max_attempts=${3:-1} url="${origin}$1" response expected_type attempt
-  for (( attempt = 1; attempt <= max_attempts; attempt++ )); do
-    response=$(curl --silent --show-error --connect-timeout 5 --max-time 15 \
-      --header 'Cache-Control: no-cache' --compressed \
-      --output "$stage/response" --write-out '%{http_code} %{content_type}' "$url") ||
-      fail "HTTPS request failed for $path"
-    # LiteSpeed can briefly return 404 after .htaccess is first created.
-    if [[ $response != "404 "* || $attempt == "$max_attempts" ]]; then
-      break
-    fi
-    sleep 1
-  done
-  [[ $response == "200 "* ]] ||
-    fail "HTTPS verification failed for $path (HTTP ${response%% *})"
-  cmp -s "$stage/response" "$expected" ||
-    fail "HTTPS response body differs for $path"
+  local path=$1 expected=$2 timeout=${3:-15} label=${1%%\?*} response expected_type
+  response=$(curl --silent --show-error --connect-timeout 5 --max-time "$timeout" \
+    --header 'Cache-Control: no-cache' --compressed \
+    --output "$stage/response" --write-out '%{http_code} %{content_type}' "$origin$path") || {
+      echo "HTTPS request failed for $label" >&2
+      return 1
+    }
+  if [[ $response != "200 "* ]]; then
+    echo "HTTPS verification failed for $label (HTTP ${response%% *})" >&2
+    [[ $response == "404 "* ]] && return 44
+    return 1
+  fi
+  if ! cmp -s "$stage/response" "$expected"; then
+    echo "HTTPS response body differs for $label" >&2
+    return 1
+  fi
   case "$expected" in
     *.js) expected_type='(text|application)/(x-)?javascript' ;;
     *.css) expected_type='text/css' ;;
     *) expected_type='text/html' ;;
   esac
-  [[ $response =~ ^200\ $expected_type([[:space:]]|\;|$) ]] ||
-    fail "Unexpected Content-Type for $path"
+  if [[ ! $response =~ ^200\ $expected_type([[:space:]]|\;|$) ]]; then
+    echo "Unexpected Content-Type for $label" >&2
+    return 1
+  fi
+}
+
+verify_route() {
+  local route=$1 deadline=$2 fresh=${3:-false}
+  local attempt=1 timeout remaining path status delay
+  while true; do
+    timeout=15
+    if (( deadline > 0 )); then
+      remaining=$((deadline - SECONDS))
+      (( remaining > 0 )) || fail "SPA readiness timed out after 60 seconds at $route"
+      if (( remaining < timeout )); then timeout=$remaining; fi
+      echo "SPA readiness: $route, attempt $attempt (${remaining}s remaining)"
+    fi
+    path=$route
+    if [[ $fresh == true ]]; then
+      path="$route?osten_readiness=$release-$attempt"
+    fi
+    if fetch "$path" index.html "$timeout"; then
+      return 0
+    else
+      status=$?
+    fi
+    (( status == 44 )) || return "$status"
+    if (( deadline > 0 )); then
+      # LiteSpeed can briefly return 404 after .htaccess is first created.
+      remaining=$((deadline - SECONDS))
+      (( remaining > 0 )) || fail "SPA readiness timed out after 60 seconds at $route"
+      delay=3
+      if (( remaining < delay )); then delay=$remaining; fi
+      sleep "$delay"
+    else
+      (( attempt < 6 )) || return "$status"
+      sleep 1
+    fi
+    attempt=$((attempt + 1))
+  done
 }
 
 # Verify referenced entry JS/CSS through the public vhost before changing index.html.
@@ -114,16 +152,22 @@ while IFS= read -r entry; do
   fetch "$entry" "${entry#/}"
 done <<< "$entries"
 
+deadline=0
 if [[ $operation == publish && ! -e .htaccess ]]; then
   ln -- "$stage/apache.conf" .htaccess
   installed_htaccess=true
+  deadline=$((SECONDS + 60))
 fi
 
 cp -p -- "$target/index.html" "$stage/new.html"
 switched=true
 mv -fT -- "$stage/new.html" index.html
 
+if [[ $installed_htaccess == true ]]; then
+  verify_route /settings/security "$deadline" true
+  verify_route /reports/time "$deadline" true
+fi
 for route in / /settings/security /login /forgot-password /reset-password /accept-invitation; do
-  fetch "$route" index.html 6
+  verify_route "$route" "$deadline"
 done
 echo "$operation verified over HTTPS for $release"
