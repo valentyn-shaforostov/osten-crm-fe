@@ -81,12 +81,22 @@ case "$operation" in
 esac
 
 fetch() {
-  local path=$1 expected=$2 url="${origin}$1" response expected_type
-  response=$(curl --silent --show-error --fail --connect-timeout 5 --max-time 15 \
-    --header 'Cache-Control: no-cache' --compressed \
-    --output "$stage/response" --write-out '%{http_code} %{content_type}' "$url") &&
-    [[ $response == "200 "* ]] && cmp -s "$stage/response" "$expected" ||
-    fail "HTTPS verification failed for $path"
+  local path=$1 expected=$2 max_attempts=${3:-1} url="${origin}$1" response expected_type attempt
+  for (( attempt = 1; attempt <= max_attempts; attempt++ )); do
+    response=$(curl --silent --show-error --connect-timeout 5 --max-time 15 \
+      --header 'Cache-Control: no-cache' --compressed \
+      --output "$stage/response" --write-out '%{http_code} %{content_type}' "$url") ||
+      fail "HTTPS request failed for $path"
+    # LiteSpeed can briefly return 404 after .htaccess is first created.
+    if [[ $response != "404 "* || $attempt == "$max_attempts" ]]; then
+      break
+    fi
+    sleep 1
+  done
+  [[ $response == "200 "* ]] ||
+    fail "HTTPS verification failed for $path (HTTP ${response%% *})"
+  cmp -s "$stage/response" "$expected" ||
+    fail "HTTPS response body differs for $path"
   case "$expected" in
     *.js) expected_type='(text|application)/(x-)?javascript' ;;
     *.css) expected_type='text/css' ;;
@@ -114,6 +124,6 @@ switched=true
 mv -fT -- "$stage/new.html" index.html
 
 for route in / /settings/security /login /forgot-password /reset-password /accept-invitation; do
-  fetch "$route" index.html
+  fetch "$route" index.html 6
 done
 echo "$operation verified over HTTPS for $release"
