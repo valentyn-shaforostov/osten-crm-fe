@@ -39,7 +39,7 @@ it("loads only count until opened, never reads on display, closes with Escape an
   await open();
   expect(reads).toBe(0);
   expect(screen.getByText("12.11.2026, 14:35")).toBeInTheDocument();
-  fireEvent.keyDown(document, { key: "Escape" });
+  fireEvent(screen.getByRole("dialog"), new Event("cancel", { cancelable: true }));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(bell).toHaveFocus();
 });
@@ -72,7 +72,11 @@ it("supports empty, error and retry states and outside close", async () => {
   await screen.findByText("Не вдалося завантажити сповіщення");
   server.use(http.get("*/notifications", () => HttpResponse.json({ items: [], total: 0, page: 1, page_size: 20 })));
   fireEvent.click(screen.getByText("Спробувати ще раз")); await screen.findByText("Сповіщень поки немає");
-  fireEvent.mouseDown(screen.getByRole("dialog").parentElement); expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  const dialog = screen.getByRole("dialog");
+  vi.spyOn(dialog, "getBoundingClientRect").mockReturnValue({ left: 10, top: 10, right: 300, bottom: 400 });
+  fireEvent.pointerDown(dialog, { clientX: 1, clientY: 1 });
+  fireEvent.click(dialog, { clientX: 1, clientY: 1 });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 it("does not show a dot on count failure and does not request without user", async () => {
   const view = renderBell(null); await act(async () => {}); expect(countCalls).toBe(0); view.unmount();

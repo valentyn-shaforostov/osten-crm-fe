@@ -12,10 +12,10 @@ export function OpenRow({ onOpen, className = "", ...props }) {
 
 export function RowOpen({ to, state, onClick, label = "Відкрити" }) {
   const props = {
-    className: "inline-grid size-7 shrink-0 place-items-center rounded text-ink hover:bg-canvas-soft focus-visible:outline focus-visible:outline-2",
+    className: "row-open inline-grid size-7 shrink-0 place-items-center rounded text-ink hover:bg-canvas-soft focus-visible:outline focus-visible:outline-2",
     "aria-label": label,
     title: label,
-    children: <ChevronRight className="size-4" aria-hidden="true" />,
+    children: <><span className="row-open-label hidden" aria-hidden="true">{label}</span><ChevronRight className="size-4 shrink-0" aria-hidden="true" /></>,
   };
   return to ? <Link to={to} state={state} {...props} /> : <button type="button" onClick={onClick} {...props} />;
 }

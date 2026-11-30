@@ -338,8 +338,8 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
         <p role="alert">Перевірте початок і кінець періоду</p>
       ) : (
         <FinanceState query={query}>
-          <div className="overflow-x-auto rounded-xl border border-outline bg-surface">
-            <DataTable className="data-table w-full  text-left ">
+          <div className="overflow-hidden rounded-xl border border-outline bg-surface">
+            <DataTable mobile="scroll" className="data-table w-full  text-left ">
               <thead className="bg-canvas-soft">
                 <tr>
                   {headings.map((x) => (

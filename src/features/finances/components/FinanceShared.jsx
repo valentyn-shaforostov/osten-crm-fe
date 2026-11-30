@@ -1,5 +1,5 @@
 import { TablePagination } from "@/components/ui/table-pagination";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/api/client";
 import { listResult } from "@/lib/api-data";
@@ -16,44 +16,9 @@ import {
   reconciliationRequired,
 } from "../utils/finance";
 export function FinanceDialog({ title, children, onClose, locked = false }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const previous = document.activeElement;
-    const root = ref.current?.closest('[role="dialog"]');
-    if (!root?.contains(document.activeElement))
-      root?.querySelector("input,select,textarea,button")?.focus();
-    const keydown = (event) => {
-      if (event.key === "Escape" && !locked) {
-        event.stopPropagation();
-        onClose();
-      }
-      if (event.key !== "Tab") return;
-      const elements = [
-        ...root.querySelectorAll(
-          'button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]',
-        ),
-      ];
-      const first = elements[0],
-        last = elements.at(-1);
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    };
-    root?.addEventListener("keydown", keydown);
-    return () => {
-      root?.removeEventListener("keydown", keydown);
-      previous?.focus();
-    };
-  }, [onClose, locked]);
   return (
-    <Modal open title={title} onClose={() => !locked && onClose()}>
-      <div ref={ref} className="max-h-[75vh] overflow-y-auto space-y-4">
-        {children}
-      </div>
+    <Modal open title={title} onClose={onClose} dismissible={!locked}>
+      <div className="space-y-4">{children}</div>
     </Modal>
   );
 }

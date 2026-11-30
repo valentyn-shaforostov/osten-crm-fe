@@ -88,7 +88,7 @@ export function ReportTable({
       <h2 className="section-title p-4 text-base ">{title}</h2>
       {rows.length ? (
         <div
-          className="overflow-x-auto"
+          className="table-scroll overflow-x-auto"
           role="region"
           aria-label={title}
           tabIndex={0}

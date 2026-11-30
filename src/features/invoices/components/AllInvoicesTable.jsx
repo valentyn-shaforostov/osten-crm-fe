@@ -28,8 +28,8 @@ export function AllInvoicesTable({
     );
 
   return (
-    <div className="overflow-x-auto">
-      <DataTable className="data-table w-full  text-left text-[11px] sm: lg: lg: xl:">
+    <div className="min-w-0">
+      <DataTable mobile="scroll" className="data-table w-full  text-left text-[11px] sm: lg: lg: xl:">
         <thead className="border-b border-outline bg-canvas-soft/60 text-[10px] text-copy-muted sm:text-[11px] lg:text-xs">
           <tr>
             {[

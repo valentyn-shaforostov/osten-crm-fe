@@ -60,7 +60,7 @@ function SearchableFilter({ label, placeholder, value, items, loading, itemLabel
       <Search className="pointer-events-none absolute left-3 top-3 size-4 text-copy-faint" />
       <Input className="h-9 pl-9 pr-9" aria-label={label} placeholder={placeholder} value={query} autoComplete="off" onFocus={() => setOpen(true)} onBlur={() => window.setTimeout(() => setOpen(false), 100)} onChange={(event) => { setQuery(event.target.value); setOpen(true); onSearch(event.target.value); if (value) onChange(""); }} />
       {(query || value) && <button type="button" aria-label={`Очистити: ${label}`} className="absolute right-1 top-1 grid size-8 place-items-center rounded-lg text-copy-faint hover:bg-canvas-soft hover:text-ink" onMouseDown={(event) => event.preventDefault()} onClick={clear}><X className="size-4" /></button>}
-      {open && <div className="absolute inset-x-0 top-[calc(100%+5px)] z-40 max-h-60 overflow-y-auto rounded-xl border border-outline bg-surface p-1.5 shadow-xl">
+      {open && <div className="crm-suggestions absolute inset-x-0 top-[calc(100%+5px)] z-40 max-h-60 overflow-y-auto rounded-xl border border-outline bg-surface p-1.5 shadow-xl">
         {loading ? <p className="px-3 py-3 text-xs text-copy-muted">Шукаємо…</p> : !results.length ? <p className="px-3 py-3 text-xs text-copy-muted">Нічого не знайдено</p> : results.map((item) => <button type="button" key={item.id} className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-canvas-soft" onMouseDown={(event) => event.preventDefault()} onClick={() => choose(item)}><span className="truncate">{itemLabel(item)}</span>{String(item.id) === String(value) && <Check className="size-4 shrink-0 text-lime-dark" />}</button>)}
       </div>}
     </div>

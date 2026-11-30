@@ -1,40 +1,45 @@
-import { useId } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-export function Modal({ open, title, children, onClose, className }) {
+import { DialogSurface } from "./dialog-surface";
+
+export function Modal({ open, ...props }) {
+  return open ? <OpenModal {...props} /> : null;
+}
+
+function OpenModal({ title, children, onClose, className, dismissible = true, protectChanges = true }) {
   const titleId = useId();
-  if (!open) return null;
-  return createPortal(
-    <div
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto overscroll-contain bg-ink/40 p-4"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className={cn(
-          "my-4 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain w-full max-w-xl rounded-[18px] border border-outline bg-surface p-6 shadow-2xl",
-          className,
-        )}
-      >
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <h2 id={titleId} className="section-title">
-            {title}
-          </h2>
-          <button
-            type="button"
-            aria-label="Закрити"
-            onClick={onClose}
-            className="rounded-lg p-2 hover:bg-canvas-soft"
-          >
-            <X className="size-5" />
-          </button>
-        </div>
+  const changed = useRef(false);
+
+  useEffect(() => {
+    function beforeUnload(event) {
+      if (!changed.current) return;
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => window.removeEventListener("beforeunload", beforeUnload);
+  }, []);
+
+  function dismiss() {
+    if (!dismissible) return;
+    if (changed.current && !window.confirm("Закрити без збереження змін?")) return;
+    onClose();
+  }
+
+  return (
+    <DialogSurface className={cn("crm-modal max-w-xl", className)} aria-labelledby={titleId} onDismiss={dismiss}>
+      <header className="dialog-heading flex items-center justify-between gap-3 border-b border-outline">
+        <h2 id={titleId} className="section-title min-w-0">{title}</h2>
+        <button type="button" aria-label="Закрити" onClick={dismiss} disabled={!dismissible} className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-canvas-soft">
+          <X className="size-5" />
+        </button>
+      </header>
+      <div className="dialog-body" onChangeCapture={(event) => {
+        if (protectChanges && event.target.closest("form")) changed.current = true;
+      }}>
         {children}
-      </section>
-    </div>,
-    document.body,
+      </div>
+    </DialogSurface>
   );
 }

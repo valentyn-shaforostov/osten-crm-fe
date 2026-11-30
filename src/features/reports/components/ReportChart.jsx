@@ -12,7 +12,7 @@ export function ReportChart({
   useEffect(() => {
     if (variant !== "daily" || !chartRef.current) return;
     const element = chartRef.current;
-    const resize = () => setChartWidth(Math.max(480, element.clientWidth));
+    const resize = () => setChartWidth(Math.max(220, element.clientWidth));
     resize();
     if (typeof ResizeObserver === "undefined") {
       window.addEventListener("resize", resize);
@@ -56,7 +56,7 @@ export function ReportChart({
           tabIndex={0}
         >
           <svg
-            className="h-[180px] min-w-[480px] w-full"
+            className="h-[180px] min-w-[220px] w-full"
             viewBox={`0 0 ${chartWidth} 180`}
             role="img"
             aria-label={label}
@@ -102,7 +102,8 @@ export function ReportChart({
             {items.map((x, i) => {
               const px = 48 + ((i + 0.5) / items.length) * plotWidth;
               const py = 125 - ((Number(x.value) || 0) / max) * 105;
-              const tick = i % Math.ceil(items.length / 6) === 0;
+              const tickCount = Math.max(2, Math.min(6, Math.floor(plotWidth / 65)));
+              const tick = i % Math.ceil(items.length / tickCount) === 0;
               const barWidth = Math.min(24, (plotWidth / items.length) * 0.65);
               return (
                 <g key={x.key}>

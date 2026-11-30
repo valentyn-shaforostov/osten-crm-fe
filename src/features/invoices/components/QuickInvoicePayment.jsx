@@ -59,14 +59,34 @@ export function QuickInvoicePayment({ invoice, onHistory, readOnly = false, mode
     {mode !== "menu" && allowed && canQuickPay(invoice) && <Button size="sm" variant="outline" disabled={busy} onClick={pay}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}Оплачено</Button>}
     {mode !== "payment" && (allowed && canQuickPay(invoice) || hasPermission("payments.view")) && <>
       <Button className="order-first size-8 rounded-full bg-canvas-soft text-copy-muted hover:text-copy" size="icon" variant="ghost" aria-label="Додаткові дії рахунку" aria-haspopup="menu" onClick={(event) => {
+        const menu = menuRef.current;
+        if (menu.matches(":popover-open")) {
+          closeMenu();
+          return;
+        }
         const rect = event.currentTarget.getBoundingClientRect();
-        const width = Math.min(264, window.innerWidth - 16);
-        setMenuPosition({ position: "fixed", margin: 0, left: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)), top: rect.bottom + 8, width });
-        menuRef.current?.togglePopover();
+        const viewport = window.visualViewport;
+        const viewportTop = viewport?.offsetTop ?? 0;
+        const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
+        const viewportLeft = viewport?.offsetLeft ?? 0;
+        const viewportWidth = viewport?.width ?? window.innerWidth;
+        const width = Math.min(264, viewportWidth - 16);
+        menu.showPopover();
+        const above = rect.top - viewportTop - 16;
+        const below = viewportBottom - rect.bottom - 16;
+        const showAbove = below < menu.scrollHeight && above > below;
+        const maxHeight = Math.max(44, showAbove ? above : below);
+        const menuHeight = Math.min(maxHeight, menu.scrollHeight);
+        const top = showAbove ? rect.top - 8 - menuHeight : rect.bottom + 8;
+        setMenuPosition({
+          position: "fixed", margin: 0, width, maxHeight,
+          left: Math.max(viewportLeft + 8, Math.min(rect.right - width, viewportLeft + viewportWidth - width - 8)),
+          top: Math.max(viewportTop + 8, Math.min(top, viewportBottom - menuHeight - 8)),
+        });
       }}><MoreHorizontal className="size-4" /></Button>
-      <div ref={menuRef} popover="auto" role="menu" aria-label="Дії з рахунком" style={menuPosition} className="rounded-xl border border-outline bg-surface p-1.5 text-copy shadow-xl">
-        {allowed && canQuickPay(invoice) && <button type="button" role="menuitem" className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm hover:bg-canvas-soft focus-visible:bg-canvas-soft focus-visible:outline-none" onClick={() => { closeMenu(); setPartial(true); }}><Wallet className="size-4 shrink-0 text-copy-muted" />Додати часткову оплату</button>}
-        {hasPermission("payments.view") && <button type="button" role="menuitem" className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm hover:bg-canvas-soft focus-visible:bg-canvas-soft focus-visible:outline-none" onClick={() => { closeMenu(); onHistory(invoice); }}><History className="size-4 shrink-0 text-copy-muted" />Історія платежів</button>}
+      <div ref={menuRef} popover="auto" role="menu" aria-label="Дії з рахунком" style={menuPosition} className="w-66 overflow-y-auto overscroll-contain rounded-xl border border-outline bg-surface p-1.5 text-copy shadow-xl">
+        {allowed && canQuickPay(invoice) && <button type="button" role="menuitem" className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm hover:bg-canvas-soft focus-visible:bg-canvas-soft focus-visible:outline-none" onClick={() => { closeMenu(); setPartial(true); }}><Wallet className="size-4 shrink-0 text-copy-muted" />Додати часткову оплату</button>}
+        {hasPermission("payments.view") && <button type="button" role="menuitem" className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm hover:bg-canvas-soft focus-visible:bg-canvas-soft focus-visible:outline-none" onClick={() => { closeMenu(); onHistory(invoice); }}><History className="size-4 shrink-0 text-copy-muted" />Історія платежів</button>}
       </div>
     </>}
     {message && <p role="status" className="max-w-64 text-xs">{message}</p>}

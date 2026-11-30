@@ -86,7 +86,7 @@ function TimeSelect({ label, value, disabled, onChange }) {
       </button>
       {open && (
         <div
-          className="absolute left-0 top-[calc(100%+4px)] z-50 max-h-[22.5rem] w-full min-w-28 overflow-y-auto rounded-lg border border-outline bg-surface p-1 shadow-xl"
+          className="crm-suggestions absolute left-0 top-[calc(100%+4px)] z-50 max-h-[22.5rem] w-full min-w-28 overflow-y-auto rounded-lg border border-outline bg-surface p-1 shadow-xl"
           onPointerDown={(event) => event.stopPropagation()}
         >
           {TIME_OPTIONS.map((time) => (
@@ -315,7 +315,7 @@ export function EventForm({
               </button>
             )}
             {showClientResults && (
-              <div className="absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-56 overflow-y-auto rounded-xl border border-outline bg-surface p-1.5 shadow-xl">
+              <div className="crm-suggestions absolute inset-x-0 top-[calc(100%+6px)] z-30 max-h-56 overflow-y-auto rounded-xl border border-outline bg-surface p-1.5 shadow-xl">
                 {clients.isFetching ? (
                   <p className="px-3 py-3 text-xs text-copy-muted">
                     Шукаємо клієнтів…

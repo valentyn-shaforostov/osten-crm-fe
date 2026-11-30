@@ -1,3 +1,4 @@
+import { BrandLoader } from "@/components/common/BrandLoader";
 import { allowedSettingsSections } from "@/features/settings/components/settingsSections";
 import { financeTabs } from "@/features/finances/utils/finance";
 import { WalletCards } from "lucide-react";
@@ -19,15 +20,22 @@ import {
   ShieldCheck,
   Users,
   UserRoundSearch,
+  X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { lazy, Suspense, useEffect, useId, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { DialogSurface } from "@/components/ui/dialog-surface";
+import { useCompactLayout } from "@/components/hooks/use-compact-layout";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { cn } from "@/lib/utils";
-import watermarkUrl from "@/assets/osten-watermark.png";
-import { GlobalActiveTimers } from "@/features/tasks/components/GlobalActiveTimers";
+import watermarkUrl from "@/assets/osten-watermark.webp";
+import mobileWatermarkUrl from "@/assets/osten-watermark-mobile.webp";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
+
+const GlobalActiveTimers = lazy(() => import("@/features/tasks/components/GlobalActiveTimers").then(
+  (module) => ({ default: module.GlobalActiveTimers }),
+));
 
 function userName(user) {
   return (
@@ -50,8 +58,16 @@ export function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout, logoutError, isLoggingOut, hasPermission } = useAuth();
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopCollapsed, setCollapsed] = useState(false);
+  const compact = useCompactLayout();
+  const [drawerLocation, setDrawerLocation] = useState(null);
+  const drawerId = useId();
+  const collapsed = !compact && desktopCollapsed;
+  const mobileOpen = compact && drawerLocation === location;
+  const closeMenu = () => setDrawerLocation(null);
+  const settingsSections = allowedSettingsSections(hasPermission);
+  const availableFinanceTabs = financeTabs(hasPermission);
+  const reportTabs = allowedTabs(hasPermission);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -66,28 +82,8 @@ export function AppLayout() {
     }
   }
 
-  return (
-    <div
-      className={cn(
-        "min-h-screen bg-canvas lg:grid",
-        collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[224px_minmax(0,1fr)]",
-      )}
-    >
-      {mobileOpen && (
-        <button
-          type="button"
-          className="fixed inset-0 z-30 bg-ink/30 lg:hidden"
-          aria-label="Закрити меню"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-62 flex-col border-r border-outline bg-surface px-3.5 py-4.5 transition-transform lg:sticky lg:top-0 lg:h-screen overflow-y-auto lg:w-auto lg:translate-x-0",
-          mobileOpen ? "translate-x-0" : "-translate-x-full",
-        )}
-      >
+  const navigation = <>
+        {compact && <button type="button" onClick={closeMenu} aria-label="Закрити меню" className="ml-auto grid size-11 shrink-0 place-items-center rounded-lg hover:bg-canvas-soft"><X className="size-5" /></button>}
         <BrandLogo
           compact={collapsed}
           className={cn("px-2 pb-5.5 pt-1", collapsed && "justify-center px-0")}
@@ -97,7 +93,7 @@ export function AppLayout() {
           <NavLink
             to="/"
             end
-            onClick={() => setMobileOpen(false)}
+            onClick={closeMenu}
             title={collapsed ? "Головна" : undefined}
             className={({ isActive }) =>
               cn(
@@ -120,7 +116,7 @@ export function AppLayout() {
               to="/users"
               label="Співробітники"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={Users}
             />
           )}
@@ -129,7 +125,7 @@ export function AppLayout() {
               to="/clients"
               label="Клієнти"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={BriefcaseBusiness}
             />
           )}
@@ -138,7 +134,7 @@ export function AppLayout() {
               to="/leads"
               label="Потенційні клієнти"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={UserRoundSearch}
             />
           )}
@@ -147,7 +143,7 @@ export function AppLayout() {
               to="/projects"
               label="Проєкти"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={FolderKanban}
             />
           )}
@@ -156,7 +152,7 @@ export function AppLayout() {
               to="/tasks"
               label="Завдання"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={CheckSquare2}
             />
           )}
@@ -166,7 +162,7 @@ export function AppLayout() {
               to="/events"
               label="Події"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={CalendarClock}
             />
           )}
@@ -178,7 +174,7 @@ export function AppLayout() {
               to="/calendar"
               label="Календар"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={CalendarDays}
             />
           )}
@@ -187,7 +183,7 @@ export function AppLayout() {
               to="/activities"
               label="Активності"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={Clock3}
             />
           )}
@@ -197,36 +193,45 @@ export function AppLayout() {
                 to="/invoices"
                 label="Рахунки"
                 collapsed={collapsed}
-                onClick={() => setMobileOpen(false)}
+                onClick={closeMenu}
                 icon={ReceiptText}
               />
             )}
-          {financeTabs(hasPermission).length > 0 && (
+          {availableFinanceTabs.length > 0 && (
             <NavItem
               to="/finances"
               label="Фінанси"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={WalletCards}
             />
           )}
-          {allowedTabs(hasPermission).length > 0 && (
+          {compact && location.pathname.startsWith("/finances") && (
+            <NavChildren items={availableFinanceTabs.map(([key, label]) => ({ to: `/finances/${key}`, label }))} onClick={closeMenu} />
+          )}
+          {reportTabs.length > 0 && (
             <NavItem
               to="/reports"
               label="Звіти"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={ChartNoAxesCombined}
             />
           )}
-          {allowedSettingsSections(hasPermission).length > 0 && (
+          {compact && location.pathname.startsWith("/reports") && (
+            <NavChildren items={reportTabs.map(([key, label]) => ({ to: `/reports/${key}`, label }))} onClick={closeMenu} />
+          )}
+          {settingsSections.length > 0 && (
             <NavItem
               to="/settings"
               label="Налаштування"
               collapsed={collapsed}
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMenu}
               icon={Settings}
             />
+          )}
+          {compact && location.pathname.startsWith("/settings") && (
+            <NavChildren items={settingsSections} onClick={closeMenu} />
           )}
         </nav>
 
@@ -252,7 +257,7 @@ export function AppLayout() {
 
           <NavLink
             to="/settings/security"
-            onClick={() => setMobileOpen(false)}
+            onClick={closeMenu}
             title={collapsed ? "Безпека" : undefined}
             className={({ isActive }) =>
               cn(
@@ -307,7 +312,20 @@ export function AppLayout() {
             {!collapsed && <span>Сховати меню</span>}
           </button>
         </div>
-      </aside>
+  </>;
+
+  return (
+    <div className={cn("app-shell min-h-dvh bg-canvas lg:grid", collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[224px_minmax(0,1fr)]")}>
+      {compact ? mobileOpen && (
+        <DialogSurface id={drawerId} aria-label="Меню CRM" className="mobile-drawer" onDismiss={closeMenu}>
+          <div className="flex min-h-full flex-col">{navigation}</div>
+        </DialogSurface>
+      ) : (
+        <aside className="hidden overflow-y-auto border-r border-outline bg-surface px-3.5 py-4.5 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
+          {navigation}
+        </aside>
+      )}
+
 
       <div className="relative isolate min-w-0">
         <div
@@ -315,31 +333,47 @@ export function AppLayout() {
           aria-hidden="true"
         >
           <div className="sticky top-0 h-screen overflow-hidden">
-            <img
-              src={watermarkUrl}
-              alt=""
-              className="absolute left-1/2 top-1/2 w-[min(1100px,180vw)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.035] mix-blend-multiply"
-            />
+            <picture>
+              <source media="(width < 37.5rem)" srcSet={mobileWatermarkUrl} />
+              <img
+                src={watermarkUrl}
+                alt=""
+                decoding="async"
+                fetchPriority="low"
+                width={1440}
+                height={1440}
+                className="absolute left-1/2 top-1/2 w-[min(1100px,180vw)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.035] mix-blend-multiply"
+              />
+            </picture>
           </div>
         </div>
-        <GlobalActiveTimers enabled={hasPermission("tasks.track_time")} />
-        <header className="relative z-20 flex min-h-12 items-center justify-between px-4 pt-2 sm:px-6 lg:px-6 2xl:px-8">
+        {hasPermission("tasks.track_time") && (
+          <Suspense fallback={null}><GlobalActiveTimers enabled /></Suspense>
+        )}
+        <header className="app-header relative z-20 flex min-h-12 items-center justify-between px-4 pt-2 sm:px-6 lg:px-6 2xl:px-8">
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-xl border border-outline bg-surface lg:hidden"
-            onClick={() => setMobileOpen(true)}
+            className="grid size-11 place-items-center rounded-xl border border-outline bg-surface lg:hidden"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              setDrawerLocation(location);
+            }}
+            aria-haspopup="dialog"
+            aria-expanded={mobileOpen}
+            aria-controls={mobileOpen ? drawerId : undefined}
             aria-label="Відкрити меню"
           >
             <Menu className="size-5" />
           </button>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
             {user?.id && !isLoggingOut && (
               <NotificationBell key={user.id} userId={user.id} />
             )}
+            <Link to="/settings/security" aria-label="Профіль і безпека" className="grid size-11 place-items-center rounded-full bg-ink text-xs font-bold text-lime lg:hidden">{initials(user)}</Link>
           </div>
         </header>
-        <main className="workspace relative z-10 min-h-screen w-full max-w-none px-4 pb-7 pt-3 sm:px-6 lg:px-6 lg:pb-9 lg:pt-4 2xl:px-8">
-          <Outlet />
+        <main className="workspace relative z-10 min-h-dvh w-full max-w-none px-4 pb-7 pt-3 sm:px-6 lg:px-6 lg:pb-9 lg:pt-4 2xl:px-8">
+          <Suspense fallback={<div className="grid min-h-48 place-items-center"><BrandLoader label="Завантажуємо сторінку…" /></div>}><Outlet /></Suspense>
         </main>
       </div>
     </div>
@@ -365,5 +399,21 @@ function NavItem({ to, label, collapsed, onClick, icon: Icon }) {
       <Icon className="size-4.5 shrink-0 text-lime-dark" strokeWidth={1.8} />
       {!collapsed && <span>{label}</span>}
     </NavLink>
+  );
+}
+
+function NavChildren({ items, onClick }) {
+  if (!items.length) return null;
+  return (
+    <ul className="ml-6 border-l border-outline pl-2">
+      {items.map(({ to, label }) => (
+        <li key={to}>
+          <NavLink to={to} onClick={onClick} className={({ isActive }) => cn(
+            "flex items-center rounded-lg px-3 text-xs font-semibold",
+            isActive ? "bg-lime-soft text-ink" : "text-copy-muted hover:bg-canvas-soft",
+          )}>{label}</NavLink>
+        </li>
+      ))}
+    </ul>
   );
 }

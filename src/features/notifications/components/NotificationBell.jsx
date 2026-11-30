@@ -53,7 +53,7 @@ export function NotificationBell({ userId }) {
     seen.add(item.id); return true;
   }).map((item) => ({ id: item.id, title: item.title, message: item.message, createdAt: item.created_at, entityType: item.entity_type, entityId: item.entity_id, isRead: item.is_read }));
   return <>
-    <Button variant="ghost" size="icon" className="relative" aria-label={unread ? "Сповіщення, є непрочитані" : "Сповіщення"} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((value) => !value)}>
+    <Button variant="ghost" size="icon" className="relative" aria-label={unread ? "Сповіщення, є непрочитані" : "Сповіщення"} aria-expanded={open} aria-haspopup="dialog" onClick={(event) => { event.currentTarget.focus({ preventScroll: true }); setOpen((value) => !value); }}>
       <Bell aria-hidden="true" className="size-5" />
       {unread && <span data-testid="notification-unread-dot" aria-hidden="true" className="absolute right-2 top-1.5 size-2 rounded-full bg-red-600 ring-2 ring-canvas" />}
     </Button>

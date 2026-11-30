@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { ReportDateRange } from "./ReportDateRange";
@@ -14,39 +14,9 @@ export function ClientReportDialog({ project, period, onClose }) {
     include_employee_name: false,
   });
   const [preview, setPreview] = useState(false);
-  const panel = useRef(null);
   const path = `projects/${encodeURIComponent(project.id)}/client-report`;
   const error = validateRange(filters);
   const query = useReport(path, filters, preview && !error);
-  useEffect(() => {
-    const previous = document.activeElement;
-    const dialog = panel.current?.closest('[role="dialog"]');
-    dialog?.querySelector("button")?.focus();
-    const key = (e) => {
-      if (e.key === "Escape") onClose();
-      if (e.key !== "Tab") return;
-      const nodes = [
-        ...dialog.querySelectorAll(
-          'button:not(:disabled),input,select,[tabindex="0"]',
-        ),
-      ];
-      const first = nodes[0];
-      const last = nodes.at(-1);
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last?.focus();
-      }
-      if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first?.focus();
-      }
-    };
-    dialog?.addEventListener("keydown", key);
-    return () => {
-      dialog?.removeEventListener("keydown", key);
-      previous?.focus();
-    };
-  }, [onClose]);
   const change = (patch) => {
     setFilters((old) => ({ ...old, ...patch }));
     setPreview(false);
@@ -58,7 +28,7 @@ export function ClientReportDialog({ project, period, onClose }) {
       onClose={onClose}
       className="min-w-0 max-w-[calc(100vw_-_2rem)] lg:max-w-5xl"
     >
-      <div ref={panel} className="space-y-4">
+      <div className="space-y-4">
         <p className="font-semibold">Проєкт: {project.name}</p>
         <ReportDateRange filters={filters} onChange={change} />
         <label className="flex items-center gap-2 text-sm">

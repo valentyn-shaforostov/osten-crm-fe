@@ -39,8 +39,8 @@ export function InvoicesTable({
       </div>
     );
   return (
-    <div className="overflow-x-auto">
-      <DataTable className="data-table w-full  text-left ">
+    <div className="min-w-0">
+      <DataTable mobile="scroll" className="data-table w-full  text-left ">
         <thead className="border-b border-outline bg-canvas-soft/60 text-xs text-copy-muted">
           <tr>
             {[

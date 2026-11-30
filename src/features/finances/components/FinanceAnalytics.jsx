@@ -100,8 +100,8 @@ export function FinanceAnalytics({
                   display: money(x.amount, currency.currency),
                 }))}
               />}
-              <div className="overflow-x-auto rounded-xl border border-outline bg-surface">
-                <DataTable className="data-table w-full text-left ">
+              <div className="overflow-hidden rounded-xl border border-outline bg-surface">
+                <DataTable mobile="scroll" className="data-table w-full text-left ">
                   <thead>
                     <tr>
                       <th className="">Категорія</th>

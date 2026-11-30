@@ -14,7 +14,7 @@ it.each([["task", "list-todo"], ["event", "calendar-days"], ["project", "folder-
 });
 it("traps keyboard focus in the panel", () => {
   renderWithQuery(<NotificationPopover onClose={vi.fn()} onReadAll={vi.fn()} canReadAll><button>Перша дія</button><button>Остання дія</button></NotificationPopover>);
-  screen.getByText("Остання дія").focus(); fireEvent.keyDown(document, { key: "Tab" });
+  screen.getByText("Остання дія").focus(); fireEvent.keyDown(document.activeElement, { key: "Tab" });
   expect(screen.getByRole("button", { name: "Закрити сповіщення" })).toHaveFocus();
-  fireEvent.keyDown(document, { key: "Tab", shiftKey: true }); expect(screen.getByText("Остання дія")).toHaveFocus();
+  fireEvent.keyDown(document.activeElement, { key: "Tab", shiftKey: true }); expect(screen.getByText("Остання дія")).toHaveFocus();
 });
