@@ -4,8 +4,8 @@ import { ClientResponsibleSelect } from "@/features/clients/components/ClientRes
 import { CLIENT_TYPE_OPTIONS } from "@/features/clients/constants/clientTypes";
 
 export function ClientFilters({ filters, search, users, onSearch, onChange }) {
-  return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3 border-b border-outline p-4 sm:grid-cols-2 ">
-    <SearchInput className="h-9 pl-10" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Пошук за назвою, email або телефоном" />
+  return <div role="group" aria-label="Фільтри клієнтів" className="client-filters grid gap-3 border-b border-outline p-4">
+    <SearchInput className="h-9 pl-10" value={search} onChange={(event) => onSearch(event.target.value)} aria-label="Пошук за назвою, email або телефоном" placeholder="Назва, email, телефон" />
     <Select className="h-9" aria-label="Тип клієнта" value={filters.client_type} onChange={(event) => onChange("client_type", event.target.value)}><option value="">Усі типи</option>{CLIENT_TYPE_OPTIONS.map((type) => <option key={type.value} value={type.value}>{type.label}</option>)}</Select>
     <ClientResponsibleSelect className="h-9" aria-label="Відповідальний" users={users} value={filters.responsible_user_id} onChange={(event) => onChange("responsible_user_id", event.target.value)} />
     <Select className="h-9" aria-label="Статус" value={filters.is_archived} onChange={(event) => onChange("is_archived", event.target.value)}><option value="false">Активні</option><option value="true">В архіві</option><option value="">Усі статуси</option></Select>

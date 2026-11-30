@@ -315,7 +315,7 @@ export function AppLayout() {
   </>;
 
   return (
-    <div className={cn("app-shell min-h-dvh bg-canvas lg:grid", collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[224px_minmax(0,1fr)]")}>
+    <div className={cn("app-shell min-h-screen min-h-dvh bg-canvas lg:grid", collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[224px_minmax(0,1fr)]")}>
       {compact ? mobileOpen && (
         <DialogSurface id={drawerId} aria-label="Меню CRM" className="mobile-drawer" onDismiss={closeMenu}>
           <div className="flex min-h-full flex-col">{navigation}</div>
@@ -327,14 +327,14 @@ export function AppLayout() {
       )}
 
 
-      <div className="relative isolate min-w-0">
+      <div className="app-content relative isolate min-w-0">
         <div
           className="pointer-events-none absolute inset-0 z-0"
           aria-hidden="true"
         >
-          <div className="sticky top-0 h-screen overflow-hidden">
+          <div className="sticky top-0 h-screen">
             <picture>
-              <source media="(width < 37.5rem)" srcSet={mobileWatermarkUrl} />
+              <source media="(max-width: 599px)" srcSet={mobileWatermarkUrl} />
               <img
                 src={watermarkUrl}
                 alt=""
@@ -342,7 +342,7 @@ export function AppLayout() {
                 fetchPriority="low"
                 width={1440}
                 height={1440}
-                className="absolute left-1/2 top-1/2 w-[min(1100px,180vw)] max-w-none -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.035] mix-blend-multiply"
+                className="absolute left-1/2 top-1/2 h-auto w-full max-w-[1100px] -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.035] mix-blend-multiply"
               />
             </picture>
           </div>
@@ -353,7 +353,7 @@ export function AppLayout() {
         <header className="app-header relative z-20 flex min-h-12 items-center justify-between px-4 pt-2 sm:px-6 lg:px-6 2xl:px-8">
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-xl border border-outline bg-surface lg:hidden"
+            className="grid size-11 shrink-0 place-items-center rounded-xl border border-outline bg-surface lg:hidden"
             onClick={(event) => {
               event.currentTarget.focus({ preventScroll: true });
               setDrawerLocation(location);
@@ -365,14 +365,14 @@ export function AppLayout() {
           >
             <Menu className="size-5" />
           </button>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             {user?.id && !isLoggingOut && (
               <NotificationBell key={user.id} userId={user.id} />
             )}
-            <Link to="/settings/security" aria-label="Профіль і безпека" className="grid size-11 place-items-center rounded-full bg-ink text-xs font-bold text-lime lg:hidden">{initials(user)}</Link>
+            <Link to="/settings/security" aria-label="Профіль і безпека" className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-xs font-bold text-lime lg:hidden">{initials(user)}</Link>
           </div>
         </header>
-        <main className="workspace relative z-10 min-h-dvh w-full max-w-none px-4 pb-7 pt-3 sm:px-6 lg:px-6 lg:pb-9 lg:pt-4 2xl:px-8">
+        <main className="workspace relative z-10 min-h-dvh px-4 pb-7 pt-3 sm:px-6 lg:px-6 lg:pb-9 lg:pt-4 2xl:px-8">
           <Suspense fallback={<div className="grid min-h-48 place-items-center"><BrandLoader label="Завантажуємо сторінку…" /></div>}><Outlet /></Suspense>
         </main>
       </div>

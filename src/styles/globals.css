@@ -31,6 +31,15 @@
   color: var(--color-ink);
 }
 
+/* Keep the shell and its grid item bounded independently of descendant sizes. */
+html, body, #root, .app-shell, .app-content, .app-header, .workspace {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+body { margin: 0; }
+#root, .app-shell, .app-content, .app-header, .workspace { width: 100%; }
+
 @layer base {
   * { border-color: theme(--color-slate-200); }
   html { color-scheme: light; }
@@ -173,7 +182,7 @@
   :focus-visible { outline: 2px solid var(--color-ink-muted); outline-offset: 2px; }
 }
 
-@media (width < 64rem) {
+@media (max-width: 1023px) {
   .workspace, .app-header, .auth-layout {
     padding-left: max(1rem, env(safe-area-inset-left));
     padding-right: max(1rem, env(safe-area-inset-right));
@@ -294,4 +303,20 @@
 
 @media (width < 37.5rem) {
   .data-table[data-mobile="cards"] tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* One fixed track on phones keeps native select option widths out of sizing. */
+.client-filters {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.client-filters > * { min-width: 0; max-width: 100%; }
+@media (min-width: 600px) {
+  .client-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .clients-heading { align-items: flex-start; flex-direction: column; gap: .75rem; }
+  .client-filters { padding: .75rem; }
 }

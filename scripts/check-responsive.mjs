@@ -1,4 +1,4 @@
-/* global console, document, getComputedStyle, innerHeight, innerWidth, process, URL */
+/* global console, document, getComputedStyle, innerHeight, innerWidth, visualViewport, process, URL */
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -27,8 +27,12 @@ const requestedSizes = [[320,568],[360,800],[375,812],[390,844],[430,932],[768,1
 const sizes = process.env.OSTEN_INTERACTIONS_ONLY
   ? []
   : requestedSizes.filter(([width]) => !process.env.OSTEN_WIDTH || width === Number(process.env.OSTEN_WIDTH));
-async function fixtureContext(browser) {
-  const context = await browser.newContext({ hasTouch: true });
+async function fixtureContext(browser, viewport) {
+  const mobile = viewport && viewport.width < 1024;
+  const context = await browser.newContext({
+    viewport, hasTouch: Boolean(mobile), isMobile: Boolean(mobile),
+    deviceScaleFactor: mobile ? 2 : 1,
+  });
   const access = { allowed: permissions };
   await context.route("**/*", (route) => {
     const url = new URL(route.request().url());
@@ -53,6 +57,7 @@ async function fixtureContext(browser) {
     else if (path === '/finances/overview' || path === '/finances/cash-flow') json = { by_currency: [] };
     else if (path === '/finances/debts') json = { ...list([{ ...example, invoice_id: id, invoice_number: 'INV-MOBILE', invoice_amount: '1234567.89' }]), totals_by_currency: [] };
     else if (path === '/calendar') json = list([{...example, entity_type:'event'}, {...example, entity_type:'task'}]);
+    else if (path === "/users") json = list([{ ...example, first_name: "Олександр", last_name: "ДовгеПрізвище".repeat(14) }]);
     else if (/^\/(clients|leads|projects|tasks|events|users|roles|invoices|payments|expenses|expense-categories|event-types|activities)$/.test(path)) json = list([example]);
     else if (path.endsWith('/' + id)) json = example;
     else if (path === '/auth/sessions') json = [];
@@ -61,32 +66,81 @@ async function fixtureContext(browser) {
   return { context, access };
 }
 
+const inspectWidth = () => ({
+  title: document.querySelector("h1")?.innerText,
+  error: document.body.innerText.includes("Unexpected Application Error") ? document.body.innerText.slice(0, 360) : undefined,
+  scrollWidth: document.documentElement.scrollWidth,
+  clientWidth: document.documentElement.clientWidth,
+  innerWidth,
+  visualWidth: visualViewport?.width,
+  scale: visualViewport?.scale,
+  nodes: [...document.querySelectorAll("html, body, body *")].flatMap((element) => {
+    const rect = element.getBoundingClientRect();
+    if (!rect.width || !rect.height) return [];
+    const style = getComputedStyle(element);
+    const outside = rect.right > document.documentElement.clientWidth + 0.5 || rect.left < -0.5;
+    const controls = ".app-header button, .app-header a, .clients-heading button, .client-filters input, .client-filters select";
+    const scroller = element.parentElement?.closest(".overflow-x-auto, .table-scroll, .overflow-auto");
+    const scrollerRect = scroller?.getBoundingClientRect();
+    const intentionalScroll = scroller && getComputedStyle(scroller).overflowX === "auto" &&
+      scrollerRect.left >= -0.5 && scrollerRect.right <= document.documentElement.clientWidth + 0.5;
+    const decorativeAuthShape = element.matches(".auth-layout > [aria-hidden='true']");
+    const visuallyHidden = rect.width <= 1 && rect.height <= 1 && style.overflowX === "hidden";
+    const mustFit = element.matches(controls) || (!intentionalScroll && !decorativeAuthShape && !visuallyHidden);
+    const tracked = element.matches(
+      `html, body, #root, .app-shell, .app-content, .app-content picture img, .app-header,
+      .workspace, .clients-heading, .workspace section > div:has(> .client-filters), .client-filters, ${controls}`,
+    );
+    if (!outside && !tracked) return [];
+    const controlBoundary = element.closest(".client-filters, .app-header, .clients-heading")?.getBoundingClientRect();
+    const clippedControl = element.matches(controls) && controlBoundary &&
+      (rect.left < controlBoundary.left - 0.5 || rect.right > controlBoundary.right + 0.5);
+    return [{ outside, violation: Boolean((mustFit && outside) || clippedControl), tag: element.tagName, id: element.id, className: element.getAttribute("class"),
+      left: rect.left, right: rect.right, width: rect.width, cssWidth: style.width,
+      minWidth: style.minWidth, maxWidth: style.maxWidth, display: style.display, overflowX: style.overflowX,
+      grid: style.gridTemplateColumns, position: style.position, flexShrink: style.flexShrink,
+      whiteSpace: style.whiteSpace, boxSizing: style.boxSizing,
+    }];
+  }),
+});
+
 async function measureViewport(browser, width, height) {
-  const { context, access } = await fixtureContext(browser);
+  const { context, access } = await fixtureContext(browser, { width, height });
   try {
     const page = await context.newPage();
     const failures = [], errors = [], results = [];
     page.on("pageerror", (error) => errors.push([page.url(), error.message]));
     await page.setViewportSize({ width, height });
     console.log("Viewport", width, height);
-    for (const path of pages) {
+    for (const path of process.env.OSTEN_CLIENTS_ONLY ? ["/clients"] : pages) {
       access.allowed = /^\/(login|forgot-password|reset-password|accept-invitation)/.test(path) ? null : permissions;
       await page.goto(base + path, { waitUntil: "domcontentloaded" });
       await page.locator("h1").first().waitFor({ timeout: 5000 }).catch(() => {});
       await page.waitForFunction(() => !document.body.innerText.includes("Завантажуємо"), undefined, { timeout: 1500 }).catch(() => {});
-      const result = await page.evaluate(() => ({
-        title: document.querySelector("h1")?.innerText,
-        error: document.body.innerText.includes("Unexpected Application Error") ? document.body.innerText.slice(0, 360) : undefined,
-        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        outside: [...document.querySelectorAll("main *")].filter((element) => {
-          const rect = element.getBoundingClientRect();
-          return rect.width && rect.right > innerWidth + 1 &&
-            !element.parentElement?.closest(".overflow-x-auto,.table-scroll,.overflow-hidden,.overflow-auto");
-        }).slice(0, 5).map((element) => element.className?.baseVal ?? element.className),
-      }));
+      const result = await page.evaluate(inspectWidth);
       const measurement = { path, width, height, ...result };
       results.push(measurement);
-      if (result.overflow > 0 || result.error || !result.title) failures.push(measurement);
+      const violations = result.nodes.filter((node) => node.violation);
+      if (result.scrollWidth > result.innerWidth || result.clientWidth !== width || result.innerWidth !== width ||
+          Math.abs(result.visualWidth - width) > 1 || Math.abs(result.scale - 1) > 0.01 ||
+          violations.length || result.error || !result.title) {
+        failures.push({ ...measurement, nodes: violations });
+      }
+      if (path === "/clients" && width < 1024) {
+        const filters = page.getByRole("group", { name: "Фільтри клієнтів" });
+        const search = filters.getByRole("searchbox");
+        await page.getByRole("button", { name: "Відкрити меню" }).waitFor();
+        await page.getByRole("link", { name: "Профіль і безпека" }).waitFor();
+        await page.getByRole("button", { name: "Додати клієнта" }).waitFor();
+        assert.equal(await filters.getByRole("combobox").count(), 4);
+        assert.equal(await search.evaluate((input) => getComputedStyle(input).fontSize), "16px");
+        await search.focus();
+        assert.ok(await page.evaluate(() => Math.abs(visualViewport.scale - 1) < 0.01));
+        await search.blur();
+        if (process.env.OSTEN_QA_SCREENSHOTS && [320, 390, 430].includes(width)) {
+          await page.screenshot({ path: join(process.env.OSTEN_QA_SCREENSHOTS, `clients-${engine.name()}-${width}.png`) });
+        }
+      }
     }
     return { results, failures, errors };
   } finally {
@@ -109,6 +163,7 @@ async function measureViewport(browser, width, height) {
     console.log(JSON.stringify({ total: results.length, missingHeadings: results.filter(r=>!r.title).length, failures, errors: [...new Map(errors.map(e=>[e.join(), e])).values()] },null,2));
     assert.deepEqual(failures, []);
     assert.deepEqual(errors, []);
+    if (process.env.OSTEN_CLIENTS_ONLY) return;
     const { context, access } = await fixtureContext(browser);
     const page = await context.newPage();
     page.setDefaultTimeout(7000);
@@ -126,6 +181,19 @@ async function measureViewport(browser, width, height) {
     await page.getByRole("heading", { name: "Клієнти", exact: true }).waitFor();
     assert.equal(await page.getByRole('dialog').count(),0);
     await page.getByRole("table").waitFor();
+    // A hidden document scrollbar must never make shifted controls pass QA.
+    const regression = await page.addStyleTag({
+      content: "html { overflow-x: hidden } .client-filters input { position: relative; left: 100vw; transition: none }",
+    });
+    const shifted = await page.evaluate(inspectWidth);
+    assert.ok(shifted.nodes.some((node) => node.tag === "INPUT" && node.violation));
+    await regression.evaluate((style) => style.remove());
+    const responsible = page.getByRole("combobox", { name: "Відповідальний" });
+    await responsible.selectOption(id);
+    await page.waitForURL((url) => url.searchParams.get("responsible_user_id") === id);
+    assert.ok((await page.evaluate(inspectWidth)).nodes.every((node) => !node.violation));
+    await responsible.selectOption("");
+    await page.waitForURL((url) => !url.searchParams.has("responsible_user_id"));
     const card = page.locator("tbody tr").filter({ hasText: entry.name }).first();
     await page.waitForFunction(() => Array.from(document.querySelectorAll(".data-table tbody tr"))
       .some((row) => getComputedStyle(row).display === "grid"));
