@@ -22,7 +22,7 @@ import {
   UserRoundSearch,
   X,
 } from "lucide-react";
-import { lazy, Suspense, useEffect, useId, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { DialogSurface } from "@/components/ui/dialog-surface";
 import { useCompactLayout } from "@/components/hooks/use-compact-layout";
@@ -68,6 +68,36 @@ export function AppLayout() {
   const settingsSections = allowedSettingsSections(hasPermission);
   const availableFinanceTabs = financeTabs(hasPermission);
   const reportTabs = allowedTabs(hasPermission);
+
+  const shellRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const shell = shellRef.current;
+    const viewport = window.visualViewport;
+    if (!compact || !viewport) return;
+
+    function syncVisibleWidth() {
+      const layoutWidth = document.documentElement.clientWidth;
+      // Reflow within the supported mobile widths while preserving browser zoom.
+      if (viewport.scale > 1 && viewport.width >= 320 && viewport.width < layoutWidth - 0.5) {
+        const offset = Math.max(0, Math.min(viewport.offsetLeft, layoutWidth - viewport.width));
+        shell.style.setProperty("--shell-visible-width", `${viewport.width}px`);
+        shell.style.setProperty("--shell-visible-left", `${offset}px`);
+      } else {
+        shell.style.removeProperty("--shell-visible-width");
+        shell.style.removeProperty("--shell-visible-left");
+      }
+    }
+    syncVisibleWidth();
+    viewport.addEventListener("resize", syncVisibleWidth);
+    viewport.addEventListener("scroll", syncVisibleWidth);
+    return () => {
+      viewport.removeEventListener("resize", syncVisibleWidth);
+      viewport.removeEventListener("scroll", syncVisibleWidth);
+      shell.style.removeProperty("--shell-visible-width");
+      shell.style.removeProperty("--shell-visible-left");
+    };
+  }, [compact]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -315,7 +345,7 @@ export function AppLayout() {
   </>;
 
   return (
-    <div className={cn("app-shell min-h-screen min-h-dvh bg-canvas lg:grid", collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[224px_minmax(0,1fr)]")}>
+    <div ref={shellRef} className={cn("app-shell min-h-screen min-h-dvh bg-canvas lg:grid", collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[224px_minmax(0,1fr)]")}>
       {compact ? mobileOpen && (
         <DialogSurface id={drawerId} aria-label="Меню CRM" className="mobile-drawer" onDismiss={closeMenu}>
           <div className="flex min-h-full flex-col">{navigation}</div>

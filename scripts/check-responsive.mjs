@@ -148,6 +148,39 @@ async function measureViewport(browser, width, height) {
   }
 }
 
+async function checkZoomedClients(browser) {
+  const { context } = await fixtureContext(browser, { width: 390, height: 844 });
+  try {
+    const page = await context.newPage();
+    await page.goto(base + "/clients");
+    await page.getByRole("group", { name: "Фільтри клієнтів" }).waitFor();
+    const session = await context.newCDPSession(page);
+    await session.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1.15 });
+    await page.waitForFunction(() => visualViewport.scale > 1.1);
+    const result = await page.evaluate(() => {
+      const left = visualViewport.offsetLeft;
+      const right = left + visualViewport.width;
+      const controls = document.querySelectorAll(".app-header, .app-header a, .app-header button, .clients-heading button, .client-filters, .client-filters input, .client-filters select");
+      return {
+        scale: visualViewport.scale,
+        visualWidth: visualViewport.width,
+        outside: [...controls].filter((element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width && (rect.left < left - 0.5 || rect.right > right + 0.5);
+        }).map((element) => element.getAttribute("aria-label") || element.className),
+      };
+    });
+    assert.ok(result.visualWidth < 350 && result.scale > 1.1);
+    assert.deepEqual(result.outside, []);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    await session.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
+    await page.waitForFunction(() => document.querySelector(".app-shell").getBoundingClientRect().width === 390);
+    console.log("Clients fits the visual viewport at 115% zoom and returns to its original width at 100%");
+  } finally {
+    await context.close();
+  }
+}
+
 (async () => {
   const browser = await engine.launch({ headless: true, executablePath: process.env.OSTEN_BROWSER_EXECUTABLE });
   try {
@@ -263,5 +296,6 @@ async function measureViewport(browser, width, height) {
     await page.goto(base+'/projects');
     await page.waitForURL('**/forbidden');
     console.log('Interaction assertions passed');
+    if (engine === chromium) await checkZoomedClients(browser);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode=1; });

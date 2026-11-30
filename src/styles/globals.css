@@ -39,6 +39,7 @@ html, body, #root, .app-shell, .app-content, .app-header, .workspace {
 }
 body { margin: 0; }
 #root, .app-shell, .app-content, .app-header, .workspace { width: 100%; }
+.app-shell { max-width: var(--shell-visible-width, 100%); margin-left: var(--shell-visible-left, 0px); }
 
 @layer base {
   * { border-color: theme(--color-slate-200); }
