@@ -1,16 +1,32 @@
+import { crmDateTimePayload } from "@/features/calendar/utils/calendarDates";
 import { apiClient } from "@/api/client";
 import { endpoints } from "@/api/endpoints";
 import { listResult, unwrap } from "@/lib/api-data";
 
 const path = (id) => `${endpoints.tasks}/${encodeURIComponent(id)}`;
-function normalizeTask(task) { return task ? { ...task, creator: task.assigner, reporter: task.assigner, client_name: task.client?.name } : task; }
-function normalizeListParams(params = {}) { const next = { ...params }; const sortable = new Set(["created_at", "updated_at", "due_at", "priority", "status"]); if (!sortable.has(String(next.sort || "").replace(/^-/, ""))) { delete next.sort; delete next.order; } for (const key of ["due_from", "created_from"]) if (/^\d{4}-\d{2}-\d{2}$/.test(next[key] || "")) next[key] = `${next[key]}T00:00:00`; for (const key of ["due_to", "created_to"]) if (/^\d{4}-\d{2}-\d{2}$/.test(next[key] || "")) next[key] = `${next[key]}T23:59:59`; return next; }
+function normalizeTask(task) { return task ? { ...task, client_name: task.client?.name } : task; }
+function normalizeListParams(params = {}) {
+  const next = { ...params };
+  const sortable = new Set(["created_at", "updated_at", "due_at", "priority", "status"]);
+  if (!sortable.has(String(next.sort || "").replace(/^-/, ""))) {
+    delete next.sort;
+    delete next.order;
+  }
+  const bounds = [
+    ["due_from", "00:00:00"], ["due_to", "23:59:59.999"],
+    ["created_from", "00:00:00"], ["created_to", "23:59:59.999"],
+  ];
+  for (const [key, time] of bounds) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(next[key] || "")) next[key] = crmDateTimePayload(`${next[key]}T${time}`);
+  }
+  return next;
+}
 export async function getTasks(params, { signal, serverTotalOnly } = {}) { const result = listResult(await apiClient.get(endpoints.tasks, { params: normalizeListParams(params), signal }), "tasks", { serverTotalOnly }); return { ...result, items: result.items.map(normalizeTask) }; }
 export async function getTask(id) { return normalizeTask(unwrap(await apiClient.get(path(id), { params: { cache_bust: Date.now() }, headers: { "Cache-Control": "no-cache" } }), ["task"])); }
 export async function createTask(data) { return unwrap(await apiClient.post(endpoints.tasks, data), ["task"]); }
 export async function updateTask(id, data) { return unwrap(await apiClient.patch(path(id), data), ["task"]); }
 export async function changeTaskStatus(id, status) { return unwrap(await apiClient.patch(`${path(id)}/status`, { status }), ["task"]); }
-export async function changeTaskAssignee(id, assignee_id) { const task = unwrap(await apiClient.patch(`${path(id)}/assignee`, { assignee_id }), ["task"]); const returnedId = task?.assignee_id || task?.assignee?.id; if (String(returnedId) !== String(assignee_id)) throw new Error("Backend не підтвердив зміну виконавця. Оновіть сторінку та повторіть спробу."); return normalizeTask(task); }
+export async function changeTaskAssignee(id, assignee_id) { const task = unwrap(await apiClient.patch(`${path(id)}/assignee`, { assignee_id }), ["task"]); const returnedId = task?.assignee_id ?? task?.assignee?.id ?? null; if (String(returnedId) !== String(assignee_id)) throw new Error("Backend не підтвердив зміну виконавця. Оновіть сторінку та повторіть спробу."); return normalizeTask(task); }
 export async function archiveTask(id) { return unwrap(await apiClient.post(`${path(id)}/archive`), ["task"]); }
 export async function restoreTask(id) { return unwrap(await apiClient.post(`${path(id)}/restore`), ["task"]); }
 export async function getTaskHistory(id, params) { return listResult(await apiClient.get(`${path(id)}/history`, { params }), "history"); }

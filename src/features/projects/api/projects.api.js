@@ -4,7 +4,38 @@ import { listResult, unwrap } from "@/lib/api-data";
 
 const path = (id) => `${endpoints.projects}/${encodeURIComponent(id)}`;
 
-export async function getProjects(params) { return listResult(await apiClient.get(endpoints.projects, { params }), "projects"); }
+export async function getProjects(params, { signal } = {}) {
+  return listResult(await apiClient.get(endpoints.projects, { params, signal }), "projects");
+}
+
+export async function getUnfinishedProjects({ page = 1, page_size: pageSize = 20, ...filters }, options) {
+  const batchSize = 100;
+  // The API supports an exact status filter. Walk the server's sorted pages
+  // to fill the visible page, and subtract completed matches from the total.
+  const [first, completed] = await Promise.all([
+    getProjects({ ...filters, page: 1, page_size: batchSize }, options),
+    getProjects({ ...filters, status: "completed", page: 1, page_size: 1 }, options),
+  ]);
+  const total = Math.max(0, first.total - completed.total);
+  const items = [];
+  let skip = (page - 1) * pageSize;
+  if (skip >= total) return { items, total, page, pageSize };
+
+  let batch = first;
+  const lastBatch = Math.ceil(first.total / batchSize);
+  for (let batchPage = 1; batchPage <= lastBatch && batch.items.length; batchPage += 1) {
+    for (const project of batch.items) {
+      if (project.status === "completed") continue;
+      if (skip > 0) skip -= 1;
+      else items.push(project);
+      if (items.length === pageSize) return { items, total, page, pageSize };
+    }
+    if (batchPage < lastBatch) {
+      batch = await getProjects({ ...filters, page: batchPage + 1, page_size: batchSize }, options);
+    }
+  }
+  return { items, total, page, pageSize };
+}
 export async function getProject(id) { return unwrap(await apiClient.get(path(id)), ["project"]); }
 export async function createProject(data) { return unwrap(await apiClient.post(endpoints.projects, data), ["project"]); }
 export async function updateProject(id, data) { return unwrap(await apiClient.patch(path(id), data), ["project"]); }

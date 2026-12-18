@@ -1,3 +1,4 @@
+import { CRM_TIME_ZONE } from "@/features/calendar/utils/calendarDates";
 import { AlertCircle, RotateCcw } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,12 @@ export const formatDuration = (seconds) => {
   const h = Math.floor(total / 60); const m = total % 60;
   return [h && `${h} год`, m && `${m} хв`].filter(Boolean).join(" ") || "0 хв";
 };
-export const formatDateTime = (value, timeOnly = false) => value ? new Intl.DateTimeFormat("uk-UA", timeOnly ? { hour: "2-digit", minute: "2-digit" } : { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(value)) : "—";
+export function formatDateTime(value, timeOnly = false) {
+  if (!value) return "—";
+  const instant = new Date(value);
+  if (!Number.isFinite(instant.getTime())) return "—";
+  const time = { hour: "2-digit", minute: "2-digit", timeZone: CRM_TIME_ZONE };
+  return new Intl.DateTimeFormat("uk-UA", timeOnly ? time : { ...time, day: "2-digit", month: "short" }).format(instant);
+}
 export const formatDate = (value) => value ? new Intl.DateTimeFormat("uk-UA", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(value)) : "—";
 export const money = (value, currency) => value == null ? "Дані недоступні" : new Intl.NumberFormat("uk-UA", { style: "currency", currency: currency || "UAH", maximumFractionDigits: 2 }).format(Number(value));

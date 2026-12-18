@@ -16,7 +16,7 @@ const archive = (lead) => lead.is_archived || lead.archived_at;
 const liveCatalog = (entry) => entry.is_active !== false;
 
 export function LeadsKanban({ filters, stages }) {
-  const { user, hasPermission } = useAuth();
+  const { hasPermission } = useAuth();
   const location = useLocation();
   const client = useQueryClient();
   const [notice, setNotice] = useState(null);
@@ -111,7 +111,7 @@ export function LeadsKanban({ filters, stages }) {
       canMove={canMove} onMove={move} busyId={busyId || workflow?.lead.id}
       cardLink={(lead) => ({ to: `/leads/${lead.id}`, state: { from: location.pathname + location.search }, "aria-label": leadName(lead) })}
       renderCard={(lead) => <LeadKanbanCard lead={lead} />} />
-    {workflow && <LeadConversionWizard lead={workflow.lead} currentUser={user}
+    {workflow && <LeadConversionWizard lead={workflow.lead}
       open onClose={close} onSuccess={converted} />}
   </>;
 }

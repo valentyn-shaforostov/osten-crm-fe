@@ -1,3 +1,4 @@
+import { canViewActivities } from "@/features/activities/utils/activity";
 import { BrandLoader } from "@/components/common/BrandLoader";
 import { allowedSettingsSections } from "@/features/settings/components/settingsSections";
 import { financeTabs } from "@/features/finances/utils/finance";
@@ -208,7 +209,7 @@ export function AppLayout() {
               icon={CalendarDays}
             />
           )}
-          {hasPermission("tasks.track_time") && (
+          {canViewActivities(hasPermission) && (
             <NavItem
               to="/activities"
               label="Активності"
@@ -345,7 +346,7 @@ export function AppLayout() {
   </>;
 
   return (
-    <div ref={shellRef} className={cn("app-shell min-h-screen min-h-dvh bg-canvas lg:grid", collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[224px_minmax(0,1fr)]")}>
+    <div ref={shellRef} className={cn("app-shell min-h-dvh bg-canvas lg:grid", collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[224px_minmax(0,1fr)]")}>
       {compact ? mobileOpen && (
         <DialogSurface id={drawerId} aria-label="Меню CRM" className="mobile-drawer" onDismiss={closeMenu}>
           <div className="flex min-h-full flex-col">{navigation}</div>
@@ -372,7 +373,7 @@ export function AppLayout() {
                 fetchPriority="low"
                 width={1440}
                 height={1440}
-                className="absolute left-1/2 top-1/2 h-auto w-full max-w-[1100px] -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.035] mix-blend-multiply"
+                className="absolute left-1/2 top-1/2 h-auto w-full max-w-275 -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.035] mix-blend-multiply"
               />
             </picture>
           </div>

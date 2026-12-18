@@ -2,7 +2,6 @@ import { DataTable } from "@/components/ui/data-table";
 import { Eye, Pencil, Ban } from "lucide-react";
 import { FinanceEntityName } from "./FinanceEntityName";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Field, Select, Notice } from "@/components/ui/field";
@@ -121,7 +120,6 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
         "Сплачено",
         "Залишок",
         "Статус оплати",
-        "Стан звірки",
         "Дії",
       ]
     : payments
@@ -343,7 +341,7 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
               <thead className="bg-canvas-soft">
                 <tr>
                   {headings.map((x) => (
-                    <th className="" key={x}>
+                    <th key={x}>
                       {x}
                     </th>
                   ))}
@@ -360,12 +358,9 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
                         money(row.confirmed_paid_amount, row.currency),
                         money(row.outstanding_amount, row.currency),
                         reconciliationRequired(row)
-                          ? "Потрібна звірка оплат"
+                          ? `Потрібна звірка оплат${row.legacy_payment_status ? ` · Історично: ${paymentStatuses[row.legacy_payment_status]}` : ""}`
                           : paymentStatuses[row.payment_status] ||
                             "Не підтверджено",
-                        reconciliationRequired(row)
-                          ? `Потрібна звірка оплат${row.legacy_payment_status ? ` · Історично: ${paymentStatuses[row.legacy_payment_status]}` : ""}`
-                          : "Підтверджено",
                       ]
                     : payments
                       ? [
@@ -404,16 +399,10 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
                           {cell}
                         </td>
                       ))}
-                      <td className="">
+                      <td>
                         <div className={`flex gap-1 ${invoice ? "flex-nowrap" : "flex-wrap"}`}>
                           {debts ? (
                             <>
-                              <Link
-                                className="underline"
-                                to={`/projects/${row.project_id}`}
-                              >
-                                Проєкт
-                              </Link>
                               {has("payments.create") && (
                                 <Button
                                   size="sm"

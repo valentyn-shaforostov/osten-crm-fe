@@ -1,8 +1,8 @@
 import { semanticStatusStyle } from "@/lib/status";
 export const PROJECT_STATUSES = {
   new: "Новий",
-  in_progress: "У роботі",
-  suspended: "Призупинений",
+  in_progress: "В роботі",
+  suspended: "В очікуванні",
   completed: "Завершений",
 };
 
@@ -22,10 +22,17 @@ export function personName(person) {
   return [person?.first_name, person?.last_name].filter(Boolean).join(" ") || person?.full_name || person?.email || "—";
 }
 
+export function projectEmployeeLabel(person) {
+  if (!person) return "Не призначено";
+  return person.is_active === false ? `${personName(person)} (Неактивний)` : personName(person);
+}
+
 export function catalogName(item) { return item?.name || "—"; }
 
 export function historyLabel(event) {
   const labels = {
+    "project.created": "Створено проєкт", "project.updated": "Оновлено дані проєкту",
+    "project.status_changed": "Змінено статус",
     created: "Створено проєкт", project_created: "Створено проєкт",
     updated: "Оновлено дані проєкту", project_updated: "Оновлено дані проєкту",
     status_changed: "Змінено статус", manager_changed: "Змінено керівника проєкту",

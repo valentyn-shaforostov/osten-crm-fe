@@ -74,42 +74,7 @@ function FinanceContent({ has }) {
           )}
         </>
       ) : (
-        <>
-          <OperationRegister key={financeTab} kind={financeTab} />
-          {financeTab === "expenses" && (
-            <section className="space-y-4">
-              <h2 className="section-title  ">Витрати за категоріями</h2>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <FinancePeriod
-                  filters={filters}
-                  onChange={(patch) => setFilters((x) => ({ ...x, ...patch }))}
-                />
-                <CurrencyFilter
-                  value={filters.currency}
-                  onChange={(currency) =>
-                    setFilters((x) => ({ ...x, currency }))
-                  }
-                />
-              </div>
-              {valid ? (
-                <FinanceAnalytics
-                  filters={filters}
-                  overview={false}
-                  cashFlow={false}
-                  categoryScope={
-                    !has("expenses.company.view")
-                      ? "project"
-                      : !has("expenses.project.view")
-                        ? "company"
-                        : undefined
-                  }
-                />
-              ) : (
-                <p role="alert">Перевірте період</p>
-              )}
-            </section>
-          )}
-        </>
+        <OperationRegister key={financeTab} kind={financeTab} />
       )}
     </section>
   );

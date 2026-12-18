@@ -1,21 +1,28 @@
 import { z } from "zod";
 import { crmDateTimePayload } from "@/features/calendar/utils/calendarDates";
+import { changedFields, commonPayload, commonSchema } from "@/features/work/fields";
 
 export const taskSchema = z.object({
-  title: z.string().trim().min(1, "Вкажіть назву завдання"),
-  description: z.string().optional(), project_id: z.string().optional(),
-  assignee_id: z.string().min(1, "Оберіть виконавця"),
-  due_at: z.string().optional(), priority: z.enum(["low", "medium", "high", "urgent"]),
-  planned_hours: z.coerce.number().int().min(0, "Години не можуть бути від’ємними"),
-  planned_minutes: z.coerce.number().int().min(0).max(59, "Вкажіть від 0 до 59 хвилин"),
+  ...commonSchema,
+  description: z.string().max(20000),
+  assignee_id: z.string(),
+  start_date: z.string(),
+  end_date: z.string(),
+  due_at: z.string().refine((value) => !value || crmDateTimePayload(value) !== null, "Цей місцевий час відсутній або неоднозначний у Europe/Kyiv"),
+  priority: z.enum(["low", "medium", "high", "urgent"]),
+}).refine((value) => !value.start_date || !value.end_date || value.start_date <= value.end_date, {
+  path: ["end_date"], message: "Дата завершення має бути не раніше дати початку",
 });
 
-export function taskPayload(values, checklist = []) {
-  return {
-    title: values.title.trim(), description: values.description?.trim() || null,
-    project_id: values.project_id || null, assignee_id: values.assignee_id,
-    due_at: values.due_at ? crmDateTimePayload(values.due_at) : null, priority: values.priority,
-    planned_minutes: Number(values.planned_hours) * 60 + Number(values.planned_minutes),
+export function taskPayload(values, checklist = [], dirty) {
+  const payload = {
+    ...commonPayload(values),
+    assignee_id: values.assignee_id || null,
+    start_date: values.start_date || null,
+    end_date: values.end_date || null,
+    due_at: crmDateTimePayload(values.due_at),
+    priority: values.priority,
     ...(checklist.length ? { checklist: checklist.map((item, sort_order) => ({ title: item.title.trim(), sort_order })) } : {}),
   };
+  return dirty ? changedFields(payload, dirty, { planned_minutes: "duration" }) : payload;
 }

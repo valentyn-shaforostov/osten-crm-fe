@@ -18,8 +18,8 @@ export async function createActivity(data) {
   return unwrap(await apiClient.post("/activities", data), ["activity"]);
 }
 
-export async function getActivity(activityId) {
-  return unwrap(await apiClient.get(`/activities/${encodeURIComponent(activityId)}`), ["activity"]);
+export async function getActivity(activityId, signal) {
+  return unwrap(await apiClient.get(`/activities/${encodeURIComponent(activityId)}`, { signal }), ["activity"]);
 }
 
 export async function updateActivity(activityId, data) {
@@ -36,4 +36,9 @@ export async function getProjectActivities(projectId, params) {
 
 export async function getProjectActivitiesSummary(projectId, params) {
   return summaryResult(await apiClient.get(`/projects/${encodeURIComponent(projectId)}/activities/summary`, { params }));
+}
+
+export async function getActivityTypes(signal) {
+  const { data } = await apiClient.get("/activity-types", { signal });
+  return data;
 }

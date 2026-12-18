@@ -9,12 +9,14 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { calendarKeys } from "@/features/calendar/hooks/useCalendar";
 import { changeTaskStatus, getTasks } from "@/features/tasks/api/tasks.api";
 import { taskKeys } from "@/features/tasks/hooks/useTasks";
-import { personName, TASK_PRIORITIES, TASK_STATUS_OPTIONS } from "@/features/tasks/utils/taskLabels";
+import { dateLabel, employeeLabel } from "@/features/work/fields";
+import { TASK_PRIORITIES, TASK_STATUS_OPTIONS } from "@/features/tasks/utils/taskLabels";
 import { errorMessage, formatDate } from "@/lib/api-data";
 
 const transitions = {
   new: ["in_progress", "waiting", "completed", "canceled"],
-  in_progress: ["waiting", "completed", "canceled"],
+  in_progress: ["in_review", "waiting", "completed", "canceled"],
+  in_review: ["in_progress", "completed", "canceled"],
   waiting: ["in_progress", "completed", "canceled"],
   completed: ["new", "in_progress"],
   canceled: ["new", "in_progress"],
@@ -93,13 +95,13 @@ function TaskKanbanCard({ task }) {
         </p>
         <p className={task.is_overdue ? "flex items-start gap-2 font-semibold text-danger" : "flex items-start gap-2"}>
           <Clock3 className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          <span>{task.is_overdue ? "Прострочено · " : ""}{task.due_at ? formatDate(task.due_at) : "Без кінцевого строку"}</span>
+          <span>{task.is_overdue ? "Прострочено · " : ""}{task.due_at ? formatDate(task.due_at) : task.end_date ? dateLabel(task.end_date) : "Без кінцевого строку"}</span>
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline pt-2.5">
         <p className="flex min-w-0 items-start gap-1.5 text-xs font-medium leading-relaxed text-ink">
           <UserRound className="mt-0.5 size-3.5 shrink-0 text-copy-muted" aria-hidden="true" />
-          <span className="min-w-0 break-words">{task.assignee ? personName(task.assignee) : "Без виконавця"}</span>
+          <span className="min-w-0 break-words">{employeeLabel(task.assignee, task.assignee_id)}</span>
         </p>
         <PriorityBadge priority={task.priority}>{TASK_PRIORITIES[task.priority]}</PriorityBadge>
       </div>

@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
+import { ActivitiesRoute } from "@/features/activities/components/ActivitiesRoute";
 import { TasksRoute } from "@/features/tasks/components/TasksRoute";
 import { EventsRoute } from "@/features/events/components/EventsRoute";
 import { CalendarRoute } from "@/features/calendar/components/CalendarRoute";
@@ -12,6 +13,10 @@ import { LegacyCatalogRoute } from "@/features/settings/components/LegacyCatalog
 
 // The router owns these lazy imports so route boundaries are preserved during navigation.
 /* eslint-disable react-refresh/only-export-components */
+const ClientImportsPage = lazy(() => import("@/features/imports/ClientImportsPage").then((module) => ({ default: module.ClientImportsPage })));
+const ActivityImportsPage = lazy(() => import("@/features/imports/ActivityImportsPage").then((module) => ({ default: module.ActivityImportsPage })));
+const WorkImportsPage = lazy(() => import("@/features/imports/WorkImportsPage").then((module) => ({ default: module.WorkImportsPage })));
+const ImportsPage = lazy(() => import("@/features/imports/ImportsPage").then((module) => ({ default: module.ImportsPage })));
 const FinancesPage = lazy(() => import("@/features/finances/pages/FinancesPage").then((module) => ({ default: module.FinancesPage })));
 const ReportsPage = lazy(() => import("@/features/reports/pages/ReportsPage").then((module) => ({ default: module.ReportsPage })));
 const LoginPage = lazy(() => import("@/features/auth/pages/LoginPage").then((module) => ({ default: module.LoginPage })));
@@ -36,6 +41,8 @@ const LeadsPage = lazy(() => import("@/features/leads/pages/LeadsPage").then((mo
 const LeadDetailsPage = lazy(() => import("@/features/leads/pages/LeadDetailsPage").then((module) => ({ default: module.LeadDetailsPage })));
 const TasksPage = lazy(() => import("@/features/tasks/pages/TasksPage").then((module) => ({ default: module.TasksPage })));
 const TaskDetailsPage = lazy(() => import("@/features/tasks/pages/TaskDetailsPage").then((module) => ({ default: module.TaskDetailsPage })));
+const ActivityDetailsPage = lazy(() => import("@/features/activities/pages/ActivityDetailsPage").then((module) => ({ default: module.ActivityDetailsPage })));
+const ActivityTypesPage = lazy(() => import("@/features/activities/pages/ActivityTypesPage").then((module) => ({ default: module.ActivityTypesPage })));
 const ActivitiesPage = lazy(() => import("@/features/activities/pages/ActivitiesPage").then((module) => ({ default: module.ActivitiesPage })));
 const EventsPage = lazy(() => import("@/features/events/pages/EventsPage").then((module) => ({ default: module.EventsPage })));
 const EventDetailsPage = lazy(() => import("@/features/events/pages/EventDetailsPage").then((module) => ({ default: module.EventDetailsPage })));
@@ -92,6 +99,11 @@ export const router = createBrowserRouter([
             element: <SettingsLayout />,
             children: [
               { index: true, element: <SettingsLayout index /> },
+              { path: "activity-types", element: <ActivitiesRoute catalog><ActivityTypesPage /></ActivitiesRoute> },
+              { path: "imports/clients/:batchId?", element: <ClientImportsPage /> },
+              { path: "imports/tasks-events/:batchId?", element: <WorkImportsPage /> },
+              { path: "imports/activities/:batchId?", element: <ActivityImportsPage /> },
+              { path: "imports/:batchId?", element: <ImportsPage /> },
               { path: "leads", element: (
                 <ProtectedRoute permission="leads.view">
                   <ProtectedRoute permission="leads.manage_catalogs"><LeadCatalogs /></ProtectedRoute>
@@ -182,11 +194,10 @@ export const router = createBrowserRouter([
           {
             path: "/activities",
             element: (
-              <ProtectedRoute permission="tasks.track_time">
-                <ActivitiesPage />
-              </ProtectedRoute>
+              <ActivitiesRoute><ActivitiesPage /></ActivitiesRoute>
             ),
           },
+          { path: "/activities/:activityId", element: <ActivitiesRoute><ActivityDetailsPage /></ActivitiesRoute> },
           {
             path: "/events",
             element: (

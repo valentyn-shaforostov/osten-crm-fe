@@ -1,12 +1,12 @@
 import { semanticStatusStyle } from "@/lib/status";
-import { crmDateTimePayload } from "@/features/calendar/utils/calendarDates";
+import { CRM_TIME_ZONE, crmDateTimePayload, crmLocalDateTime } from "@/features/calendar/utils/calendarDates";
 
-export const EVENT_STATUSES = { planned: "Запланована", completed: "Відбулася", postponed: "Перенесена", canceled: "Скасована" };
+export const EVENT_STATUSES = { planned: "Запланована", completed: "Завершена", postponed: "Перенесена", canceled: "Скасована" };
 export const EVENT_VIEWS = { mine: "Мої події", all: "Усі події", upcoming: "Майбутні", past: "Минулі", postponed: "Перенесені", canceled: "Скасовані", archived: "Архівні" };
-export function eventDateTime(value) { if (!value) return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("uk-UA", { dateStyle: "medium", timeStyle: "short" }).format(date); }
+export function eventDateTime(value) { if (!value) return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("uk-UA", { dateStyle: "medium", timeStyle: "short", timeZone: CRM_TIME_ZONE }).format(date); }
 export function eventPerson(person) { return [person?.last_name, person?.first_name, person?.middle_name].filter(Boolean).join(" ") || person?.name || person?.email || "—"; }
 export function statusStyle(status) { return semanticStatusStyle(status); }
-export function toLocalDateTime(value) { if (!value) return ""; const date = new Date(value); return Number.isNaN(date.getTime()) ? "" : new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+export const toLocalDateTime = crmLocalDateTime;
 export function localDateTimePayload(value) { return crmDateTimePayload(value); }
 
 export function eventTypeLabel(event, types = []) {

@@ -1,3 +1,5 @@
+import { EVENT_STATUSES } from "@/features/events/utils/eventLabels";
+import { TASK_STATUSES } from "@/features/tasks/utils/taskLabels";
 import { CalendarDays, ChevronRight, ListTodo, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { periodLabel, todayKey } from "@/features/calendar/utils/calendarDates";
@@ -22,6 +24,7 @@ export function CalendarAgenda({ items, date, onOpen, onCreate }) {
           {byDate.get(day) && (
             <ul className="space-y-2">
               {[...byDate.get(day)].sort((a, b) => a.time.localeCompare(b.time)).map((item) => {
+                const status = (item.entity_type === "task" ? TASK_STATUSES : EVENT_STATUSES)[item.status];
                 const Icon = item.entity_type === "task" ? ListTodo : CalendarDays;
                 return (
                   <li key={item.calendar_id}>
@@ -30,7 +33,7 @@ export function CalendarAgenda({ items, date, onOpen, onCreate }) {
                       <span className="min-w-0 flex-1 wrap-anywhere">
                         <span className="block font-semibold">{item.title}</span>
                         <span className="block text-xs text-copy-muted">
-                          {item.time || "Увесь день"}{item.project?.name || item.project_name ? ` · ${item.project?.name || item.project_name}` : ""}{item.is_overdue && " · Прострочено"}
+                          {item.time || "Увесь день"}{status && ` · ${status}`}{item.project?.name || item.project_name ? ` · ${item.project?.name || item.project_name}` : ""}{item.is_overdue && " · Прострочено"}
                         </span>
                       </span>
                       <ChevronRight aria-hidden="true" className="size-4 shrink-0" />

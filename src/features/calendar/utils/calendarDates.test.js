@@ -21,6 +21,13 @@ describe("calendar dates", () => {
     expect(crmDateTimePayload("2026-10-25T04:30")).toBe("2026-10-25T02:30:00.000Z");
   });
 
+  it("rejects gaps and folds and preserves seconds in Kyiv wall time", () => {
+    expect(crmDateTimePayload("2026-03-29T03:30")).toBeNull();
+    expect(crmDateTimePayload("2026-10-25T03:30")).toBeNull();
+    expect(crmDateTimePayload("2026-07-10T23:30:17")).toBe("2026-07-10T20:30:17.000Z");
+    expect(crmDateTimePayload("2026-07-11T00:30:17")).toBe("2026-07-10T21:30:17.000Z");
+  });
+
   it("keeps date-only deadlines in the all-day area", () => {
     const task = { entity_type: "task", due_at: "2026-11-12", is_all_day: true };
     expect(itemDateKey(task)).toBe("2026-11-12");

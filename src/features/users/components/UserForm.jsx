@@ -23,7 +23,7 @@ export function UserForm({ user, roles = [], canAssignOwner = false, onSubmit, o
   const submit = async ({ work_target_hours, work_target_minutes, ...values }) => { try { const total = work_target_hours * 60 + work_target_minutes; await onSubmit({ ...values, daily_work_target_minutes: total || null }); } catch (error) { Object.entries(error.fieldErrors || {}).forEach(([field, message]) => setError(field, { message })); } };
   return <form className="space-y-4" onSubmit={handleSubmit(submit)}>
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field label="Ім’я" error={errors.first_name?.message}><Input autoFocus {...register("first_name")} /></Field>
+      <Field label="Ім’я та по батькові" error={errors.first_name?.message}><Input autoFocus {...register("first_name")} /></Field>
       <Field label="Прізвище" error={errors.last_name?.message}><Input {...register("last_name")} /></Field>
     </div>
     <Field label="Email" error={errors.email?.message}><Input type="email" autoComplete="email" {...register("email")} /></Field>

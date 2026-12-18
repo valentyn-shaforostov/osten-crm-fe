@@ -7,6 +7,41 @@ import { server } from "@/test/server";
 const csrf = http.get("*/api/v1/auth/csrf", () => HttpResponse.json({ token: "csrf-projects" }));
 describe("projects API", () => {
   it("normalizes lists and forwards server filters", async () => { server.use(http.get("*/api/v1/projects", ({ request }) => { const url = new URL(request.url); expect(url.searchParams.get("status")).toBe("in_progress"); return HttpResponse.json({ projects: [{ id: "p1", name: "Супровід" }], total: 31, page: 2, page_size: 20 }); })); await expect(api.getProjects({ status: "in_progress", page: 2 })).resolves.toMatchObject({ items: [{ id: "p1" }], total: 31, page: 2 }); });
+
+  it("fills visible pages and counts projects without completed matches", async () => {
+    const projects = [
+      ...Array.from({ length: 99 }, (_, id) => ({ id, status: "completed" })),
+      { id: 99, status: "new" },
+      { id: 100, status: "completed" },
+      { id: 101, status: "suspended" },
+      { id: 102, status: "in_progress" },
+    ];
+    const requests = [];
+    server.use(http.get("*/api/v1/projects", ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      const page = Number(params.get("page"));
+      const pageSize = Number(params.get("page_size"));
+      const status = params.get("status");
+      expect(params.get("search")).toBe("Договір");
+      expect(params.get("sort")).toBe("name");
+      requests.push([status, page]);
+      const matches = status ? projects.filter((project) => project.status === status) : projects;
+      return HttpResponse.json({ items: matches.slice((page - 1) * pageSize, page * pageSize), total: matches.length });
+    }));
+
+    const filters = { search: "Договір", sort: "name", page_size: 2 };
+    await expect(api.getUnfinishedProjects({ ...filters, page: 1 })).resolves.toMatchObject({
+      items: [projects[99], projects[101]], total: 3, page: 1,
+    });
+    await expect(api.getUnfinishedProjects({ ...filters, page: 2 })).resolves.toMatchObject({
+      items: [projects[102]], total: 3, page: 2,
+    });
+    expect(requests).toContainEqual(["completed", 1]);
+    expect(requests).toContainEqual([null, 2]);
+    await expect(api.getProjects({ ...filters, page: 1, status: "completed" })).resolves.toMatchObject({
+      items: projects.slice(0, 2), total: 100,
+    });
+  });
   it("loads details, notes and history", async () => { server.use(http.get("*/api/v1/projects/p1", () => HttpResponse.json({ project: { id: "p1" } })), http.get("*/api/v1/projects/p1/notes", () => HttpResponse.json({ notes: [{ id: "n1" }], total: 1 })), http.get("*/api/v1/projects/p1/history", () => HttpResponse.json({ history: [{ id: "h1" }], total: 1 }))); await expect(api.getProject("p1")).resolves.toMatchObject({ id: "p1" }); await expect(api.getProjectNotes("p1")).resolves.toMatchObject({ items: [{ id: "n1" }] }); await expect(api.getProjectHistory("p1")).resolves.toMatchObject({ items: [{ id: "h1" }] }); });
   it("uses CSRF on project and note mutations", async () => { const check = (request) => expect(request.headers.get("x-csrf-token")).toBe("csrf-projects"); server.use(csrf,
     http.post("*/api/v1/projects", async ({ request }) => { check(request); return HttpResponse.json({ project: { id: "p1", ...await request.json() } }); }),

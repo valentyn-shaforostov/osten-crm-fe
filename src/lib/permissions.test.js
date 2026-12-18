@@ -8,11 +8,30 @@ describe("українські назви прав доступу", () => {
     expect(permissionLabel("tasks.track_time")).toBe("Завдання: Облік часу");
   });
 
-  it("не показує невідомий backend-код користувачу", () => {
-    expect(permissionLabel("new_module.special_action")).toBe("Додаткове право доступу");
+  it("показує адміністратору ресурс і точний код нового дозволу", () => {
+    expect(permissionLabel("new_module.special_action")).toBe("new_module.special_action");
     const groups = groupPermissions(["new_module.special_action"]);
-    expect(groups.new_module.label).toBe("Інші права");
-    expect(groups.new_module.permissions[0].label).toBe("Додаткове право доступу");
+    expect(groups.new_module.label).toBe("Ресурс «new_module»");
+    expect(groups.new_module.permissions[0].label).toBe("new_module.special_action");
+  });
+
+  it("відображає різні дозволи фінансів і витрат, імпорту та звітів", () => {
+    const groups = groupPermissions([
+      { code: "finances.company.view", resource: "finances", action: "company.view" },
+      { code: "expenses.project.void", resource: "expenses", action: "project.void" },
+      "expense_categories.manage",
+      "imports.tasks_events.prepare",
+      "imports.tasks_events.execute",
+      "reports.time.view_own",
+    ]);
+    expect(groups.finances.label).toBe("Фінанси");
+    expect(groups.expense_categories.label).toBe("Категорії витрат");
+    expect(groups.expenses.permissions[0].label).toBe("Анулювання витрат проєктів");
+    expect(groups.imports.permissions.map((item) => item.label)).toEqual([
+      "Підготовка імпорту завдань і подій",
+      "Виконання імпорту завдань і подій",
+    ]);
+    expect(groups.reports.permissions[0].label).toBe("Перегляд звітів про власний час");
   });
 
   it("надає перевагу українській назві з backend registry", () => {

@@ -19,7 +19,11 @@ export function listResult(response, key, { serverTotalOnly = false } = {}) {
 export function formatDate(value) {
   if (!value) return "—";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("uk-UA", { dateStyle: "medium" }).format(date);
+  const calendarDate = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat("uk-UA", {
+    dateStyle: "medium",
+    timeZone: calendarDate ? "UTC" : undefined,
+  }).format(date);
 }
 
 export function errorMessage(error, fallback = "Не вдалося виконати дію") {

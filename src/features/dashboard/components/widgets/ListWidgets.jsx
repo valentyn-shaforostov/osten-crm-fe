@@ -1,3 +1,4 @@
+import { dateLabel } from "@/features/work/fields";
 import { CalendarDays, Gavel } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DashboardWidgetCard, Empty, formatDateTime, itemsOf, projectOf, titleOf } from "@/features/dashboard/components/DashboardWidgetCard";
@@ -10,7 +11,7 @@ function Rows({ items, route, empty, meta, icon: Icon }) {
     {Icon && <Icon className="mt-0.5 size-4 shrink-0 text-lime-dark" />}<div className="min-w-0 flex-1"><b className="block truncate text-sm">{item.number ? `${item.number} · ` : ""}{titleOf(item)}</b><p className="mt-1 text-xs text-copy-muted">{meta(item)}</p></div>
   </Link>)}</div>;
 }
-const taskMeta = x => [projectOf(x), formatDateTime(x.due_at || x.deadline), TASK_PRIORITIES[x.priority] || x.priority_name || x.priority, TASK_STATUSES[x.status] || x.status_name || x.status].filter(Boolean).join(" · ");
+const taskMeta = x => [projectOf(x), x.due_at || x.deadline ? formatDateTime(x.due_at || x.deadline) : dateLabel(x.end_date), TASK_PRIORITIES[x.priority] || x.priority_name || x.priority, TASK_STATUSES[x.status] || x.status_name || x.status].filter(Boolean).join(" · ");
 export const MyTasksTodayWidget = ({ definition, query }) => <DashboardWidgetCard title={definition.title || "Мої завдання на сьогодні"} query={query}>{data => <><Rows items={itemsOf(data, "tasks")} route="/tasks" empty="На сьогодні завдань немає" meta={taskMeta} /><Link className="mt-4 inline-block text-sm font-semibold underline" to="/tasks?view=mine">Усі завдання</Link></>}</DashboardWidgetCard>;
 export const MyOverdueTasksWidget = ({ definition, query }) => <DashboardWidgetCard title={definition.title || "Прострочені завдання"} query={query}>{data => <><p className="mb-3 text-3xl font-extrabold">{data?.count ?? data?.total ?? itemsOf(data, "tasks").length}</p><Rows items={itemsOf(data, "tasks")} route="/tasks" empty="Прострочених завдань немає" meta={taskMeta} /></>}</DashboardWidgetCard>;
 export const MyEventsTodayWidget = ({ definition, query }) => <DashboardWidgetCard title={definition.title || "Мої події на сьогодні"} query={query}>{data => <Rows items={itemsOf(data, "events")} route="/events" empty="На сьогодні подій немає" icon={CalendarDays} meta={x => [x.event_type?.name || x.event_type_name || x.type?.name || "Подія", formatDateTime(x.starts_at || x.start_at, true), projectOf(x), EVENT_STATUSES[x.status] || x.status_name || x.status].filter(Boolean).join(" · ")} />}</DashboardWidgetCard>;

@@ -21,6 +21,23 @@ export const optionalPhone = z.string()
     return digitCount >= 7 && digitCount <= 15;
   }, "Телефон має містити від 7 до 15 цифр");
 
+export function httpWebsite(value) {
+  if (!/^https?:\/\//i.test(value ?? "")) return null;
+  try {
+    const url = new URL(value);
+    return url.hostname ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+export const parseClientTags = (value) => [...new Set(value.split("\n").map((tag) => tag.trim()).filter(Boolean))];
+export const clientTagsError = (value) => {
+  const tags = parseClientTags(value);
+  return tags.length > 100 || tags.some((tag) => [...tag].length > 100)
+    ? "До 100 тегів, не більше 100 символів у кожному" : "";
+};
+
 export const clientSchema = z.object({
   client_type: z.enum(["individual", "sole_proprietor", "legal_entity"], { error: "Оберіть тип клієнта" }),
   name: z.string().trim().min(1, "Вкажіть ПІБ або найменування").max(255, "Не більше 255 символів"),
@@ -28,10 +45,14 @@ export const clientSchema = z.object({
   signatory: optionalTrimmed(255),
   signatory_position: optionalTrimmed(255),
   signatory_authority: optionalTrimmed(1000, "Не більше 1000 символів"),
-  email: optionalEmail,
-  phone: optionalPhone,
+  email: optionalEmail.pipe(optionalTrimmed(255)),
+  phone: optionalTrimmed(50).transform((value) => value === DEFAULT_PHONE_PREFIX ? "" : value),
+  birth_date: z.union([z.literal(""), z.iso.date()]).default(""),
+  website: z.string().trim().refine((value) => !value || httpWebsite(value), "Вкажіть адресу сайту з http:// або https://").default(""),
+  contact_access: optionalTrimmed(100).default(""),
+  tags: z.string().refine((value) => !clientTagsError(value), "До 100 тегів, не більше 100 символів у кожному").default(""),
   responsible_user_id: z.string(),
-  notes: z.string().max(10000, "Нотатка занадто довга"),
+  notes: z.string().max(50000, "Нотатка занадто довга"),
 }).superRefine((data, context) => {
   if (!data.tax_code) return;
   const expectedLength = clientTaxCodeLength(data.client_type);
@@ -53,4 +74,16 @@ export const contactSchema = z.object({
 
 export function emptyToNull(values) {
   return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, typeof value === "string" && !value.trim() ? null : value]));
+}
+
+export function clientPayload(values, client, dirtyFields = {}) {
+  const payload = { ...emptyToNull(values), tags: parseClientTags(values.tags) };
+  if (client) {
+    const changes = Object.fromEntries(Object.entries(payload).filter(([key]) => dirtyFields[key]));
+    if (values.client_type === "legal_entity" && client.birth_date) changes.birth_date = null;
+    return changes;
+  }
+  if (values.client_type === "legal_entity") delete payload.birth_date;
+  return Object.fromEntries(Object.entries(payload).filter(([, value]) =>
+    value != null && (!Array.isArray(value) || value.length > 0)));
 }

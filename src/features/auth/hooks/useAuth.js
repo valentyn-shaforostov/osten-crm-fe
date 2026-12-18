@@ -22,6 +22,10 @@ export async function clearAuthenticatedState(queryClient) {
   await queryClient.cancelQueries({ queryKey: authQueryKey });
   queryClient.setQueryData(authQueryKey, null);
   queryClient.setQueriesData({ queryKey: ["auth", "sessions"] }, []);
+  for (const key of ["imports", "import-directory", "activities", "activity-types"]) {
+    await queryClient.cancelQueries({ queryKey: [key] });
+    queryClient.removeQueries({ queryKey: [key] });
+  }
 }
 
 export function useAuth() {

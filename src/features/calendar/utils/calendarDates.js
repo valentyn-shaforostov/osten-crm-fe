@@ -1,6 +1,6 @@
 export const CRM_TIME_ZONE = "Europe/Kyiv";
 export const UK_LOCALE = "uk-UA";
-const DAY = 86_400_000;
+
 
 export function parseDateKey(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
@@ -16,11 +16,12 @@ export function dateKey(date) {
 export function todayKey() { return zonedDateKey(new Date()); }
 
 export function zonedParts(value) {
+  if (value == null || value === "") return null;
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: CRM_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
   }).formatToParts(date);
   return Object.fromEntries(parts.map(({ type, value: part }) => [type, part]));
 }
@@ -36,7 +37,7 @@ export function zonedTime(value) {
 }
 
 export function itemDateKey(item) {
-  const value = item.entity_type === "task" ? (item.due_at || item.date) : (item.starts_at || item.date);
+  const value = item.entity_type === "task" ? (item.due_at || item.end_date || item.date) : (item.starts_at || item.date);
   if (!value) return "";
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
   return zonedDateKey(value);
@@ -76,7 +77,7 @@ export function movePeriod(view, key, amount) {
 
 export function rangeDays(from, to) {
   const result = []; let cursor = parseDateKey(from); const end = parseDateKey(to);
-  while (cursor <= end && result.length < 50) { result.push(dateKey(cursor)); cursor = new Date(cursor.getTime() + DAY); }
+  while (cursor <= end && result.length < 50) { result.push(dateKey(cursor)); cursor.setDate(cursor.getDate() + 1); }
   return result;
 }
 
@@ -93,15 +94,21 @@ export function localDateTime(key, time = "") { return time ? `${key}T${time}` :
 
 export function crmDateTimePayload(value) {
   if (!value) return null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value);
+  const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})(?::(\d{2})(\.\d{1,3})?)?$/.exec(value);
   if (!match) return null;
-  const target = Date.UTC(+match[1], +match[2] - 1, +match[3], +match[4], +match[5]);
-  let instant = target;
-  for (let index = 0; index < 2; index += 1) {
-    const p = zonedParts(new Date(instant));
-    const displayed = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute);
-    instant += target - displayed;
-  }
-  return new Date(instant).toISOString();
+  const wallTime = `${match[1]}:${match[2] || "00"}`;
+  const target = Date.parse(`${wallTime}${match[3] || ""}Z`);
+  if (!Number.isFinite(target)) return null;
+  const offsets = new Set([-24, 24].map((hours) => {
+    const sample = target + hours * 3_600_000;
+    const p = zonedParts(sample);
+    return Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`) - Math.floor(sample / 1000) * 1000;
+  }));
+  const matches = [...offsets].map((offset) => target - offset).filter((instant) => crmLocalDateTime(instant) === wallTime);
+  return matches.length === 1 ? new Date(matches[0]).toISOString() : null;
+}
+
+export function crmLocalDateTime(value) {
+  const p = zonedParts(value);
+  return p ? `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}` : "";
 }

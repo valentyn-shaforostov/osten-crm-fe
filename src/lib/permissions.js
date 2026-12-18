@@ -1,8 +1,10 @@
 const resourceLabels = {
+  imports: "Імпорт даних",
   users: "Співробітники", roles: "Ролі", permissions: "Права доступу",
   clients: "Клієнти", leads: "Потенційні клієнти", projects: "Проєкти",
   cases: "Справи",
-  invoices: "Рахунки та фінанси", finance: "Фінанси", payments: "Оплати",
+  invoices: "Рахунки та фінанси", finance: "Фінанси", finances: "Фінанси", payments: "Оплати",
+  expenses: "Витрати", expense_categories: "Категорії витрат",
   tasks: "Завдання", events: "Події", calendar: "Календар",
   activities: "Активності", time_entries: "Облік робочого часу",
   dashboard: "Головна сторінка", reports: "Звіти", settings: "Налаштування",
@@ -10,6 +12,22 @@ const resourceLabels = {
   lead_stages: "Етапи потенційних клієнтів", event_types: "Типи подій",
 };
 const actionLabels = {
+  "clients.prepare": "Підготовка імпорту клієнтів",
+  "clients.execute": "Виконання імпорту клієнтів",
+  "projects.prepare": "Підготовка імпорту проєктів",
+  "projects.execute": "Виконання імпорту проєктів",
+  "activities.prepare": "Підготовка імпорту активностей",
+  "activities.execute": "Виконання імпорту активностей",
+  "tasks_events.prepare": "Підготовка імпорту завдань і подій",
+  "tasks_events.execute": "Виконання імпорту завдань і подій",
+  "time.view_own": "Перегляд звітів про власний час",
+  "time.view_all": "Перегляд звітів про час усіх співробітників",
+  "employees.view": "Перегляд звітів про співробітників",
+  "projects.view": "Перегляд звітів про проєкти",
+  "events.view": "Перегляд звітів про події",
+  "leads.view": "Перегляд звітів про потенційних клієнтів",
+  "finances.view": "Перегляд фінансових звітів",
+  "debts.view": "Перегляд заборгованості",
   view: "Перегляд", create: "Створення", update: "Редагування",
   edit: "Редагування", delete: "Видалення",
   archive: "Архівування", restore: "Відновлення", manage: "Управління",
@@ -18,7 +36,26 @@ const actionLabels = {
   view_all: "Перегляд усіх", comment: "Коментування", manage_comments: "Керування коментарями", manage_checklist: "Керування чек-листом", track_time: "Облік часу",
   view_own: "Перегляд власних", view_team: "Перегляд команди",
   export: "Експорт", approve: "Погодження", issue: "Виставлення",
+  export_internal: "Експорт внутрішніх звітів", export_client: "Експорт клієнтських звітів",
+  update_own: "Редагування власних записів часу", delete_own: "Видалення власних записів часу",
+  manage_all: "Керування записами часу всіх співробітників",
+  reschedule: "Перенесення подій", void: "Анулювання",
   record_payment: "Реєстрація оплат", manage_roles: "Керування ролями",
+};
+
+const specificLabels = {
+  "expenses.company.view": "Перегляд витрат компанії",
+  "expenses.company.create": "Створення витрат компанії",
+  "expenses.company.update": "Редагування витрат компанії",
+  "expenses.company.void": "Анулювання витрат компанії",
+  "expenses.project.view": "Перегляд витрат проєктів",
+  "expenses.project.create": "Створення витрат проєктів",
+  "expenses.project.update": "Редагування витрат проєктів",
+  "expenses.project.void": "Анулювання витрат проєктів",
+  "finances.company.view": "Перегляд фінансів компанії",
+  "finances.project.view": "Перегляд фінансів проєктів",
+  "events.manage_catalogs": "Керування типами подій",
+  "leads.manage_catalogs": "Керування етапами потенційних клієнтів",
 };
 
 export function permissionCode(permission) {
@@ -27,17 +64,12 @@ export function permissionCode(permission) {
 }
 
 export function permissionLabel(permission) {
-  if (typeof permission === "object" && permission?.name) return permission.name;
   const code = permissionCode(permission);
-  if (!code) return "Право доступу";
+  if (!code) return permission?.name || "Право доступу";
   const [resource, ...actionParts] = code.split(".");
-  const action = actionParts.join(".");
   const resourceLabel = resourceLabels[resource];
-  const actionLabel = actionLabels[action];
-  if (resourceLabel && actionLabel) return `${resourceLabel}: ${actionLabel}`;
-  if (actionLabel) return actionLabel;
-  if (resourceLabel) return `${resourceLabel}: додаткове право доступу`;
-  return "Додаткове право доступу";
+  const actionLabel = specificLabels[code] || actionLabels[actionParts.join(".")];
+  return permission?.name || (resourceLabel && actionLabel ? `${resourceLabel}: ${actionLabel}` : code);
 }
 
 export function groupPermissions(permissions = []) {
@@ -47,11 +79,12 @@ export function groupPermissions(permissions = []) {
     const [resource, ...actionParts] = code.split(".");
     const action = actionParts.join(".");
     const key = resource || "other";
-    if (!groups[key]) groups[key] = { key, label: resourceLabels[key] || (/[Ѐ-ӿ]/.test(permission?.resource_name || "") ? permission.resource_name : "Інші права"), permissions: [] };
+    const label = resourceLabels[key] || permission?.resource_name || `Ресурс «${key}»`;
+    if (!groups[key]) groups[key] = { key, label, permissions: [] };
     groups[key].permissions.push({
       ...((typeof permission === "object" && permission) || {}), code,
-      label: permission?.name || actionLabels[action] || "Додаткове право доступу",
+      label: permission?.name || specificLabels[code] || (resourceLabels[key] && actionLabels[action]) || code,
     });
     return groups;
-  }, {});
+  }, Object.create(null));
 }

@@ -7,7 +7,13 @@ export const projectKeys = {
   notesRoot: (id) => ["projects", id, "notes"], history: (id, params) => ["projects", id, "history", params], historyRoot: (id) => ["projects", id, "history"],
 };
 
-export function useProjects(filters) { return useQuery({ queryKey: projectKeys.list(filters), queryFn: () => api.getProjects(filters) }); }
+export function useProjects(filters, { excludeCompleted = false } = {}) {
+  const key = projectKeys.list(filters);
+  return useQuery({
+    queryKey: excludeCompleted ? [...key, "without-completed"] : key,
+    queryFn: ({ signal }) => (excludeCompleted ? api.getUnfinishedProjects : api.getProjects)(filters, { signal }),
+  });
+}
 export function useProject(id) { return useQuery({ queryKey: projectKeys.detail(id), queryFn: () => api.getProject(id), enabled: Boolean(id) }); }
 export function useProjectHistory(id, params) { return useQuery({ queryKey: projectKeys.history(id, params), queryFn: () => api.getProjectHistory(id, params), enabled: Boolean(id) }); }
 

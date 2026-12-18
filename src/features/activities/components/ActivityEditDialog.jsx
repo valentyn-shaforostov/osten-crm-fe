@@ -1,14 +1,8 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
-import { activityProject, activityTask, localDateValue } from "@/features/activities/utils/activity";
-import { timerDescription } from "@/features/tasks/utils/timeDescription";
+import { ActivityForm } from "./ActivityForm";
 
 export function ActivityEditDialog({ activity, pending, error, onClose, onSubmit }) {
-  const durationMinutes = Math.round((activity.duration_seconds || 0) / 60); const task = activityTask(activity); const project = activityProject(activity); const originalStart = new Date(activity.started_at || activity.activity_date); const originalTime = Number.isNaN(originalStart.getTime()) ? "12:00" : `${String(originalStart.getHours()).padStart(2, "0")}:${String(originalStart.getMinutes()).padStart(2, "0")}`;
-  const [form, setForm] = useState({ date: localDateValue(originalStart), time: originalTime, hours: Math.floor(durationMinutes / 60), minutes: durationMinutes % 60, description: activity.description || (task ? timerDescription(task) : ""), is_billable: Boolean(activity.is_billable) });
-  const totalMinutes = Number(form.hours) * 60 + Number(form.minutes);
-  return <Modal open title="Редагування активності" onClose={onClose}><form className="space-y-4" onSubmit={(event) => { event.preventDefault(); if (totalMinutes > 0) onSubmit({ started_at: new Date(`${form.date}T${form.time}:00`).toISOString(), duration_seconds: totalMinutes * 60, description: task ? timerDescription(task, form.description) : form.description.trim() || null, is_billable: form.is_billable }); }}><div className="rounded-xl bg-canvas-soft p-3 text-sm"><span className="block text-xs text-copy-muted">Проєкт і завдання</span><b>{project?.name || project?.project_number || "Без проєкту"}</b>{task && <span className="block text-copy-muted">{task.title || task.name || task.task_number}</span>}</div><Field label="Дата"><Input type="date" required value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} /></Field><div className="grid grid-cols-2 gap-3"><Field label="Години"><Input type="number" min="0" value={form.hours} onChange={(event) => setForm({ ...form, hours: event.target.value })} /></Field><Field label="Хвилини"><Input type="number" min="0" max="59" value={form.minutes} onChange={(event) => setForm({ ...form, minutes: event.target.value })} /></Field></div><Field label="Опис"><textarea className="min-h-28 w-full rounded-xl border border-outline bg-surface p-3 text-sm" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></Field><label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={form.is_billable} onChange={(event) => setForm({ ...form, is_billable: event.target.checked })} />Оплачуваний час</label>{totalMinutes <= 0 && <p className="text-xs text-danger">Тривалість має бути більшою за нуль</p>}{error && <p className="text-sm text-danger">{error}</p>}<div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Скасувати</Button><Button type="submit" disabled={pending || totalMinutes <= 0}>{pending ? "Зберігаємо…" : "Зберегти"}</Button></div></form></Modal>;
+  return <Modal open title="Редагування активності" dismissible={!pending} onClose={onClose}>
+    <ActivityForm activity={activity} pending={pending} error={error} onClose={onClose} onSubmit={onSubmit} />
+  </Modal>;
 }
