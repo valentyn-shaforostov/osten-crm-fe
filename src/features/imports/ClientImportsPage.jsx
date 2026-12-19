@@ -80,7 +80,7 @@ function ClientImportHistory({ canExecute }) {
 function HistoryProgress({ batch, enabled }) {
   const progress = useImportRead(batch.id, "progress", undefined, enabled && (active.has(batch.status) || terminal.has(batch.status)));
   const data = progress.data;
-  return data ? <span>{data.total_rows - data.remaining} / {data.total_rows} · створено {data.created} · помилок {data.errors}</span> : "—";
+  return data ? <span>{data.processed ?? (data.total_rows - data.remaining)} / {data.total_rows} · створено {data.created} · помилок {data.errors}</span> : "—";
 }
 
 function ClientBatch({ id, canExecute, canCreate }) {
@@ -283,9 +283,9 @@ function ClientBatch({ id, canExecute, canCreate }) {
 
 function ClientProgress({ data }) {
   return <>
-    <progress className="w-full accent-ink" aria-label="Прогрес імпорту" value={data.total_rows - data.remaining} max={Math.max(1, data.total_rows)} />
+    <progress className="w-full accent-ink" aria-label="Прогрес імпорту" value={data.processed ?? (data.total_rows - data.remaining)} max={Math.max(1, data.total_rows)} />
     <Metrics entries={[
-      ["Усього рядків", data.total_rows], ["Оброблено", data.total_rows - data.remaining], ["Створено клієнтів", data.created],
+      ["Усього рядків", data.total_rows], ["Оброблено", data.processed ?? (data.total_rows - data.remaining)], ["Створено клієнтів", data.created],
       ["Пов’язано з карткою", data.already_imported], ["Пропущено", data.skipped], ["Помилки", data.errors], ["Залишилося", data.remaining],
     ]} />
   </>;

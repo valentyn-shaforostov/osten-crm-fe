@@ -4,7 +4,7 @@ umask 022
 
 fail() { echo "$*" >&2; exit 1; }
 
-root=${1:?Document Root required}
+root=${1:?release root required}
 origin=${2:?HTTPS origin required}
 operation=${3:?Operation required}
 release=${4:?Release ID required}
@@ -12,7 +12,7 @@ archive_size=${5:-}
 [[ $origin =~ ^https://[a-zA-Z0-9][a-zA-Z0-9.-]+$ ]] || fail "Invalid HTTPS origin"
 [[ $release =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]] || fail "Invalid release ID"
 [[ -z $archive_size || $archive_size =~ ^[1-9][0-9]*$ ]] || fail "Invalid archive size"
-[[ $root == /* && $root != / && $(cd -- "$root" && pwd -P) == "$root" ]] || fail "Expected canonical Document Root"
+[[ $root =~ ^/[a-zA-Z0-9_./-]+$ && $root != / && $(cd -- "$root" && pwd -P) == "$root" ]] || fail "Expected canonical release root"
 cd -- "$root"
 marker=.osten-frontend-target
 [[ -f $marker && ! -L $marker ]] || fail "Missing frontend target marker"
@@ -21,30 +21,24 @@ marker=.osten-frontend-target
 exec 9<"$marker"
 flock -n -x 9 || fail "Frontend publication is already running"
 
-releases=__osten_releases
+releases=releases
 [[ ! -L $releases ]] || fail "Release directory is a symlink"
 mkdir -p -- "$releases"
 stage=$(mktemp -d "$releases/.stage.XXXXXXXX")
 switched=false
-had_index=false
-installed_htaccess=false
+previous=
 
 cleanup() {
   local status=$?
   trap - EXIT
   if [[ $status != 0 && $switched == true ]]; then
-    if [[ $had_index == true ]]; then
-      mv -fT -- "$stage/previous.html" index.html || {
-        echo "Automatic rollback failed. Previous index is in $stage/previous.html" >&2
-        exit 1
-      }
+    if [[ -n $previous ]]; then
+      ln -s -- "$previous" "$stage/restore"
+      mv -fT -- "$stage/restore" current
     else
-      rm -- index.html || exit 1
+      rm -- current
     fi
-    echo "Previous index restored" >&2
-  fi
-  if [[ $status != 0 && $installed_htaccess == true ]]; then
-    rm -- .htaccess || exit 1
+    echo "Frontend activation reverted" >&2
   fi
   rm -rf -- "$stage"
   exit "$status"
@@ -52,15 +46,21 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
-[[ ! -L index.html && ! -d index.html && ! -L .htaccess && ! -d .htaccess ]] || fail "Managed files must not be symlinks"
-if [[ -e index.html ]]; then
-  current=$(sed -nE 's@.*"/__osten_releases/([a-f0-9]{40}-[0-9]+-[0-9]+)/assets/[^"]+".*@\1@p' index.html | sort -u)
-  [[ $current =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]] &&
-    cmp -s index.html "$releases/$current/index.html" ||
-    fail "Existing index.html is not a managed frontend release"
-  cp -p -- index.html "$stage/previous.html"
-  had_index=true
+if [[ -e current || -L current ]]; then
+  previous=$(readlink current) || fail "Current must be a symlink"
+  [[ $previous =~ ^releases/[a-f0-9]{40}-[0-9]+-[0-9]+$ && -d $previous && ! -L $previous ]] ||
+    fail "Invalid current release"
 fi
+
+verify_payload() (
+  cd -- "$1"
+  [[ -s index.html && -s SHA256SUMS && -d assets && $(cat release.txt) == "$release" ]] || exit 1
+  test -z "$(find . ! -type d ! -type f -print)" || exit 1
+  awk '$0 !~ /^[a-f0-9]{64}  (index\.html|release\.txt|assets\/[A-Za-z0-9_.-]+)$/ {exit 1}' SHA256SUMS || exit 1
+  find . -type f ! -path './SHA256SUMS' -printf '%P\n' | sort > "$root/$stage/files" || exit 1
+  cut -c67- SHA256SUMS | sort | cmp - "$root/$stage/files" || exit 1
+  sha256sum --strict --check --status SHA256SUMS
+)
 
 target="$releases/$release"
 case "$operation" in
@@ -68,28 +68,22 @@ case "$operation" in
     [[ ! -e $target && ! -L $target ]] || fail "Release ID already exists"
     mkdir "$stage/build"
     if [[ -n $archive_size ]]; then
-      # Leave the rest of stdin available for the runner's activation decision.
-      head -c "$archive_size" | tar --no-same-owner -xf - -C "$stage/build"
+      head -c "$archive_size" | tar --no-same-owner --no-same-permissions -xf - -C "$stage/build"
     else
-      tar --no-same-owner -xf - -C "$stage/build"
+      tar --no-same-owner --no-same-permissions -xf - -C "$stage/build"
     fi
-    [[ -s $stage/build/index.html && -s $stage/build/.htaccess ]] || fail "Incomplete release"
-    if [[ -e .htaccess ]]; then
-      cmp -s .htaccess "$stage/build/.htaccess" || fail "Existing .htaccess differs from the deployment template"
-    fi
-    mv -- "$stage/build/.htaccess" "$stage/apache.conf"
+    verify_payload "$stage/build" || fail "Release integrity verification failed"
     mv -T -- "$stage/build" "$target"
     ;;
   rollback)
-    [[ -f .htaccess && -d $target && ! -L $target && -s $target/index.html ]] ||
-      fail "Stored release or Apache configuration is missing"
+    [[ -d $target && ! -L $target ]] && verify_payload "$target" || fail "Stored release integrity verification failed"
     ;;
   *) fail "Unknown operation" ;;
 esac
 
 fetch() {
-  local path=$1 expected=$2 timeout=${3:-15} label=${1%%\?*} response expected_type
-  response=$(curl --silent --show-error --connect-timeout 5 --max-time "$timeout" \
+  local path=$1 expected=$2 label=${1%%\?*} response expected_type
+  response=$(curl --silent --show-error --connect-timeout 5 --max-time 15 \
     --header 'Cache-Control: no-cache' --compressed \
     --output "$stage/response" --write-out '%{http_code} %{content_type}' "$origin$path") || {
       echo "HTTPS request failed for $label" >&2
@@ -97,7 +91,6 @@ fetch() {
     }
   if [[ $response != "200 "* ]]; then
     echo "HTTPS verification failed for $label (HTTP ${response%% *})" >&2
-    [[ $response == "404 "* ]] && return 44
     return 1
   fi
   if ! cmp -s "$stage/response" "$expected"; then
@@ -106,6 +99,8 @@ fetch() {
   fi
   case "$expected" in
     *.js) expected_type='(text|application)/(x-)?javascript' ;;
+    *.txt) expected_type='text/plain' ;;
+    *.woff2) expected_type='font/woff2' ;;
     *.css) expected_type='text/css' ;;
     *) expected_type='text/html' ;;
   esac
@@ -115,44 +110,8 @@ fetch() {
   fi
 }
 
-verify_route() {
-  local route=$1 deadline=$2 fresh=${3:-false}
-  local attempt=1 timeout remaining path status delay
-  while true; do
-    timeout=15
-    if (( deadline > 0 )); then
-      remaining=$((deadline - SECONDS))
-      (( remaining > 0 )) || fail "SPA readiness timed out after 60 seconds at $route"
-      if (( remaining < timeout )); then timeout=$remaining; fi
-      echo "SPA readiness: $route, attempt $attempt (${remaining}s remaining)"
-    fi
-    path=$route
-    if [[ $fresh == true ]]; then
-      path="$route?osten_readiness=$release-$attempt"
-    fi
-    if fetch "$path" index.html "$timeout"; then
-      return 0
-    else
-      status=$?
-    fi
-    (( status == 44 )) || return "$status"
-    if (( deadline > 0 )); then
-      # LiteSpeed can briefly return 404 after .htaccess is first created.
-      remaining=$((deadline - SECONDS))
-      (( remaining > 0 )) || fail "SPA readiness timed out after 60 seconds at $route"
-      delay=3
-      if (( remaining < delay )); then delay=$remaining; fi
-      sleep "$delay"
-    else
-      (( attempt < 6 )) || return "$status"
-      sleep 1
-    fi
-    attempt=$((attempt + 1))
-  done
-}
-
-# Verify referenced entry JS/CSS through the public vhost before changing index.html.
-entries=$(sed -nE 's@.*(src|href)="(/__osten_releases/[^"]+/assets/[^"]+)".*@\2@p' "$target/index.html")
+# Verify HTML entry assets through the public vhost before activating the release.
+entries=$(sed -nE 's@.*(src|href)="(/releases/[^"]+/assets/[^"]+)".*@\2@p' "$target/index.html")
 [[ -n $entries ]] || fail "No release assets referenced"
 while IFS= read -r entry; do
   [[ $entry == "/$target/assets/"* ]] || fail "Unexpected release asset URL"
@@ -169,22 +128,39 @@ if [[ -n $archive_size ]]; then
   esac
 fi
 
-deadline=0
-if [[ $operation == publish && ! -e .htaccess ]]; then
-  ln -- "$stage/apache.conf" .htaccess
-  installed_htaccess=true
-  deadline=$((SECONDS + 60))
+if [[ -n $previous && $previous != "$target" ]]; then
+  ln -s -- "$previous" "$stage/previous"
 fi
-
-cp -p -- "$target/index.html" "$stage/new.html"
+ln -s -- "$target" "$stage/next"
 switched=true
-mv -fT -- "$stage/new.html" index.html
+mv -fT -- "$stage/next" current
 
-if [[ $installed_htaccess == true ]]; then
-  verify_route /settings/security "$deadline" true
-  verify_route /reports/time "$deadline" true
-fi
 for route in / /settings/security /login /forgot-password /reset-password /accept-invitation; do
-  verify_route "$route" "$deadline"
+  fetch "$route?release=$release" "$target/index.html"
 done
+fetch "/release.txt?release=$release" "$target/release.txt"
+api=$(curl -sS --max-time 15 -H "Origin: $origin" -D "$stage/api-headers" -o "$stage/api" -w '%{http_code} %{content_type}' "$origin/api/v1/auth/me")
+[[ $api =~ ^401\ application/json([[:space:]]|\;|$) ]] || fail "Unexpected unauthenticated API response: $api"
+cors=$(awk 'tolower($1) == "access-control-allow-origin:" { sub(/\r$/, "", $2); print $2 }' "$stage/api-headers")
+[[ -z $cors || $cors == "$origin" ]] || fail "Unexpected API CORS origin"
+missing=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$origin/$target/assets/missing-smoke.js")
+[[ $missing == 404 ]] || fail "Missing release asset did not return 404"
+
+touch -- "$target"
+if [[ -L $stage/previous ]]; then
+  touch -- "$previous"
+  mv -fT -- "$stage/previous" previous
+fi
+switched=false
+# Keep the five most recent releases plus those active or published within seven days.
+count=0
+while IFS= read -r candidate; do
+  [[ $candidate =~ ^[a-f0-9]{40}-[0-9]+-[0-9]+$ ]] || continue
+  count=$((count + 1))
+  old="$releases/$candidate"
+  if (( count > 5 )) && [[ $old != "$target" && $old != "$previous" &&
+      $old != "$(readlink previous || true)" && -n $(find "$old" -maxdepth 0 -mtime +7 -print) ]]; then
+    rm -rf -- "$old" || echo "Could not prune $old" >&2
+  fi
+done < <(find "$releases" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %f\n' | sort -nr | cut -d' ' -f2)
 echo "$operation verified over HTTPS for $release"

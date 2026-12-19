@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+// The standalone Node runner uses a relative import without Vite aliases.
+// noinspection ES6PreferShortImport
 import { projectId, reports } from "../src/features/reports/__tests__/fixtures.js";
 
 const require = createRequire(import.meta.url);
@@ -57,6 +59,8 @@ async function fixtureContext(browser, viewport) {
     else if (path === '/finances/overview' || path === '/finances/cash-flow') json = { by_currency: [] };
     else if (path === '/finances/debts') json = { ...list([{ ...example, invoice_id: id, invoice_number: 'INV-MOBILE', invoice_amount: '1234567.89' }]), totals_by_currency: [] };
     else if (path === '/calendar') json = list([{...example, entity_type:'event'}, {...example, entity_type:'task'}]);
+    else if (path === "/projects" && new URL(route.request().url()).searchParams.get("status") === "completed") json = list([]);
+    else if (path === "/activities/me") json = list([example]);
     else if (path === "/users") json = list([{ ...example, first_name: "Олександр", last_name: "ДовгеПрізвище".repeat(14) }]);
     else if (/^\/(clients|leads|projects|tasks|events|users|roles|invoices|payments|expenses|expense-categories|event-types|activities)$/.test(path)) json = list([example]);
     else if (path.endsWith('/' + id)) json = example;

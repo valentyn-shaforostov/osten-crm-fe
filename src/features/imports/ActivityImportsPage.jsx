@@ -102,7 +102,7 @@ function ActivityBatchContent({ batch, executeAllowed }) {
         const latest = await readImport(id, "progress", undefined, controller.signal);
         update(latest);
         const result = await runImport(id, latest, {
-          signal: controller.signal, onProgress: update, recover: true, maxRequests: 3100,
+          signal: controller.signal, onProgress: update, recover: true,
         });
         if (lock.current.stopped) setNotice("Виконання в цій вкладці зупинено. Можна продовжити з поточного стану.");
         else if (result.conflict) setNotice("Дані імпорту змінилися. Перевірте оновлений стан і повторіть дію.");

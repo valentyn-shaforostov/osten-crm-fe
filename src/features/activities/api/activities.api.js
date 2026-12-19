@@ -6,12 +6,12 @@ function summaryResult(response) {
   return { ...summary, totalDurationSeconds: summary?.total_duration_seconds ?? summary?.duration_seconds ?? summary?.total_seconds ?? null };
 }
 
-export async function getMyActivities(params) {
-  return listResult(await apiClient.get("/activities/me", { params }), "activities");
+export async function getMyActivities(params, signal) {
+  return listResult(await apiClient.get("/activities/me", { params, signal }), "activities");
 }
 
-export async function getMyActivitiesSummary(params) {
-  return summaryResult(await apiClient.get("/activities/me/summary", { params }));
+export async function getMyActivitiesSummary(params, signal) {
+  return summaryResult(await apiClient.get("/activities/me/summary", { params, signal }));
 }
 
 export async function createActivity(data) {
@@ -30,12 +30,12 @@ export async function deleteActivity(activityId) {
   await apiClient.delete(`/activities/${encodeURIComponent(activityId)}`);
 }
 
-export async function getProjectActivities(projectId, params) {
-  return listResult(await apiClient.get(`/projects/${encodeURIComponent(projectId)}/activities`, { params }), "activities");
+export async function getProjectActivities(projectId, params, signal) {
+  return listResult(await apiClient.get(`/projects/${encodeURIComponent(projectId)}/activities`, { params, signal }), "activities");
 }
 
-export async function getProjectActivitiesSummary(projectId, params) {
-  return summaryResult(await apiClient.get(`/projects/${encodeURIComponent(projectId)}/activities/summary`, { params }));
+export async function getProjectActivitiesSummary(projectId, params, signal) {
+  return summaryResult(await apiClient.get(`/projects/${encodeURIComponent(projectId)}/activities/summary`, { params, signal }));
 }
 
 export async function getActivityTypes(signal) {

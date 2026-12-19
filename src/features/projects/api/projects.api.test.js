@@ -42,6 +42,28 @@ describe("projects API", () => {
       items: projects.slice(0, 2), total: 100,
     });
   });
+  it("loads a deep unfinished page directly when there are no completed matches", async () => {
+    const requests = [];
+    const projects = Array.from({ length: 3000 }, (_, id) => ({ id, status: "new" }));
+    server.use(http.get("*/api/v1/projects", ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      const page = Number(params.get("page"));
+      const pageSize = Number(params.get("page_size"));
+      const status = params.get("status");
+      requests.push([status, page, pageSize]);
+      const matches = status ? [] : projects;
+      return HttpResponse.json({
+        items: matches.slice((page - 1) * pageSize, page * pageSize),
+        total: matches.length, page, page_size: pageSize,
+      });
+    }));
+
+    await expect(api.getUnfinishedProjects({ page: 100, page_size: 20 })).resolves.toMatchObject({
+      items: projects.slice(1980, 2000), page: 100, total: 3000,
+    });
+    expect(requests).toEqual([["completed", 1, 1], [null, 100, 20]]);
+  });
+
   it("loads details, notes and history", async () => { server.use(http.get("*/api/v1/projects/p1", () => HttpResponse.json({ project: { id: "p1" } })), http.get("*/api/v1/projects/p1/notes", () => HttpResponse.json({ notes: [{ id: "n1" }], total: 1 })), http.get("*/api/v1/projects/p1/history", () => HttpResponse.json({ history: [{ id: "h1" }], total: 1 }))); await expect(api.getProject("p1")).resolves.toMatchObject({ id: "p1" }); await expect(api.getProjectNotes("p1")).resolves.toMatchObject({ items: [{ id: "n1" }] }); await expect(api.getProjectHistory("p1")).resolves.toMatchObject({ items: [{ id: "h1" }] }); });
   it("uses CSRF on project and note mutations", async () => { const check = (request) => expect(request.headers.get("x-csrf-token")).toBe("csrf-projects"); server.use(csrf,
     http.post("*/api/v1/projects", async ({ request }) => { check(request); return HttpResponse.json({ project: { id: "p1", ...await request.json() } }); }),

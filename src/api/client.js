@@ -15,6 +15,8 @@ const unavailableListeners = new Set();
 
 let csrfToken = null;
 let csrfRequest = null;
+let sessionVersion = 0;
+const requestSessionVersions = new WeakMap();
 
 export class ApiError extends Error {
   constructor(message, { status = 0, code = null, fieldErrors = {}, data = null } = {}) {
@@ -80,29 +82,37 @@ export function clearCsrfToken() {
   csrfRequest = null;
 }
 
+export function clearApiSession() {
+  sessionVersion += 1;
+  clearCsrfToken();
+}
+
 export async function ensureCsrfToken({ force = false } = {}) {
   if (csrfToken && !force) return csrfToken;
   if (csrfRequest) return csrfRequest;
 
-  csrfRequest = axios
+  const request = axios
     .get(`${baseURL}${endpoints.auth.csrf}`, { withCredentials: true })
     .then((response) => {
       const token = readCsrfToken(response);
       if (!token) throw new ApiError("Сервер не повернув CSRF-токен", { status: response.status });
+      if (csrfRequest !== request) throw new axios.CanceledError();
       csrfToken = token;
       return token;
     })
     .catch((error) => {
+      if (csrfRequest !== request) throw error;
       csrfToken = null;
       const normalizedError = normalizeApiError(error);
       if (normalizedError.status === 401) reportSessionExpired();
       throw normalizedError;
     })
     .finally(() => {
-      csrfRequest = null;
+      if (csrfRequest === request) csrfRequest = null;
     });
 
-  return csrfRequest;
+  csrfRequest = request;
+  return request;
 }
 
 export function onSessionExpired(listener) {
@@ -142,6 +152,7 @@ function isCsrfFailure(error) {
 export const apiClient = axios.create({ baseURL, withCredentials: true });
 
 apiClient.interceptors.request.use(async (config) => {
+  requestSessionVersions.set(config, sessionVersion);
   const method = config.method?.toLowerCase();
   if (unsafeMethods.has(method) && !isPublicMutation(config)) {
     const token = await ensureCsrfToken();
@@ -151,9 +162,13 @@ apiClient.interceptors.request.use(async (config) => {
 });
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (requestSessionVersions.get(response.config) !== sessionVersion) throw new axios.CanceledError();
+    return response;
+  },
   async (error) => {
     const config = error.config;
+    if (config && requestSessionVersions.get(config) !== sessionVersion) throw new axios.CanceledError();
     if (
       error.response?.status === 403 &&
       config &&

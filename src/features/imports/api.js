@@ -30,7 +30,7 @@ export async function writeImport(id, action, revision, values, row) {
   };
   const [method, suffix] = routes[action];
   const { data, status } = await apiClient.request({
-    method, url: path(id, suffix), data: { expected_revision: revision, ...values }, timeout: 30_000,
+    method, url: path(id, suffix), data: { expected_revision: revision, ...values }, timeout: action === "execute" ? 65_000 : 30_000,
   });
   return { data, status };
 }

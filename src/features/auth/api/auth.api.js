@@ -10,8 +10,8 @@ export async function login(credentials) {
   return userFrom(response);
 }
 
-export async function getCurrentUser() {
-  const response = await apiClient.get(endpoints.auth.me);
+export async function getCurrentUser(signal) {
+  const response = await apiClient.get(endpoints.auth.me, { signal });
   return userFrom(response);
 }
 

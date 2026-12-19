@@ -401,7 +401,7 @@ function BatchWizard({ id, canPrepare, canExecute, canCreateProjects, canViewPro
       <h3 className="section-title">Виконання імпорту</h3>
       <QueryState query={progressQuery}>{(data) => <>
         <progress className="h-3 w-full accent-lime-dark" aria-label="Прогрес імпорту" max={Math.max(1, data.total_rows)}
-          value={data.total_rows - data.remaining} />
+          value={data.processed ?? (data.total_rows - data.remaining)} />
         <Metrics entries={[["Створено", data.created], ["Вже існували", data.already_imported], ["Виключено", data.skipped],
           ["Помилки й конфлікти", data.errors], ["Залишилося", data.remaining], ["Усього рядків", data.total_rows]]} />
         {data.active_until && <p className="text-sm text-copy-muted">Сервер обробляє порцію. Резервування діє до {new Date(data.active_until).toLocaleTimeString("uk-UA")}.</p>}

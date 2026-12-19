@@ -109,7 +109,7 @@ Browser smoke через chrome-devtools-cli та ізольований Chromiu
 - src/features/finances/utils/finance.js
 - docs/stage-11.1-finance-openapi.json
 - docs/stage-11.2-finance-status.md
-- scripts/check-finance-contract.mjs
+- scripts/check-api-contract.mjs
 
 ## Змінені файли
 

@@ -46,12 +46,18 @@ describe("useAuth", () => {
       http.post("*/api/v1/auth/logout", () => new HttpResponse(null, { status: 204 })),
     );
     const user = userEvent.setup();
-    renderWithQuery(<AuthProbe />);
+    const { client } = renderWithQuery(<AuthProbe />);
+    const projectKey = ["projects", "detail", "private"];
+    const clientKey = ["clients", "detail", "private"];
+    client.setQueryData(projectKey, { name: "Попередній проєкт" });
+    client.setQueryData(clientKey, { name: "Попередній клієнт" });
     expect(await screen.findByText(employee.email)).toBeInTheDocument();
     await waitFor(() => expect(getCsrfToken()).toBe("csrf"));
     await user.click(screen.getByRole("button", { name: "logout" }));
     expect(await screen.findByText("guest")).toBeInTheDocument();
     expect(getCsrfToken()).toBeNull();
+    expect(client.getQueryData(projectKey)).toBeUndefined();
+    expect(client.getQueryData(clientKey)).toBeUndefined();
   });
 
   it("keeps the session visible when the server cannot log out", async () => {

@@ -3,9 +3,9 @@ set -euo pipefail
 
 operation=${1:?Operation required}
 release=${2:?Release ID required}
-: "${SSH_HOST:?}" "${SSH_PORT:?}" "${SSH_USER:?}" "${DOCUMENT_ROOT:?}" "${SITE_ORIGIN:?}" "${FRONTEND_SSH_IDENTITY:?}" "${FRONTEND_KNOWN_HOSTS:?}"
+: "${SSH_HOST:?}" "${SSH_PORT:?}" "${SSH_USER:?}" "${RELEASE_ROOT:?}" "${SITE_ORIGIN:?}" "${FRONTEND_SSH_IDENTITY:?}" "${FRONTEND_KNOWN_HOSTS:?}"
 
-[[ $SSH_HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && $SSH_USER =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ &&
+[[ $SSH_USER != root && $SSH_HOST =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && $SSH_USER =~ ^[a-zA-Z0-9_][a-zA-Z0-9_-]*$ &&
    $SSH_PORT =~ ^[0-9]{1,5}$ ]] || { echo "Invalid SSH target" >&2; exit 1; }
 script=$(cat "$(dirname "$0")/publish.sh")
 # Quote arguments for the login shell before starting noninteractive Bash.
@@ -27,7 +27,7 @@ if [[ $operation == auto-publish ]]; then
   remote_operation=publish
 fi
 
-remote="bash -c $(quote "$script") bash $(quote "$DOCUMENT_ROOT") $(quote "$SITE_ORIGIN") $(quote "$remote_operation") $(quote "$release") $(quote "$archive_size")"
+remote="bash -c $(quote "$script") bash $(quote "$RELEASE_ROOT") $(quote "$SITE_ORIGIN") $(quote "$remote_operation") $(quote "$release") $(quote "$archive_size")"
 connection=(env -u GH_TOKEN ssh -F /dev/null -i "$FRONTEND_SSH_IDENTITY" -o IdentitiesOnly=yes -o BatchMode=yes
   -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null
   -o "UserKnownHostsFile=$FRONTEND_KNOWN_HOSTS" -o ConnectTimeout=15 -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "$remote")
@@ -46,11 +46,11 @@ case "$operation" in
     fi
 
     # Check the live branch on the runner after upload and asset verification.
-    latest_sha=$(timeout 15s gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/development" --jq .object.sha)
-    [[ $latest_sha =~ ^[a-f0-9]{40}$ ]] || { echo "Could not verify development HEAD" >&2; exit 1; }
+    latest_sha=$(timeout 15s gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+    [[ $latest_sha =~ ^[a-f0-9]{40}$ ]] || { echo "Could not verify main HEAD" >&2; exit 1; }
     decision=activate
     if [[ $latest_sha != "$GITHUB_SHA" ]]; then
-      echo "Skipping superseded SHA $GITHUB_SHA; development is $latest_sha"
+      echo "Skipping superseded SHA $GITHUB_SHA; main is $latest_sha"
       decision=superseded
     fi
     printf '%s\n' "$decision" >&7

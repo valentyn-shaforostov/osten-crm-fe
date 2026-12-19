@@ -5,12 +5,12 @@ import { unwrap } from "@/lib/api-data";
 const root = endpoints.dashboard;
 const body = (response) => response?.data?.data ?? response?.data;
 
-export async function getDashboard() { return unwrap(await apiClient.get(root), ["dashboard", "configuration"]); }
+export async function getDashboard(signal) { return unwrap(await apiClient.get(root, { signal }), ["dashboard", "configuration"]); }
 export async function getWidgetCatalog() {
   const value = body(await apiClient.get(`${root}/widgets`));
   return Array.isArray(value) ? value : value?.widgets ?? value?.items ?? [];
 }
-export async function getWidget(code, params) { return unwrap(await apiClient.get(`${root}/widgets/${encodeURIComponent(code)}`, { params }), ["widget"]); }
+export async function getWidget(code, params, signal) { return unwrap(await apiClient.get(`${root}/widgets/${encodeURIComponent(code)}`, { params, signal }), ["widget"]); }
 export async function getPreferences() { return unwrap(await apiClient.get(`${root}/preferences`), ["preferences"]); }
 export async function updatePreferences(data) { return unwrap(await apiClient.put(`${root}/preferences`, data), ["preferences"]); }
 export async function getRoleWidgets(roleId) {

@@ -12,17 +12,21 @@ export async function getUnfinishedProjects({ page = 1, page_size: pageSize = 20
   const batchSize = 100;
   // The API supports an exact status filter. Walk the server's sorted pages
   // to fill the visible page, and subtract completed matches from the total.
-  const [first, completed] = await Promise.all([
+  const completedCount = getProjects({ ...filters, status: "completed", page: 1, page_size: 1 }, options);
+  if (page > 1 && !(await completedCount).total) {
+    return getProjects({ ...filters, page, page_size: pageSize }, options);
+  }
+  const [visible, completed] = await Promise.all([
     getProjects({ ...filters, page: 1, page_size: batchSize }, options),
-    getProjects({ ...filters, status: "completed", page: 1, page_size: 1 }, options),
+    completedCount,
   ]);
-  const total = Math.max(0, first.total - completed.total);
+  const total = Math.max(0, visible.total - completed.total);
   const items = [];
   let skip = (page - 1) * pageSize;
   if (skip >= total) return { items, total, page, pageSize };
 
-  let batch = first;
-  const lastBatch = Math.ceil(first.total / batchSize);
+  let batch = visible;
+  const lastBatch = Math.ceil(batch.total / batchSize);
   for (let batchPage = 1; batchPage <= lastBatch && batch.items.length; batchPage += 1) {
     for (const project of batch.items) {
       if (project.status === "completed") continue;

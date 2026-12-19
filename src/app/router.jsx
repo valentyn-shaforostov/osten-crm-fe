@@ -1,6 +1,6 @@
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { AppLayout } from "@/components/layout/AppLayout";
+import { BrandLoader } from "@/components/common/BrandLoader";
 import { AuthLayout } from "@/components/layout/AuthLayout";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
 import { ActivitiesRoute } from "@/features/activities/components/ActivitiesRoute";
@@ -13,6 +13,7 @@ import { LegacyCatalogRoute } from "@/features/settings/components/LegacyCatalog
 
 // The router owns these lazy imports so route boundaries are preserved during navigation.
 /* eslint-disable react-refresh/only-export-components */
+const AppLayout = lazy(() => import("@/components/layout/AppLayout").then((module) => ({ default: module.AppLayout })));
 const ClientImportsPage = lazy(() => import("@/features/imports/ClientImportsPage").then((module) => ({ default: module.ClientImportsPage })));
 const ActivityImportsPage = lazy(() => import("@/features/imports/ActivityImportsPage").then((module) => ({ default: module.ActivityImportsPage })));
 const WorkImportsPage = lazy(() => import("@/features/imports/WorkImportsPage").then((module) => ({ default: module.WorkImportsPage })));
@@ -67,7 +68,7 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [
       {
-        element: <AppLayout />,
+        element: <Suspense fallback={<BrandLoader />}><AppLayout /></Suspense>,
         children: [
           { path: "/", element: <DashboardPage /> },
           { path: "/dashboard", element: <Navigate to="/" replace /> },

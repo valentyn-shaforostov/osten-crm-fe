@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import * as authApi from "@/features/auth/api/auth.api";
-import { clearAuthenticatedState } from "@/features/auth/hooks/useAuth";
+import { clearAuthenticatedState, sessionsQueryKey } from "@/features/auth/hooks/useAuth";
 
-export const sessionsQueryKey = ["auth", "sessions"];
+export { sessionsQueryKey };
 
 export function useSessions() {
   const queryClient = useQueryClient();

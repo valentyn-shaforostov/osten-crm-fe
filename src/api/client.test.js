@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { apiClient, clearCsrfToken, ensureCsrfToken, getCsrfToken, normalizeApiError } from "@/api/client";
+import { apiClient, clearApiSession, clearCsrfToken, ensureCsrfToken, getCsrfToken, normalizeApiError } from "@/api/client";
 import { server } from "@/test/server";
 
 describe("CSRF client", () => {
@@ -23,6 +23,39 @@ describe("CSRF client", () => {
     await ensureCsrfToken();
     clearCsrfToken();
     expect(getCsrfToken()).toBeNull();
+  });
+
+  it("discards a late response and CSRF token from an ended session", async () => {
+    const responseStarted = Promise.withResolvers();
+    const csrfStarted = Promise.withResolvers();
+    const release = Promise.withResolvers();
+    let csrfCalls = 0;
+    server.use(
+      http.get("*/api/v1/auth/csrf", async () => {
+        if (csrfCalls++ === 0) {
+          csrfStarted.resolve();
+          await release.promise;
+          return HttpResponse.json({ token: "previous-session" });
+        }
+        return HttpResponse.json({ token: "new-session" });
+      }),
+      http.get("*/api/v1/projects/private", async () => {
+        responseStarted.resolve();
+        await release.promise;
+        return HttpResponse.json({ name: "Попередній проєкт" });
+      }),
+    );
+    const previousCsrf = expect(ensureCsrfToken()).rejects.toMatchObject({ code: "ERR_CANCELED" });
+    const previousResponse = expect(apiClient.get("/projects/private")).rejects.toMatchObject({ code: "ERR_CANCELED" });
+    await Promise.all([csrfStarted.promise, responseStarted.promise]);
+    clearApiSession();
+    try {
+      await expect(ensureCsrfToken()).resolves.toBe("new-session");
+    } finally {
+      release.resolve();
+    }
+    await Promise.all([previousCsrf, previousResponse]);
+    expect(getCsrfToken()).toBe("new-session");
   });
 
   it("refreshes once and retries after an identified CSRF 403", async () => {

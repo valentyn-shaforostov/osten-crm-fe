@@ -12,10 +12,10 @@ export const dashboardKeys = {
 };
 
 const retry = (count, error) => ![401, 403, 404, 422].includes(error?.status) && count < 1;
-export const useDashboard = () => useQuery({ queryKey: dashboardKeys.configuration(), queryFn: api.getDashboard, staleTime: 30_000, refetchOnWindowFocus: true, retry });
+export const useDashboard = () => useQuery({ queryKey: dashboardKeys.configuration(), queryFn: ({ signal }) => api.getDashboard(signal), staleTime: 30_000, refetchOnWindowFocus: true, retry });
 export const useDashboardCatalog = (enabled = true) => useQuery({ queryKey: dashboardKeys.catalog(), queryFn: api.getWidgetCatalog, enabled, staleTime: 300_000, retry });
 export const useDashboardPreferences = (enabled = true) => useQuery({ queryKey: dashboardKeys.preferences(), queryFn: api.getPreferences, enabled, retry });
-export const useDashboardWidget = (code, params, enabled = true) => useQuery({ queryKey: dashboardKeys.widget(code, params || {}), queryFn: () => api.getWidget(code, params), enabled: enabled && Boolean(code), staleTime: 30_000, refetchOnWindowFocus: true, retry });
+export const useDashboardWidget = (code, params, enabled = true) => useQuery({ queryKey: dashboardKeys.widget(code, params || {}), queryFn: ({ signal }) => api.getWidget(code, params, signal), enabled: enabled && Boolean(code), staleTime: 30_000, refetchOnWindowFocus: true, retry });
 export const useRoleDashboardWidgets = (roleId, enabled = true) => useQuery({ queryKey: dashboardKeys.roleWidgets(roleId), queryFn: () => api.getRoleWidgets(roleId), enabled: enabled && Boolean(roleId), retry });
 
 export function useDashboardMutations() {

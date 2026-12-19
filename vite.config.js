@@ -14,6 +14,16 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: { "@": path.resolve(directory, "src") },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // Keep route splitting and inline shared modules that would be tiny network requests.
+            inlineChunks: { maxSize: 1_024, maxDuplicatedSize: 8_192 },
+          },
+        },
+      },
+    },
     server: {
       port: 5173,
       proxy: {

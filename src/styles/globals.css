@@ -2,8 +2,8 @@
 
 @theme {
   --breakpoint-sm: 37.5rem;
-  --font-sans: Manrope, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-manrope: Manrope, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-manrope: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --color-ink: #10252C;
   --color-ink-soft: #1f3a44;
   --color-ink-muted: #2c4b57;
@@ -39,6 +39,11 @@ html, body, #root, .app-shell, .app-content, .app-header, .workspace {
 }
 body { margin: 0; }
 #root, .app-shell, .app-content, .app-header, .workspace { width: 100%; }
+:root {
+  --shell-visible-width: 100%;
+  --shell-visible-left: 0px;
+  --dialog-top: 0px;
+}
 .app-shell { max-width: var(--shell-visible-width, 100%); margin-left: var(--shell-visible-left, 0px); }
 
 @layer base {

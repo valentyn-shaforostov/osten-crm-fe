@@ -23,16 +23,16 @@ export async function runImport(id, initial, options) {
   }
 }
 
-async function runSlices(id, initial, { signal, onProgress, pause = wait, recover = false, maxRequests = 1550 }) {
+async function runSlices(id, initial, { signal, onProgress, pause = wait, recover = false }) {
   let progress = initial;
   let leaseChecks = 0;
   let failures = 0;
-  for (let requests = 0; requests < maxRequests && !signal.aborted; requests += 1) {
+  while (!signal.aborted) {
     if (progress.active_until && ["confirmed", "importing"].includes(progress.status)) {
       if (leaseChecks >= 2) return { paused: true };
       leaseChecks += 1;
       const remaining = Date.parse(progress.active_until) - Date.now();
-      await pause(Math.min(15_500, Math.max(500, remaining + 250)), signal);
+      await pause(Math.min(61_000, Math.max(500, remaining + 250)), signal);
       if (signal.aborted) return {};
       progress = await readImport(id, "progress", undefined, signal);
       if (!signal.aborted) onProgress(progress);

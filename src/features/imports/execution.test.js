@@ -22,6 +22,25 @@ it("processes slices sequentially and sends each returned revision", async () =>
   expect(revisions).toEqual([1, 2]);
 });
 
+it("uses server progress across differently sized slices without reloading the batch", async () => {
+  const remaining = [250, 73, 0];
+  const initial = { ...confirmed, revision: 1, total_rows: 500, remaining: 500, skipped: 0 };
+  const revisions = [];
+  const onProgress = vi.fn();
+  server.use(http.post(`${url}/execute`, async ({ request }) => {
+    revisions.push((await request.json()).expected_revision);
+    const remainingRows = remaining[revisions.length - 1];
+    return HttpResponse.json({
+      ...initial, status: remainingRows ? "importing" : "completed",
+      revision: revisions.length + 1, processed: 500 - remainingRows, created: 500 - remainingRows,
+      remaining: remainingRows, can_execute: Boolean(remainingRows),
+    }, { status: remainingRows ? 202 : 200 });
+  }));
+  await runImport(batchId, initial, { signal: new AbortController().signal, onProgress });
+  expect(revisions).toEqual([1, 2, 3]);
+  expect(onProgress.mock.calls.map(([progress]) => progress.processed)).toEqual([250, 427, 500]);
+});
+
 it("reads progress after an ambiguous network failure and allows a deliberate resume", async () => {
   const calls = [];
   const recovered = { ...confirmed, revision: 2, status: "importing", remaining: 19 };

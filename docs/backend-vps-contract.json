@@ -1,0 +1,260 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OSTEN CRM VPS API contract projection",
+    "version": "1"
+  },
+  "paths": {
+    "/api/v1/dashboard": {
+      "get": {}
+    },
+    "/api/v1/dashboard/widgets": {
+      "get": {}
+    },
+    "/api/v1/dashboard/preferences": {
+      "get": {},
+      "put": {}
+    },
+    "/api/v1/dashboard/roles/{role_id}/widgets": {
+      "get": {},
+      "put": {}
+    },
+    "/api/v1/dashboard/widgets/{widget_code}": {
+      "get": {}
+    },
+    "/api/v1/time-tracking/active": {
+      "get": {}
+    },
+    "/api/v1/time-tracking/start": {
+      "post": {}
+    },
+    "/api/v1/time-tracking/{timer_id}/stop": {
+      "post": {}
+    },
+    "/api/v1/activities/me": {
+      "get": {}
+    },
+    "/api/v1/activities/me/summary": {
+      "get": {}
+    },
+    "/api/v1/activities": {
+      "post": {}
+    },
+    "/api/v1/activities/{activity_id}": {
+      "get": {},
+      "patch": {},
+      "delete": {}
+    },
+    "/api/v1/imports/projects": {
+      "post": {}
+    },
+    "/api/v1/imports/clients": {
+      "post": {}
+    },
+    "/api/v1/imports/tasks-events": {
+      "post": {}
+    },
+    "/api/v1/imports/activities": {
+      "post": {}
+    },
+    "/api/v1/imports": {
+      "get": {}
+    },
+    "/api/v1/imports/{batch_id}/clients": {
+      "patch": {},
+      "delete": {}
+    },
+    "/api/v1/imports/{batch_id}": {
+      "get": {}
+    },
+    "/api/v1/imports/{batch_id}/preview": {
+      "get": {}
+    },
+    "/api/v1/imports/{batch_id}/statistics": {
+      "get": {}
+    },
+    "/api/v1/imports/{batch_id}/candidates": {
+      "get": {}
+    },
+    "/api/v1/imports/{batch_id}/mappings": {
+      "patch": {}
+    },
+    "/api/v1/imports/{batch_id}/rules": {
+      "put": {}
+    },
+    "/api/v1/imports/{batch_id}/rows/{excel_row}/override": {
+      "put": {}
+    },
+    "/api/v1/imports/{batch_id}/confirm": {
+      "post": {}
+    },
+    "/api/v1/imports/{batch_id}/execute": {
+      "post": {}
+    },
+    "/api/v1/imports/{batch_id}/progress": {
+      "get": {}
+    },
+    "/api/v1/imports/{batch_id}/report": {
+      "get": {}
+    },
+    "/api/v1/imports/{batch_id}/auto-prepare": {
+      "post": {}
+    },
+    "/api/v1/imports/{batch_id}/tasks-events": {
+      "delete": {}
+    },
+    "/api/v1/imports/{batch_id}/activities": {
+      "delete": {}
+    },
+    "/api/v1/auth/login": {
+      "post": {}
+    },
+    "/api/v1/auth/me": {
+      "get": {}
+    },
+    "/api/v1/auth/csrf": {
+      "get": {}
+    },
+    "/api/v1/auth/logout": {
+      "post": {}
+    },
+    "/api/v1/auth/sessions": {
+      "get": {}
+    },
+    "/api/v1/auth/sessions/{session_id}": {
+      "delete": {}
+    },
+    "/api/v1/auth/logout-all": {
+      "post": {}
+    },
+    "/api/v1/auth/accept-invitation": {
+      "post": {}
+    },
+    "/api/v1/auth/change-password": {
+      "post": {}
+    },
+    "/api/v1/auth/forgot-password": {
+      "post": {}
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {}
+    },
+    "/api/v1/permissions": {
+      "get": {}
+    }
+  },
+  "components": {
+    "schemas": {
+      "ImportProgress": {
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Batch Id"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ImportBatchStatus"
+          },
+          "total_rows": {
+            "type": "integer",
+            "title": "Total Rows"
+          },
+          "processed": {
+            "type": "integer",
+            "title": "Processed",
+            "default": 0
+          },
+          "conflicts": {
+            "type": "integer",
+            "title": "Conflicts",
+            "default": 0
+          },
+          "created_tasks": {
+            "type": "integer",
+            "title": "Created Tasks",
+            "default": 0
+          },
+          "created_events": {
+            "type": "integer",
+            "title": "Created Events",
+            "default": 0
+          },
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "already_imported": {
+            "type": "integer",
+            "title": "Already Imported"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          },
+          "errors": {
+            "type": "integer",
+            "title": "Errors"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          },
+          "active_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Until"
+          },
+          "can_execute": {
+            "type": "boolean",
+            "title": "Can Execute"
+          },
+          "requires_confirmation": {
+            "type": "boolean",
+            "title": "Requires Confirmation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "batch_id",
+          "revision",
+          "status",
+          "total_rows",
+          "created",
+          "already_imported",
+          "skipped",
+          "errors",
+          "remaining",
+          "active_until",
+          "can_execute",
+          "requires_confirmation"
+        ],
+        "title": "ImportProgress"
+      },
+      "ImportBatchStatus": {
+        "type": "string",
+        "enum": [
+          "needs_mapping",
+          "failed",
+          "ready",
+          "confirmed",
+          "importing",
+          "completed",
+          "partially_completed",
+          "execution_failed"
+        ],
+        "title": "ImportBatchStatus"
+      }
+    }
+  }
+}

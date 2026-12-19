@@ -2,7 +2,9 @@ name: Frontend Deploy
 
 on:
   push:
-    branches: [development]
+    branches: [main, development]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       operation:
@@ -13,7 +15,7 @@ on:
           - rollback
         default: publish
       commit_sha:
-        description: Full SHA from development (publish)
+        description: Full SHA from main (publish)
         type: string
       release_id:
         description: Existing SHA-run_id-run_attempt (rollback)
@@ -23,13 +25,37 @@ permissions:
   contents: read
 
 concurrency:
-  group: frontend-production
+  group: frontend-${{ github.event_name == 'pull_request' && github.ref || github.ref_name }}
   cancel-in-progress: false
-  queue: max
 
 jobs:
+  ci:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/development')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Lint, typecheck, contract checks and regression tests
+        run: bash scripts/check-frontend.sh
+      - run: npm run build:release
+        env:
+          VITE_API_URL: /api/v1
+          FRONTEND_RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Test Nginx publication and rollback
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nginx
+          sudo systemctl stop nginx
+          bash deploy/check-nginx-release.sh
+
   deploy:
-    if: github.ref == 'refs/heads/development'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
@@ -69,28 +95,26 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify checkout and development ancestry
+      - name: Verify checkout and main ancestry
         shell: bash
         env:
           COMMIT_SHA: ${{ steps.request.outputs.sha }}
         run: |
           [[ $(git rev-parse HEAD) == "$COMMIT_SHA" ]]
-          git merge-base --is-ancestor "$COMMIT_SHA" refs/remotes/origin/development
+          git merge-base --is-ancestor "$COMMIT_SHA" refs/remotes/origin/main
 
       - uses: actions/setup-node@v6
         if: steps.request.outputs.operation == 'publish'
         with:
-          node-version: '24.19.0'
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Install, lint, typecheck and test
+      - name: Install, lint, typecheck, verify contracts and test
         if: steps.request.outputs.operation == 'publish'
         run: |
           npm ci
-          npm run lint
-          npm run typecheck
-          npm test
+          bash scripts/check-frontend.sh
 
       - name: Build and verify production artifacts
         if: steps.request.outputs.operation == 'publish'
@@ -107,7 +131,7 @@ jobs:
           SSH_HOST: ${{ vars.FRONTEND_SSH_HOST }}
           SSH_PORT: ${{ vars.FRONTEND_SSH_PORT }}
           SSH_USER: ${{ vars.FRONTEND_SSH_USER }}
-          DOCUMENT_ROOT: ${{ vars.FRONTEND_DOCUMENT_ROOT }}
+          RELEASE_ROOT: ${{ vars.FRONTEND_RELEASE_ROOT }}
           SITE_ORIGIN: ${{ vars.FRONTEND_SITE_ORIGIN }}
           OPERATION: ${{ steps.request.outputs.operation }}
           RELEASE_ID: ${{ steps.request.outputs.release }}

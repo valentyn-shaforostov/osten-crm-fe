@@ -1,18 +1,18 @@
 # Osten CRM Frontend
 
-Основа frontend-застосунку CRM для юридичної компанії. Проєкт побудований на React і Vite та використовує серверні сесії FastAPI через `HttpOnly` cookie. JWT і зберігання токенів у `localStorage` не використовуються.
+Frontend-застосунок CRM для юридичної компанії. Проєкт побудований на React і Vite та використовує серверні сесії FastAPI через `HttpOnly` cookie. JWT і зберігання токенів у `localStorage` не використовуються.
 
 ## Вимоги
 
-- Node.js 20.19 або новіший
-- npm 10 або новіший
+- Node.js 24 LTS (`.nvmrc`)
+- npm, що постачається з Node.js 24
 - FastAPI backend, доступний локально або через налаштований API URL
 
 ## Встановлення та запуск
 
 ```bash
-npm install
-cp .env.example .env
+npm ci
+cp -n .env.example .env
 npm run dev
 ```
 
@@ -25,6 +25,8 @@ npm run dev        # development server
 npm test           # одноразовий запуск Vitest
 npm run test:watch # тести у watch mode
 npm run lint       # ESLint
+npm run typecheck  # типізація API-клієнта
+npm run check:contracts # перевірка контрактів OpenAPI
 npm run build      # production build у dist/
 npm run preview    # локальний перегляд production build
 ```
@@ -36,7 +38,7 @@ VITE_API_URL=/api/v1
 VITE_API_PROXY_TARGET=http://localhost:8000
 ```
 
-`VITE_API_URL` задає base URL єдиного Axios-клієнта. Для рекомендованого локального сценарію залиште `/api/v1`, а адресу FastAPI вкажіть у `VITE_API_PROXY_TARGET`. Якщо frontend і backend розгорнуті на різних origin, backend також має правильно налаштувати CORS із credentials та атрибути `Secure`/`SameSite` session cookie.
+`VITE_API_URL` задає base URL єдиного Axios-клієнта. Для рекомендованого локального сценарію залиште `/api/v1`, а адресу FastAPI вкажіть у `VITE_API_PROXY_TARGET`. Production використовує `/api/v1` на тому самому HTTPS origin, проксійованому Nginx до FastAPI.
 
 Не розміщуйте секрети у змінних `VITE_*`: Vite додає їх до браузерної збірки.
 
@@ -94,7 +96,6 @@ Conversion payload передає вибір клієнта у вкладено�
 
 Захищений маршрут чекає завершення `/auth/me`, тому dashboard не відображається до перевірки сесії. Після login користувач повертається лише на раніше запитаний внутрішній маршрут.
 
-Поки API бізнес-модулів не готовий, dashboard відображає лише дані поточного користувача з `/auth/me`. Бокова панель містить доступні маршрути «Головна» та «Безпека», блок користувача і вихід із сесії.
 
 Пароль має містити від 12 до 128 символів. Frontend не вимагає окремих класів символів і не видаляє пробіли. Остаточну перевірку завжди виконує backend.
 
@@ -145,7 +146,6 @@ Frontend використовує такі бізнес-endpoint-и віднос
 
 Спискові API-адаптери приймають масив або обгортки `items`, `users`/`roles`/`permissions`, `data` та метадані `total`/`count`. Дозволи ніколи не задаються статичним production-списком: UI групує всі codes, повернуті реєстром backend, і має українські labels для відомих actions та безпечний fallback для нових.
 
-Під час реалізації backend і локальний OpenAPI на `127.0.0.1:8000` були недоступні. Тому шляхи, назви полів і query parameters Clients, Projects та Invoices, а також шлях реєстру дозволів (`/api/v1/permissions`), треба остаточно звірити з фактичним OpenAPI. API-адаптери підтримують прямі відповіді й типові resource-обгортки та списки `data`/`items`.
 
 ## Перевірка інтеграції з FastAPI
 
@@ -158,7 +158,8 @@ Frontend використовує такі бізнес-endpoint-и віднос
 5. Формат помилок `401`, `403`, `422`, `429` і `500`.
 6. Формат елементів `/auth/sessions`, зокрема назви полів ідентифікатора, `is_current`, `created_at`, `last_active_at` та `expires_at`.
 
-Під час останньої frontend-реалізації OpenAPI на `http://127.0.0.1:8000/openapi.json` був недоступний. Нові auth-контракти реалізовані за специфікацією завдання; їх потрібно звірити з фактичним OpenAPI після запуску FastAPI.
+
+Для перевірки з поточним backend виконайте `npm run check:contracts -- /path/to/openapi.json`. Аргументом може бути URL ізольованого FastAPI, наприклад `http://localhost:8000/openapi.json`. Команда перевіряє доступність операцій і поля прогресу імпорту. Поведінку сесій, CSRF, прав і бізнес-операцій перевіряють окремі тести.
 
 ## Stage 10.2 — Звіти та аналітика
 
@@ -166,4 +167,4 @@ Frontend використовує такі бізнес-endpoint-и віднос
 
 ## Розгортання frontend
 
-[Інструкція для HOSTiQ і GitHub Actions](docs/frontend-deployment-hostiq.md).
+[Інструкція для VPS і GitHub Actions](docs/frontend-vps-deployment.md). [Звіт про міграцію і вимірювання](docs/frontend-vps-report.md).
