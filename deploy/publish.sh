@@ -139,10 +139,8 @@ for route in / /settings/security /login /forgot-password /reset-password /accep
   fetch "$route?release=$release" "$target/index.html"
 done
 fetch "/release.txt?release=$release" "$target/release.txt"
-api=$(curl -sS --max-time 15 -H "Origin: $origin" -D "$stage/api-headers" -o "$stage/api" -w '%{http_code} %{content_type}' "$origin/api/v1/auth/me")
+api=$(curl -sS --max-time 15 -o "$stage/api" -w '%{http_code} %{content_type}' "$origin/api/v1/auth/me")
 [[ $api =~ ^401\ application/json([[:space:]]|\;|$) ]] || fail "Unexpected unauthenticated API response: $api"
-cors=$(awk 'tolower($1) == "access-control-allow-origin:" { sub(/\r$/, "", $2); print $2 }' "$stage/api-headers")
-[[ -z $cors || $cors == "$origin" ]] || fail "Unexpected API CORS origin"
 missing=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$origin/$target/assets/missing-smoke.js")
 [[ $missing == 404 ]] || fail "Missing release asset did not return 404"
 

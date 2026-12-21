@@ -1,90 +1,56 @@
 # Розгортання OSTEN CRM Frontend на VPS
 
-На Ubuntu 24.04 LTS Nginx видає статичні файли та передає /api/ на локальний FastAPI/Uvicorn. Node.js 24 LTS використовується локально і в GitHub Actions. Публікація frontend не потребує перезапуску Nginx, backend або PostgreSQL.
+Production працює на HOSTiQ з Ubuntu 24.04 LTS. Nginx обслуговує `https://crm.osten.legal` і проксіює API до `127.0.0.1:8000`. Frontend звертається до `/api/v1` на тому самому HTTPS origin. Зміни DNS, TLS, Nginx, backend і бази даних для цього переходу не потрібні.
 
-## DNS і сервер
+## Перше розгортання
 
-У DNS створіть A-запис CRM на IPv4 VPS. Додавайте AAAA лише при налаштованому IPv6. Забезпечте доступність TCP 80 і 443. Налаштуйте backend за його `docs/deployment/auto.md`. Додайте домен frontend до `APPLICATION_CONFIG__ALLOWED_HOSTS`, задайте повний origin у `AUTH_TRUSTED_ORIGINS` і `FRONTEND_BASE_URL`. Увімкніть `AUTH_COOKIE_SECURE`, `AUTH_COOKIE_HTTPONLY` і довіру до локального Nginx через `APPLICATION_CONFIG__TRUST_PROXY_HEADERS` та `APPLICATION_CONFIG__FORWARDED_ALLOW_IPS=127.0.0.1`. Цей приклад використовує бекенд, який слухає 127.0.0.1:8000 і приймає /api/v1/. Узгодьте ліміт тіла запиту з лімітом імпорту backend.
+1. Через консоль HOSTiQ перевірте чинний vhost командою `sudo nginx -T`. Для frontend очікується корінь `/opt/osten-crm/frontend/current`, доступні статичні файли під `/releases/<release-id>/assets/` і проксі для `/api/`. Звірте маршрути з `deploy/nginx.conf`. Перевірте, що анонімний запит `curl -i https://crm.osten.legal/api/v1/auth/me` повертає HTTP 401 і JSON. Якщо чинний vhost не відповідає цій схемі, узгодьте це з адміністратором перед публікацією.
+2. Перевірте наявність службового облікового запису й каталогів. Створіть відсутні компоненти на VPS від імені адміністратора.
 
-Виконайте на VPS від адміністратора. Підставте домен клієнта і за потреби обраний шлях.
+   ```bash
+   id osten-frontend || sudo adduser --disabled-password --gecos '' osten-frontend
+   release_root=/opt/osten-crm/frontend
+   sudo install -d -o osten-frontend -g osten-frontend -m 0755 "$release_root" "$release_root/releases"
+   sudo install -d -o osten-frontend -g osten-frontend -m 0700 /home/osten-frontend/.ssh
+   printf '%s\n' https://crm.osten.legal | sudo tee "$release_root/.osten-frontend-target" >/dev/null
+   sudo chmod 0644 "$release_root/.osten-frontend-target"
+   ```
 
-```bash
-domain=crm.example.com
-release_root=/opt/osten-crm/frontend
-sudo apt-get update
-sudo apt-get install -y nginx certbot curl util-linux
-sudo adduser --disabled-password --gecos '' osten-frontend
-sudo install -d -o osten-frontend -g osten-frontend -m 0755 "$release_root" "$release_root/releases"
-printf 'https://%s\n' "$domain" | sudo tee "$release_root/.osten-frontend-target" >/dev/null
-sudo chmod 0644 "$release_root/.osten-frontend-target"
-sudo install -d -m 0755 /var/www/acme
-sudo install -d -o osten-frontend -g osten-frontend -m 0700 /home/osten-frontend/.ssh
-```
+3. Створіть виділений ключ для Actions на довіреній машині командою `ssh-keygen -t ed25519 -N '' -f osten-frontend-actions`. Додайте рядок `restrict <вміст osten-frontend-actions.pub>` до `/home/osten-frontend/.ssh/authorized_keys`, зберігши наявні записи. Власником файла має бути `osten-frontend`, режим доступу — `0600`. Через довірену консоль HOSTiQ отримайте публічний ключ сервера командою `sudo cat /etc/ssh/ssh_host_ed25519_key.pub`. Запишіть у known_hosts рядок `31.131.24.144 ssh-ed25519 <base64-частина ключа>`. Runner має діставатися TCP 22.
+4. У приватному `valentyn-shaforostov/osten-crm-fe` залиште `development` гілкою за замовчуванням. Переносьте зміни в `main` через PR після успішного CI. GitHub Free для приватного репозиторію використовує тут параметри репозиторію. Обмежте доступ на запис довіреними учасниками, оскільки вони можуть змінювати workflows з доступом до Repository Secrets. [Документація GitHub про доступність Environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)
+5. Відкрийте **Settings → Secrets and variables → Actions**. Додайте наведені Repository Variables і Repository Secrets. Створіть `FRONTEND_DEPLOY_REPOSITORY` останньою, коли будете готові дозволити доставку.
 
-Додайте публічну частину виділеного ключа GitHub Actions до /home/osten-frontend/.ssh/authorized_keys з префіксом `restrict`. Файл має належати osten-frontend і мати режим 0600. Обліковий запис публікації має право запису в release root. Nginx потрібен доступ на читання релізів. Підтвердьте SSH host key через консоль провайдера, наприклад командою `sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`. Для нестандартного порту запис known_hosts починається з `[host]:port`.
-
-Створіть тимчасовий HTTP vhost для випуску сертифіката. Якщо цей домен уже має HTTPS, використайте його діючу конфігурацію ACME та сертифікат.
-
-```bash
-sudo tee /etc/nginx/sites-available/osten-frontend >/dev/null <<CONF
-server {
-    listen 80;
-    listen [::]:80;
-    server_name $domain;
-    location ^~ /.well-known/acme-challenge/ {
-        root /var/www/acme;
-        try_files \$uri =404;
-    }
-    location / { return 404; }
-}
-CONF
-sudo ln -s /etc/nginx/sites-available/osten-frontend /etc/nginx/sites-enabled/osten-frontend
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot certonly --webroot -w /var/www/acme -d "$domain"
-```
-
-Передайте адміністратору файли deploy/nginx.conf і deploy/nginx-headers.conf. У каталозі з цими файлами на VPS виконайте:
-
-```bash
-backend_upstream=127.0.0.1:8000
-api_upload_limit=12m
-sudo install -m 0644 nginx-headers.conf /etc/nginx/snippets/osten-frontend-headers.conf
-sed -e "s|__DOMAIN__|$domain|g" \
-    -e "s|__RELEASE_ROOT__|$release_root|g" \
-    -e "s|__BACKEND_UPSTREAM__|$backend_upstream|g" \
-    -e "s|__API_UPLOAD_LIMIT__|$api_upload_limit|g" nginx.conf |
-  sudo tee /etc/nginx/sites-available/osten-frontend >/dev/null
-sudo nginx -t && sudo systemctl reload nginx
-sudo install -d /etc/letsencrypt/renewal-hooks/deploy
-printf '#!/bin/sh\nnginx -t && systemctl reload nginx\n' |
-  sudo tee /etc/letsencrypt/renewal-hooks/deploy/reload-nginx >/dev/null
-sudo chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/reload-nginx
-sudo certbot renew --dry-run
-```
-
-## GitHub клієнта
-
-Створіть приватний репозиторій та перенесіть код і lockfile. Збережіть main, development і правила для feature/*, fix/*. У Settings → Environments створіть `frontend-production` і дозвольте розгортання тільки з `main`. У правилах main вимагайте проходження завдання CI перед merge. Після міграції налаштуйте production Environment лише в репозиторії клієнта.
-
-| Variable | Приклад |
+| Repository Variable | Значення |
 |---|---|
-| FRONTEND_SSH_HOST | crm.example.com |
-| FRONTEND_SSH_PORT | 22 |
-| FRONTEND_SSH_USER | osten-frontend |
-| FRONTEND_RELEASE_ROOT | /opt/osten-crm/frontend |
-| FRONTEND_SITE_ORIGIN | https://crm.example.com |
-| FRONTEND_API_URL | /api/v1 |
+| FRONTEND_SSH_HOST | `31.131.24.144` |
+| FRONTEND_SSH_PORT | `22` |
+| FRONTEND_SSH_USER | `osten-frontend` |
+| FRONTEND_RELEASE_ROOT | `/opt/osten-crm/frontend` |
+| FRONTEND_SITE_ORIGIN | `https://crm.osten.legal` |
+| FRONTEND_API_URL | `/api/v1` |
+| FRONTEND_DEPLOY_REPOSITORY | `valentyn-shaforostov/osten-crm-fe` |
 
-| Secret | Значення |
+| Repository Secret | Значення |
 |---|---|
-| FRONTEND_SSH_PRIVATE_KEY | Приватний ключ виділеного користувача публікації |
-| FRONTEND_SSH_KNOWN_HOSTS | Заздалегідь перевірений SSH host key |
+| FRONTEND_SSH_PRIVATE_KEY | Повний вміст приватного файла `osten-frontend-actions` |
+| FRONTEND_SSH_KNOWN_HOSTS | Рядок з перевіреним публічним SSH host key із кроку 3 |
 
-Усі VITE_* входять у клієнтську збірку. Параметр VITE_API_PROXY_TARGET потрібен локальному Vite. Production використовує same-origin API і не потребує окремого CORS origin для frontend.
+6. Дочекайтеся успішного CI у PR з оновленим workflow і зробіть merge в `main`. Push після merge запускає автоматичну публікацію. Якщо workflow вже є в `main`, запустіть **Actions → Frontend Deploy → Run workflow**, виберіть `main`, `publish` і введіть повний 40-символьний SHA потрібного коміту з `main`. GitHub бере ручний запуск із workflow, наявного в гілці за замовчуванням, тож оновлений файл має бути і в `development`.
+7. Перевірте результат завдання доставки та виконайте `curl -fsS https://crm.osten.legal/release.txt`. Значення має збігатися з ID релізу в підсумку Actions.
+
+## Події GitHub Actions
+
+| Подія | Результат |
+|---|---|
+| Push у `development` або PR до `main` | CI |
+| Push у `main` | CI, потім автоматична публікація за точного збігу назви репозиторію |
+| Ручний `publish` із `main` | CI, потім перевірка і збірка вказаного SHA та публікація за точного збігу |
+| Ручний `rollback` із `main` | Відновлення збереженого релізу за точного збігу |
+| Ручний запуск з іншої гілки або тега | CI |
+
+Без `FRONTEND_DEPLOY_REPOSITORY` або при відмінності від `github.repository` запускається лише CI. В архівному `pkovalev-aim/osten-crm-fe` залиште цю змінну і production-секрети незаданими. CI використовує Node.js 24 LTS, `npm ci`, lint, typecheck, перевірку API-контрактів, регресійні тести, production build і локальну перевірку Nginx. SSH-секрети передаються тільки кроку доставки. Якщо налаштування доставки бракує, Actions вкаже його назву до SSH-підключення.
 
 ## Публікація і відновлення
-
-У GitHub Actions → Frontend Deploy → Run workflow виберіть main, операцію publish і введіть повний SHA коміту з main. Push у main автоматично запускає публікацію. CI збирає один артефакт для відповідного SHA після lint, типізації API, контрактних і бізнес-тестів. Цей самий каталог передається по SSH. Окрема CI-перевірка запускається на development і PR до main.
 
 Публікація перевіряє canonical release root, маркер з HTTPS origin, manifest, release ID, публічну доступність entry assets і відсутність конкурентної публікації. Після атомарної заміни current перевіряються HTTPS, HTML маршрутів, MIME, точний release ID, 404 для відсутнього JS і анонімний 401 від API. У разі помилки попереднє посилання відновлюється. При першій невдалій спробі active symlink буде відсутній до успішної публікації. Допоміжні файли релізу можна перевірити на VPS:
 
@@ -94,11 +60,9 @@ readlink current
 readlink previous
 cat current/release.txt
 (cd current && sha256sum --strict -c SHA256SUMS)
-curl -fsS https://crm.example.com/release.txt
+curl -fsS https://crm.osten.legal/release.txt
 ```
 
 Для ручного rollback запустіть той самий workflow на main з операцією rollback і наявним release ID (SHA-run_id-run_attempt). Workflow перевірить збережений manifest і повторить HTTPS smoke tests. Nginx видає index.html та release.txt з no-store. Версійні assets кешуються рік як immutable. На диску залишаються п’ять найновіших каталогів, поточний і попередній релізи та каталоги молодші за сім діб. У межах цього вікна старі вкладки можуть завантажувати свої lazy chunks.
-
-Для першої авторизації створіть запрошення власника командою `deployment.bootstrap_owner` із розділу «Bootstrap першого власника» у backend `docs/deployment/auto.md`. В ізольованій базі перевірте прийняття запрошення, перший вхід, порожні списки й Dashboard, а потім вихід. Схема smoke tests у GitHub використовує анонімний API запит.
 
 При помилці публікації перегляньте журнал Actions, `sudo nginx -t`, `sudo journalctl -u nginx`, права на каталоги та конфігурацію upstream. Перевірте HTTPS та повернення 401 JSON від /api/v1/auth/me. Для локального тесту на ізольованому Linux встановіть nginx, sudo і openssl. Після підготовки release build і звільнення локальних портів 80/443 виконайте з кореня репозиторію `bash deploy/check-nginx-release.sh`.

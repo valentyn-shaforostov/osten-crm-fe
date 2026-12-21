@@ -29,8 +29,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  deployment-target:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    outputs:
+      allowed: ${{ steps.target.outputs.allowed }}
+    steps:
+      - name: Match the configured repository exactly
+        id: target
+        env:
+          DEPLOY_REPOSITORY: ${{ vars.FRONTEND_DEPLOY_REPOSITORY }}
+        run: |
+          if [[ -n $DEPLOY_REPOSITORY && $DEPLOY_REPOSITORY == "$GITHUB_REPOSITORY" ]]; then
+            echo "allowed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Production delivery disabled. Set FRONTEND_DEPLOY_REPOSITORY to the exact owner/repository to enable it." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   ci:
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/development')
+    needs: deployment-target
+    if: >-
+      ${{ !cancelled() &&
+      (needs.deployment-target.result == 'success' || needs.deployment-target.result == 'skipped') &&
+      !(needs.deployment-target.outputs.allowed == 'true' && github.event_name == 'workflow_dispatch' && inputs.operation == 'rollback') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -55,12 +76,13 @@ jobs:
           bash deploy/check-nginx-release.sh
 
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [deployment-target, ci]
+    if: >-
+      ${{ !cancelled() && needs.deployment-target.outputs.allowed == 'true' &&
+      (needs.ci.result == 'success' ||
+       (needs.ci.result == 'skipped' && github.event_name == 'workflow_dispatch' && inputs.operation == 'rollback')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: frontend-production
-      url: ${{ vars.FRONTEND_SITE_ORIGIN }}
     steps:
       - name: Validate deployment request
         id: request
@@ -100,6 +122,7 @@ jobs:
         env:
           COMMIT_SHA: ${{ steps.request.outputs.sha }}
         run: |
+          set -euo pipefail
           [[ $(git rev-parse HEAD) == "$COMMIT_SHA" ]]
           git merge-base --is-ancestor "$COMMIT_SHA" refs/remotes/origin/main
 
@@ -115,6 +138,16 @@ jobs:
         run: |
           npm ci
           bash scripts/check-frontend.sh
+
+      - name: Validate production API variable
+        if: steps.request.outputs.operation == 'publish'
+        env:
+          FRONTEND_API_URL: ${{ vars.FRONTEND_API_URL }}
+        run: |
+          if [[ $FRONTEND_API_URL != /api/v1 ]]; then
+            echo "::error::Set the repository variable FRONTEND_API_URL to /api/v1."
+            exit 1
+          fi
 
       - name: Build and verify production artifacts
         if: steps.request.outputs.operation == 'publish'
@@ -138,7 +171,17 @@ jobs:
           GH_TOKEN: ${{ github.event_name == 'push' && github.token || '' }}
         run: |
           set -euo pipefail
-          : "${SSH_PRIVATE_KEY:?Missing SSH key}" "${SSH_KNOWN_HOSTS:?Missing known_hosts}"
+          missing=0
+          for setting in FRONTEND_SSH_PRIVATE_KEY:SSH_PRIVATE_KEY FRONTEND_SSH_KNOWN_HOSTS:SSH_KNOWN_HOSTS \
+                         FRONTEND_SSH_HOST:SSH_HOST FRONTEND_SSH_PORT:SSH_PORT FRONTEND_SSH_USER:SSH_USER \
+                         FRONTEND_RELEASE_ROOT:RELEASE_ROOT FRONTEND_SITE_ORIGIN:SITE_ORIGIN; do
+            name=${setting#*:}
+            if [[ -z ${!name//[[:space:]]/} ]]; then
+              echo "::error::Missing repository setting ${setting%%:*}."
+              missing=1
+            fi
+          done
+          [[ $missing == 0 ]] || exit 1
           umask 077
           ssh_config=$(mktemp -d)
           trap 'rm -rf -- "$ssh_config"' EXIT
