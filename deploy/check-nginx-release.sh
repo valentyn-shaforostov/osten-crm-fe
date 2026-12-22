@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
-# Run on an isolated Linux runner with Nginx, sudo and OpenSSL installed.
+# Run on Linux with Nginx, sudo, OpenSSL, util-linux and iproute2 installed.
 set -euo pipefail
+
+# Keep the production HTTP/HTTPS ports inside a private network namespace.
+if [[ ${1:-} != --isolated ]]; then
+  exec sudo unshare --net bash -c '
+    set -e
+    ip link set lo up
+    me=$1
+    shift
+    exec sudo -u "$me" -- bash "$@"
+  ' bash "$(id -un)" "$(realpath "$0")" --isolated "$@"
+fi
+shift
 build=$(realpath "${1:-dist}")
 release=$(cat "$build/release.txt")
 root=$(mktemp -d /tmp/osten-nginx.XXXXXXXX)

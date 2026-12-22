@@ -71,8 +71,7 @@ jobs:
       - name: Test Nginx publication and rollback
         run: |
           sudo apt-get update
-          sudo apt-get install -y nginx
-          sudo systemctl stop nginx
+          sudo apt-get install -y nginx iproute2 util-linux
           bash deploy/check-nginx-release.sh
 
   deploy:
