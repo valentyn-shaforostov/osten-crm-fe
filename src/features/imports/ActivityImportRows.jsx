@@ -9,7 +9,7 @@ import { activityDuration } from "@/features/activities/utils/activity";
 import { importPanel, linkClass, pageSize, rowStates } from "./model";
 import { useImportRead } from "./queries";
 import { ImportResponsiveTable, Metrics, QueryState } from "./shared";
-import { needsDuplicateDecision } from "./activityModel";
+import { isHistoricalExpense, needsDuplicateDecision } from "./activityModel";
 import { ActivityImportRowDialog } from "./ActivityImportRowDialog";
 
 const headers = ["Рядок Excel", "Дата", "Співробітник", "Проєкт", "Клієнт", "Опис", "Вид діяльності", "Фактичний час", "Округлений час", "Історичний інвойс", "Стан", "Дії"];
@@ -40,18 +40,20 @@ export function ActivityImportRows({ id, mode, statistics, editable, busy, onSav
           rows={rows.map((row) => {
             const draft = (report ? row.work : row.draft) || {};
             const source = row.source_values || {};
+            const expense = isHistoricalExpense(row);
             const entity = row.entity_id || row.execution_work_id || draft.existing_id;
             return { id: row.excel_row, cells: [
               row.excel_row, draft.activity_date, <>{draft.employee_id ? source["Користувач"] || draft.employee_id : source["Користувач"] ? `${source["Користувач"]} · Потрібне зіставлення` : "Не зазначено"}
                 {draft.employee_active === false && <small className="block">Неактивний співробітник</small>}</>,
               draft.project_id ? <Link className={linkClass} to={`/projects/${draft.project_id}`}>{source["Проєкт"] || "Відкрити проєкт"}</Link> : "Без проєкту",
               draft.client_id ? <Link className={linkClass} to={`/clients/${draft.client_id}`}>{source["Клієнт"] || "Відкрити клієнта"}</Link> : "Без клієнта",
-              <span className="whitespace-pre-wrap">{draft.description ?? "Не зазначено"}</span>, draft.activity_type_name,
-              activityDuration(draft.duration_seconds), <>{activityDuration(draft.rounded_seconds)}{draft.fixed_fee && <small className="block">Фіксована плата</small>}</>,
+              <span className="whitespace-pre-wrap">{draft.description ?? "Не зазначено"}</span>, expense ? "Витрата" : draft.activity_type_name,
+              expense ? "—" : activityDuration(draft.duration_seconds), <>{expense ? "—" : activityDuration(draft.rounded_seconds)}{draft.fixed_fee && <small className="block">Фіксована плата</small>}</>,
               draft.historical_invoice, <>{rowStates[row.status]}{row.warnings?.length > 0 && <small className="block">Попереджень: {row.warnings.length}</small>}</>,
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" onClick={() => setSelected(row)}>Деталі</Button>
-                {entity && <Link className={linkClass} to={`/activities/${entity}`}>Відкрити активність</Link>}
+                {row.expense_id && <Link className={linkClass} to="/finances/expenses">До витрат</Link>}
+                {!expense && entity && <Link className={linkClass} to={`/activities/${entity}`}>Відкрити активність</Link>}
               </div>,
             ] };
           })} />

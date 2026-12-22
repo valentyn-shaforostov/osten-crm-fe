@@ -112,6 +112,7 @@ function ActivityBatchContent({ batch, executeAllowed }) {
       }
       const { data } = await writeImport(id, action, batch.revision, values, row);
       cache.setQueryData(["imports", id, "", undefined], data);
+      if (action === "auto-prepare" && done && !terminal.has(data.status)) setPanel("preview");
       if (action === "confirm" && data.status !== "confirmed") {
         setNotice("Сервер не підтвердив партію. Перевірте актуальні відповідності та винятки.");
         setPanel("mappings");
@@ -127,7 +128,7 @@ function ActivityBatchContent({ batch, executeAllowed }) {
         await refresh();
         if (action === "execute") {
           await cache.invalidateQueries({ predicate: ({ queryKey }) =>
-            ["activities", "activity-types", "time-entries", "tasks", "events", "dashboard", "projects", "clients", "reports"].includes(queryKey[0]),
+            ["activities", "activity-types", "time-entries", "tasks", "events", "dashboard", "projects", "clients", "reports", "finances"].includes(queryKey[0]),
           });
         }
         setBusy("");
@@ -160,6 +161,7 @@ function ActivityBatchContent({ batch, executeAllowed }) {
           lock.current.controller.abort();
         }}>Зупинити в цій вкладці</Button>}
         {editable && <Button variant="outline" disabled={!!busy} onClick={() => operate("auto-prepare")}>Оновити автоматичні відповідності</Button>}
+        {done && executeAllowed && <Button variant="outline" disabled={!!busy} onClick={() => operate("auto-prepare")}>Підготувати решту рядків</Button>}
         {!active && <Button variant="outline" disabled={!!busy} onClick={() => setDialog("delete")}>Видалити тимчасові дані</Button>}
       </div>
     </Card>
@@ -175,10 +177,10 @@ function ActivityBatchContent({ batch, executeAllowed }) {
         : <ActivityImportRows key={currentPanel} id={id} mode={currentPanel} statistics={stats.data} editable={editable} busy={!!busy} onSave={operate} />}
     </>}
     <ConfirmDialog open={dialog === "confirm"} title="Підтвердити імпорт?" confirmLabel="Підтвердити імпорт"
-      description={ready && `Готові історичні активності: ${ready.ready_rows}. Уже імпортовано: ${ready.already_imported}. Виключено: ${ready.skipped_rows}. Фактичний час: ${activityDuration(ready.seconds?.ready?.actual)}. Округлений час: ${activityDuration(ready.seconds?.ready?.rounded)}. Імпорт не створює рахунків, платежів і активних таймерів.`}
+      description={ready && `Готові історичні записи: ${ready.ready_rows}. Уже імпортовано: ${ready.already_imported}. Виключено: ${ready.skipped_rows}. Фактичний час: ${activityDuration(ready.seconds?.ready?.actual)}. Округлений час: ${activityDuration(ready.seconds?.ready?.rounded)}. Імпорт не створює рахунків, платежів і активних таймерів.`}
       onClose={() => setDialog("")} onConfirm={() => { setDialog(""); operate("confirm"); }} />
     <ConfirmDialog open={dialog === "delete"} title="Видалити тимчасові дані партії?" confirmLabel="Видалити тимчасові дані" danger
-      description="Попередній перегляд, рішення та звіт партії буде видалено. Створені активності та історія їхнього походження залишаться в CRM."
+      description="Попередній перегляд, рішення та звіт партії буде видалено. Створені активності й витрати та історія їхнього походження залишаться в CRM."
       onClose={() => setDialog("")} onConfirm={() => { setDialog(""); operate("delete"); }} />
   </>;
 }
