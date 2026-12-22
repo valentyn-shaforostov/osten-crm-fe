@@ -219,3 +219,39 @@ it("resumes a saved revision and uses backend reconciliation and activity links 
   expect(screen.getByRole("heading", { name: "Контрольна звірка" })).toBeVisible();
   expect(screen.getAllByRole("link", { name: "Відкрити активність" })[0]).toHaveAttribute("href", `/activities/${targetId}`);
 });
+
+it("reopens a completed batch and sends an explicit expense approval with its category", async () => {
+  batch = { ...baseBatch, status: "completed" };
+  const expense = { ...row, status: "needs_mapping",
+    source_values: { "Тип": "Витрати", "Статус витрати": "Не погоджено", "Оплачується": "150.00" } };
+  const save = vi.fn();
+  const progress = { status: "completed", total_rows: 1, processed: 1, created: 1 };
+  server.use(
+    http.get(`${endpoint}/progress`, () => HttpResponse.json(progress)),
+    http.get(`${endpoint}/report`, () => HttpResponse.json({
+      ...list([{ excel_row: 1, status: "imported", expense_id: targetId }]), progress,
+    })),
+    http.get(`${endpoint}/preview`, () => HttpResponse.json(list([expense]))),
+    http.post(`${endpoint}/auto-prepare`, async ({ request }) => {
+      expect(await request.json()).toEqual({ expected_revision: 2 });
+      batch = { ...batch, status: "needs_mapping", revision: 3 };
+      return HttpResponse.json(batch);
+    }),
+    http.put(`${endpoint}/rows/2/override`, async ({ request }) => {
+      save(await request.json());
+      batch = { ...batch, revision: 4 };
+      return HttpResponse.json(batch);
+    }),
+  );
+  const { user } = mount();
+  expect((await screen.findAllByRole("link", { name: "До витрат" }))[0]).toHaveAttribute("href", "/finances/expenses");
+  await user.click(await screen.findByRole("button", { name: "Підготувати решту рядків" }));
+  await user.click((await screen.findAllByRole("button", { name: "Деталі" }))[0]);
+  const dialog = screen.getByRole("dialog");
+  await user.type(within(dialog).getByRole("textbox", { name: "Категорія витрат" }), targetId);
+  await user.click(within(dialog).getByRole("checkbox", { name: "Погодити імпорт цієї витрати" }));
+  await user.click(within(dialog).getByRole("button", { name: "Зберегти коригування" }));
+  await waitFor(() => expect(save).toHaveBeenCalledWith({
+    expected_revision: 3, override: { approve_expense: true, expense_category_id: targetId },
+  }));
+});

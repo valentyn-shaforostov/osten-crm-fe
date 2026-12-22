@@ -9,7 +9,7 @@ import { expenseCategoriesApi } from "@/features/finances/api/finances.api";
 import { getActivity, getActivityTypes } from "@/features/activities/api/activities.api";
 import { activityDuration } from "@/features/activities/utils/activity";
 import { DirectoryPicker } from "./DirectoryPicker";
-import { activityMappingFields, needsDuplicateDecision } from "./activityModel";
+import { activityMappingFields, isHistoricalExpense, needsDuplicateDecision } from "./activityModel";
 import { pageSize, rowStates, uuidPattern } from "./model";
 import { useImportRead } from "./queries";
 import { Issues, QueryState } from "./shared";
@@ -38,8 +38,9 @@ function Values({ entries }) {
 export function ActivityImportRowDialog({ id, row, report, editable, busy, onClose, onSave }) {
   const draft = (report ? row.work : row.draft) || {};
   const [override, setOverride] = useState(() => row.override || {});
-  const [edit, setEdit] = useState(false);
-  const [field, setField] = useState("description");
+  const expense = isHistoricalExpense(row);
+  const [edit, setEdit] = useState(expense && editable);
+  const [field, setField] = useState(expense ? "expense_category_id" : "description");
   const duplicate = !report && needsDuplicateDecision(row);
   const saveAction = (action, match_id = null) => onSave({ ...override, action, match_id });
 
@@ -49,7 +50,7 @@ export function ActivityImportRowDialog({ id, row, report, editable, busy, onClo
 
   return <Modal open title={`Рядок Excel № ${row.excel_row}`} dismissible={!busy} onClose={onClose}>
     <div className="space-y-4">
-      <p className="text-sm font-semibold">{rowStates[row.status]} · Історична активність</p>
+      <p className="text-sm font-semibold">{rowStates[row.status]} · {expense ? "Історична витрата" : "Історична активність"}</p>
       <details>
         <summary className="cursor-pointer font-semibold">Вихідні дані Excel</summary>
         <Values entries={Object.entries(row.source_values || {})} />
@@ -69,6 +70,7 @@ export function ActivityImportRowDialog({ id, row, report, editable, busy, onClo
       </details>
       <div><h4 className="font-semibold">Помилки</h4><Issues items={row.errors || [...(row.issues || []), ...(row.error_code ? [{ code: row.error_code }] : [])]} /></div>
       <div><h4 className="font-semibold">Блокування</h4><Issues items={row.blocking_issues || []} /></div>
+      {row.expense_id && <Values entries={[["ID витрати", row.expense_id]]} />}
       <div><h4 className="font-semibold">Попередження</h4><Issues items={row.warnings || []} /></div>
       {!!row.transformations?.length && <details><summary className="cursor-pointer font-semibold">Автоматична підготовка</summary>
         <Issues items={row.transformations.map((code) => ({ code }))} />
@@ -87,6 +89,11 @@ export function ActivityImportRowDialog({ id, row, report, editable, busy, onClo
         </Button>
       </div>}
       {editable && edit && <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); onSave(override); }}>
+        {expense && <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" checked={override.approve_expense === true} disabled={busy}
+            onChange={(event) => setValue("approve_expense", event.target.checked)} />
+          Погодити імпорт цієї витрати
+        </label>}
         <Field label="Поле для коригування">
           <Select value={field} onChange={(event) => setField(event.target.value)}>
             {rowFields.map(([key, label]) => <option key={key} value={key}>{label}</option>)}

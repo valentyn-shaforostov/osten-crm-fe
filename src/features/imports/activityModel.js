@@ -26,6 +26,12 @@ export function activityImportMetrics(data) {
   ];
 }
 
+export function isHistoricalExpense(row) {
+  return Boolean(row.expense_id) || ["витрата", "витрати"].includes(
+    String(row.source_values?.["Тип"] ?? "").trim().toLowerCase(),
+  );
+}
+
 export const duplicateIssue = "possible_work_duplicate";
 export const needsDuplicateDecision = (row) => row.blocking_issues.some(({ code }) => code === duplicateIssue);
 
