@@ -9,7 +9,7 @@ import { TablePagination } from "@/components/ui/table-pagination";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { activityDuration } from "@/features/activities/utils/activity";
 import { eventDateTime } from "@/features/events/utils/eventLabels";
-import { deleteActivityImport, listImports, readImport, writeImport } from "./api";
+import { deleteActivityImport, listImports, readImport, readImportPages, writeImport } from "./api";
 import { runImport } from "./execution";
 import { ImportNavigation } from "./ImportNavigation";
 import { batchStates, importError, importPanel, linkClass, pageSize, terminal, uuidPattern } from "./model";
@@ -18,7 +18,7 @@ import { ImportResponsiveTable, Metrics, QueryState } from "./shared";
 import { UploadForm } from "./UploadForm";
 import { ActivityMappings } from "./ActivityMappings";
 import { ActivityImportRows } from "./ActivityImportRows";
-import { activityExecutePermission, activityImportInFlight, activityImportMetrics, activityImportsPath, canAccessActivityImports } from "./activityModel";
+import { activityExecutePermission, activityImportInFlight, activityImportMetrics, activityImportsPath, canAccessActivityImports, isHistoricalExpense } from "./activityModel";
 
 export function ActivityImportsPage() {
   const { hasPermission } = useAuth();
@@ -110,6 +110,27 @@ function ActivityBatchContent({ batch, executeAllowed }) {
         setPanel(null);
         return true;
       }
+      if (action === "approve-expenses") {
+        const rows = await readImportPages(id, "preview", { status: "needs_mapping" }, controller.signal);
+        const latest = await readImport(id, "", undefined, controller.signal);
+        if (latest.revision !== batch.revision) {
+          setNotice("Дані імпорту змінилися. Перевірте оновлений стан і повторіть дію.");
+          return false;
+        }
+        let revision = batch.revision;
+        for (const expense of rows.filter((item) =>
+          item.status === "needs_mapping" && isHistoricalExpense(item) &&
+          item.blocking_issues?.length === 1 &&
+          item.blocking_issues[0].code === "historical_expense_requires_approval")) {
+          controller.signal.throwIfAborted();
+          const { data } = await writeImport(id, "override", revision, {
+            override: { ...expense.override, approve_expense: true },
+          }, expense.excel_row);
+          revision = data.revision;
+        }
+        setPanel("preview");
+        return true;
+      }
       const { data } = await writeImport(id, action, batch.revision, values, row);
       cache.setQueryData(["imports", id, "", undefined], data);
       if (action === "auto-prepare" && done && !terminal.has(data.status)) setPanel("preview");
@@ -161,6 +182,10 @@ function ActivityBatchContent({ batch, executeAllowed }) {
           lock.current.controller.abort();
         }}>Зупинити в цій вкладці</Button>}
         {editable && <Button variant="outline" disabled={!!busy} onClick={() => operate("auto-prepare")}>Оновити автоматичні відповідності</Button>}
+        {editable && executeAllowed && Boolean(stats.data?.needs_mapping_rows) &&
+          <Button variant="outline" disabled={!!busy} onClick={() => setDialog("approve-expenses")}>
+            {busy === "approve-expenses" ? "Погоджуємо витрати…" : "Погодити історичні витрати"}
+          </Button>}
         {done && executeAllowed && <Button variant="outline" disabled={!!busy} onClick={() => operate("auto-prepare")}>Підготувати решту рядків</Button>}
         {!active && <Button variant="outline" disabled={!!busy} onClick={() => setDialog("delete")}>Видалити тимчасові дані</Button>}
       </div>
@@ -176,6 +201,9 @@ function ActivityBatchContent({ batch, executeAllowed }) {
       {currentPanel === "mappings" ? <ActivityMappings id={id} revision={batch.revision} disabled={!!busy} onSave={operate} />
         : <ActivityImportRows key={currentPanel} id={id} mode={currentPanel} statistics={stats.data} editable={editable} busy={!!busy} onSave={operate} />}
     </>}
+    <ConfirmDialog open={dialog === "approve-expenses"} title="Погодити історичні витрати?" confirmLabel="Погодити витрати"
+      description="Буде погоджено всі витрати цієї партії, які очікують лише погодження. Імпорт запускається окремо."
+      onClose={() => setDialog("")} onConfirm={() => { setDialog(""); operate("approve-expenses"); }} />
     <ConfirmDialog open={dialog === "confirm"} title="Підтвердити імпорт?" confirmLabel="Підтвердити імпорт"
       description={ready && `Готові історичні записи: ${ready.ready_rows}. Уже імпортовано: ${ready.already_imported}. Виключено: ${ready.skipped_rows}. Фактичний час: ${activityDuration(ready.seconds?.ready?.actual)}. Округлений час: ${activityDuration(ready.seconds?.ready?.rounded)}. Імпорт не створює рахунків, платежів і активних таймерів.`}
       onClose={() => setDialog("")} onConfirm={() => { setDialog(""); operate("confirm"); }} />

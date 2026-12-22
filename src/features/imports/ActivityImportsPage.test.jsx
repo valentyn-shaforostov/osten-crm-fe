@@ -255,3 +255,30 @@ it("reopens a completed batch and sends an explicit expense approval with its ca
     expected_revision: 3, override: { approve_expense: true, expense_category_id: targetId },
   }));
 });
+
+it("approves only historical expenses with no other blockers and preserves overrides", async () => {
+  const approval = { code: "historical_expense_requires_approval" };
+  const expense = { ...row, status: "needs_mapping", source_values: { "Тип": "Витрати" },
+    blocking_issues: [approval], override: { expense_category_id: targetId } };
+  const save = vi.fn();
+  server.use(
+    http.get(`${endpoint}/preview`, () => HttpResponse.json(list([
+      expense, { ...expense, excel_row: 3, override: {} },
+      { ...expense, excel_row: 4, blocking_issues: [approval, { code: "missing_client" }] },
+    ]))),
+    http.put(`${endpoint}/rows/:row/override`, async ({ request, params }) => {
+      save(params.row, await request.json());
+      batch = { ...batch, revision: batch.revision + 1 };
+      return HttpResponse.json(batch);
+    }),
+  );
+  const { user } = mount();
+  await user.click(await screen.findByRole("button", { name: "Погодити історичні витрати" }));
+  expect(save).not.toHaveBeenCalled();
+  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Погодити витрати" }));
+  await screen.findByRole("heading", { name: "Попередній перегляд" });
+  expect(save.mock.calls).toEqual([
+    ["2", { expected_revision: 2, override: { expense_category_id: targetId, approve_expense: true } }],
+    ["3", { expected_revision: 3, override: { approve_expense: true } }],
+  ]);
+});
