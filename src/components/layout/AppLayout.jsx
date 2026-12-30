@@ -145,7 +145,7 @@ export function AppLayout() {
           {hasPermission("users.view") && (
             <NavItem
               to="/users"
-              label="Співробітники"
+              label="Команда"
               collapsed={collapsed}
               onClick={closeMenu}
               icon={Users}
@@ -163,7 +163,7 @@ export function AppLayout() {
           {hasPermission("leads.view") && (
             <NavItem
               to="/leads"
-              label="Потенційні клієнти"
+              label="Ліди"
               collapsed={collapsed}
               onClick={closeMenu}
               icon={UserRoundSearch}

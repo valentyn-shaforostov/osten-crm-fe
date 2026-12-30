@@ -17,10 +17,13 @@ export async function getFinanceSummary(projectId) { return unwrap(await apiClie
 export async function getInvoicePdf(projectId, invoiceId) {
   try { return await apiClient.get(`${invoicePath(projectId, invoiceId)}/pdf`, { responseType: "blob" }); }
   catch (error) {
+    let body = error.data;
     if (error.data instanceof Blob) {
-      let body;
       try { body = JSON.parse(await error.data.text()); } catch { throw error; }
-      if (/tax code.*linked client/i.test(body.message || "")) throw new ApiError("Для PDF рахунку заповніть ЄДРПОУ або РНОКПП у картці клієнта", { status: error.status, data: body });
+    }
+    if (/tax code.*linked client/i.test(body?.message || "")) throw new ApiError("Для PDF рахунку заповніть ЄДРПОУ або РНОКПП у картці клієнта", { status: error.status, data: body });
+    if (/Invoice PDF requires issuer name, issuer details, recipient details for this client, payment details for this currency, and a readable Cyrillic TrueType font\.?/i.test(body?.message || "")) {
+      throw new ApiError("Не вдалося сформувати PDF рахунку. Перевірте найменування та реквізити виконавця, платіжні реквізити для валюти рахунку в налаштуваннях і реквізити клієнта в його картці. Якщо всі дані заповнені, зверніться до адміністратора для перевірки шрифту з підтримкою кирилиці на сервері.", { status: error.status, data: body });
     }
     throw error;
   }

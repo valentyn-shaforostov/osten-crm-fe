@@ -17,3 +17,20 @@ it("explains missing client tax code from a binary PDF error response", async ()
   const get = vi.spyOn(apiClient, "get").mockRejectedValueOnce({ status: 409, data });
   try { await expect(api.getInvoicePdf("p1", "i1")).rejects.toMatchObject({ status: 409, message: "Для PDF рахунку заповніть ЄДРПОУ або РНОКПП у картці клієнта" }); } finally { get.mockRestore(); }
 });
+
+it.each(["blob", "json"])("explains PDF prerequisites from a %s error response", async (format) => {
+  const body = {
+    message: "Invoice PDF requires issuer name, issuer details, recipient details for this client, payment details for this currency, and a readable Cyrillic TrueType font.",
+    request_id: "8f34ec04-5586-4b8f-a33f-6dbee4e81ea5",
+  };
+  const data = format === "blob" ? new Blob([], { type: "application/json" }) : body;
+  if (format === "blob") data.text = async () => JSON.stringify(body);
+  const get = vi.spyOn(apiClient, "get").mockRejectedValueOnce({ status: 409, data });
+  try {
+    await expect(api.getInvoicePdf("p1", "i1")).rejects.toMatchObject({
+      status: 409,
+      message: "Не вдалося сформувати PDF рахунку. Перевірте найменування та реквізити виконавця, платіжні реквізити для валюти рахунку в налаштуваннях і реквізити клієнта в його картці. Якщо всі дані заповнені, зверніться до адміністратора для перевірки шрифту з підтримкою кирилиці на сервері.",
+      data: body,
+    });
+  } finally { get.mockRestore(); }
+});
