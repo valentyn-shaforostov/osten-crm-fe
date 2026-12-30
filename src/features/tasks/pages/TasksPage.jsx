@@ -29,7 +29,7 @@ export function TasksPage() {
   const requestedView = params.get("view") || (canViewAll ? "all" : "mine");
   const view = requestedView === "all" && !canViewAll ? "mine" : requestedView;
   useEffect(() => { const timer = window.setTimeout(() => setParams((current) => { const next = new URLSearchParams(current); search ? next.set("search", search) : next.delete("search"); if ((current.get("search") || "") === search) return current; next.set("page", "1"); return next; }, { replace: true }), 350); return () => clearTimeout(timer); }, [search, setParams]);
-  const page = Number(params.get("page")) || 1; const sort = params.get("sort") || "due_at"; const order = params.get("order") || "asc";
+  const page = Number(params.get("page")) || 1; const sort = params.get("sort") || "created_at"; const order = params.get("order") || "desc";
   const queryParams = Object.fromEntries([...params.entries()].filter(([key, value]) => value && [...FILTERS, "search"].includes(key))); queryParams.page = page; queryParams.page_size = 20; queryParams.sort = sort; queryParams.order = order;
   if (view === "mine") queryParams.assigned_to_me = true; if (view === "created") queryParams.created_by_me = true; if (view === "overdue") queryParams.is_overdue = true; if (view === "completed") queryParams.status = "completed"; if (view === "archived") queryParams.is_archived = true;
   const query = useTasks(queryParams, { enabled: !kanban, staleTime: 30_000 });  const update = (key, value) => setParams((current) => { const next = new URLSearchParams(current); value ? next.set(key, value) : next.delete(key); if (key !== "page") next.set("page", "1"); return next; }, { replace: true });
