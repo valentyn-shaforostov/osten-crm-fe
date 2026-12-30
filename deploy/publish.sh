@@ -102,6 +102,7 @@ fetch() {
     *.txt) expected_type='text/plain' ;;
     *.woff2) expected_type='font/woff2' ;;
     *.css) expected_type='text/css' ;;
+    *.svg) expected_type='image/svg\+xml' ;;
     *) expected_type='text/html' ;;
   esac
   if [[ ! $response =~ ^200\ $expected_type([[:space:]]|\;|$) ]]; then
