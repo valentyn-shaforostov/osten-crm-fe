@@ -1,3 +1,6 @@
+import { ExportButton } from "@/features/exports/ExportButton";
+import { activityColumns } from "@/features/exports/exportColumns";
+import { getProjectActivities } from "../api/activities.api";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Select } from "@/components/ui/field";
@@ -24,7 +27,7 @@ export function ProjectActivities({ projectId, readOnly }) {
     setFilters((current) => ({ ...current, ...values }));
   }
   return <div className="min-w-0 space-y-4">
-    <h2 className="section-title">Активності проєкту</h2>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="section-title">Активності проєкту</h2><ExportButton loadPage={(params, signal) => getProjectActivities(projectId, params, signal)} filters={{ ...filters, sort_by: "activity_date", sort_order: "desc" }} columns={activityColumns} filename="project_activities" /></div>
     <details className="rounded-xl border border-outline bg-surface p-3">
       <summary className="cursor-pointer font-semibold">Фільтри</summary>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">

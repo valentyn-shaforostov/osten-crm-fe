@@ -1,3 +1,6 @@
+import { ExportButton } from "@/features/exports/ExportButton";
+import { activityColumns } from "@/features/exports/exportColumns";
+import { getEventTimeEntries } from "@/features/events/api/events.api";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -19,7 +22,7 @@ export function EventActivities({ eventId }) {
     },
   });
   return <Card className="min-w-0 space-y-3 p-4 sm:p-6">
-    <h2 className="section-title">Активності події</h2>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="section-title">Активності події</h2><ExportButton loadPage={params => getEventTimeEntries(eventId, params)} columns={activityColumns} filename="event_activities" /></div>
     {query.isPending && <BrandLoader label="Завантажуємо активності…" />}
     {query.isError && <div className="space-y-2"><p role="alert">Не вдалося завантажити активності події.</p>
       <Button variant="outline" onClick={() => query.refetch()}>Повторити</Button></div>}

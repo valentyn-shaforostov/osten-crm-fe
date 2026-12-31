@@ -1,3 +1,6 @@
+import { ExportButton } from "@/features/exports/ExportButton";
+import { invoiceColumns } from "@/features/exports/exportColumns";
+import { getInvoices } from "@/features/invoices/api/invoices.api";
 import { TablePagination } from "@/components/ui/table-pagination";
 import { ProjectFinanceExtension } from "@/features/finances/components/ProjectFinanceExtension";
 import { Plus } from "lucide-react";
@@ -118,6 +121,7 @@ function ProjectInvoices({ project, enabled }) {
           </Button>
         )}
       </div>
+      <div className="flex justify-end"><ExportButton loadPage={params => getInvoices(project.id, params)} filters={filters} columns={invoiceColumns} filename="project_invoices" disabled={!enabled} /></div>
       <Notice kind={notice?.kind}>{notice?.text}</Notice>
       <Card>
         <InvoiceFilters filters={filters} onChange={changeFilter} />
