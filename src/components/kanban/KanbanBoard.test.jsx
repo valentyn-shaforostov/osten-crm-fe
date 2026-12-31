@@ -48,18 +48,18 @@ describe("KanbanBoard", () => {
   });
 
   it("opens details from the card body and keeps the card free of menus", async () => {
-    const lead = { id: "a", title: "Звернення А", phone: "+380501234567" };
+    const lead = { id: "a", title: "Заявка А", phone: "+380501234567" };
     const onMove = vi.fn();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
     const user = userEvent.setup();
     render(<QueryClientProvider client={client}>
       <MemoryRouter initialEntries={["/leads"]}>
         <Routes>
-          <Route path="/leads" element={<KanbanBoard label="Канбан звернень" columns={columns} listKey={["leads", "list"]}
+          <Route path="/leads" element={<KanbanBoard label="Канбан заявок" columns={columns} listKey={["leads", "list"]}
             loadPage={async () => ({ items: [lead], total: 1 })} canMove={() => true} onMove={onMove}
             cardLink={(item) => ({ to: `/leads/${item.id}`, "aria-label": item.title })}
             renderCard={(item) => <><p>{item.title}</p><p>{item.phone}</p></>} />} />
-          <Route path="/leads/a" element={<h1>Деталі звернення</h1>} />
+          <Route path="/leads/a" element={<h1>Деталі заявки</h1>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>);
@@ -72,7 +72,7 @@ describe("KanbanBoard", () => {
     expect(screen.queryByLabelText("Дії з карткою")).not.toBeInTheDocument();
 
     await user.click(screen.getByText(lead.phone));
-    expect(screen.getByRole("heading", { name: "Деталі звернення" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Деталі заявки" })).toBeInTheDocument();
     expect(onMove).not.toHaveBeenCalled();
   });
 });

@@ -59,7 +59,7 @@ export function LeadsKanban({ filters, stages }) {
         setWorkflow({ lead, target: action.target });
       } else {
         setNotice({ kind: "error", text: error.code === "LEAD_CONVERSION_REQUIRED"
-          ? "Для переходу потрібне право конвертації звернення"
+          ? "Для переходу потрібне право конвертації заявки"
           : errorMessage(error) });
       }
     } finally {
