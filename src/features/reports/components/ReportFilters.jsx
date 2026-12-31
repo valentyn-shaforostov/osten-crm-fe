@@ -263,7 +263,7 @@ export function ReportFilters({ type, filters, onChange, detail = false }) {
             <>
               {enumFilter(
                 "source",
-                "Джерело звернення",
+                "Джерело заявки",
                 Object.fromEntries(
                   [
                     "landing",

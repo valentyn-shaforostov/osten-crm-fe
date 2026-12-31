@@ -37,7 +37,7 @@ beforeEach(() => {
     http.get("*/event-types", () => HttpResponse.json([])),
     http.get("*/lead-stages", () =>
       HttpResponse.json([
-        { id: projectId, code: "new", name: "Нове звернення" },
+        { id: projectId, code: "new", name: "Нова заявка" },
       ]),
     ),
     http.get("*/reports/*", ({ request }) => {
@@ -62,7 +62,7 @@ function renderReports(
       { path: "/reports/:reportType/:reportId", element: <ReportsPage /> },
       { path: "/forbidden", element: <p>Немає доступу</p> },
       { path: "/events/:id", element: <p>Картка події</p> },
-      { path: "/leads/:id", element: <p>Картка звернення</p> },
+      { path: "/leads/:id", element: <p>Картка заявки</p> },
     ],
     { initialEntries: [path] },
   );
@@ -235,8 +235,8 @@ it.each(["employees", "projects", "events", "leads", "finances"])(
     }
     if (type === "leads") {
       expect(screen.getByText("33,33 %")).toBeInTheDocument();
-      expect(screen.getByText(/Частка звернень/)).toBeInTheDocument();
-      await screen.findAllByText("Нове звернення");
+      expect(screen.getByText(/Частка заявок/)).toBeInTheDocument();
+      await screen.findAllByText("Нова заявка");
     }
     if (type === "finances") {
       expect(screen.getByText("Валюта: UAH")).toBeInTheDocument();
@@ -688,7 +688,7 @@ it.each([true, false])("shows the responsible employee name from report aggregat
     by_responsible: [{ user_id: userId, user_name: "Ірина Петренко", count: 1 }],
   })));
   renderReports(`/reports/leads?${rangeQuery}`, [...permissions, ...(canViewUsers ? ["users.view"] : [])]);
-  const table = await screen.findByRole("table", { name: "Звернення за період" });
+  const table = await screen.findByRole("table", { name: "Заявки за період" });
   expect(within(table).getByText("Ірина Петренко")).toBeInTheDocument();
   expect(within(table).queryByText("Відкрити співробітника")).not.toBeInTheDocument();
   if (canViewUsers) expect(within(table).getByRole("link", { name: "Ірина Петренко" })).toHaveAttribute("href", `/users/${userId}`);
@@ -708,8 +708,8 @@ it("shows agency counts from the full report aggregate rather than the current p
     ],
   }); }));
   renderReports(`/reports/leads?${rangeQuery}`);
-  const chart = await screen.findByRole("img", { name: /^Звернення за агентствами:/ });
-  expect(chart).toHaveAccessibleName("Звернення за агентствами: Агенція А: 30; Агенція Б: 4; Без агентства: 2");
+  const chart = await screen.findByRole("img", { name: /^Заявки за таргетологами:/ });
+  expect(chart).toHaveAccessibleName("Заявки за таргетологами: Агенція А: 30; Агенція Б: 4; Без таргетолога: 2");
   expect(within(chart).getByText("30")).toBeInTheDocument();
   expect(requests).toHaveLength(1);
   expect(requests[0].searchParams.get("date_from")).toBe("2026-11-01");
@@ -717,16 +717,16 @@ it("shows agency counts from the full report aggregate rather than the current p
 
 it("shows an unavailable message when agency aggregation is absent", async () => {
   renderReports(`/reports/leads?${rangeQuery}`);
-  expect(await screen.findByText("Зведення за агентствами поки недоступне")).toBeInTheDocument();
-  expect(screen.queryByRole("img", { name: /^Звернення за агентствами:/ })).not.toBeInTheDocument();
+  expect(await screen.findByText("Зведення за таргетологами поки недоступне")).toBeInTheDocument();
+  expect(screen.queryByRole("img", { name: /^Заявки за таргетологами:/ })).not.toBeInTheDocument();
 });
 
 it("shows an empty chart for an empty agency aggregate", async () => {
   server.use(http.get("*/reports/leads", () => HttpResponse.json({ ...reports.leads, by_agency: [] })));
   renderReports(`/reports/leads?${rangeQuery}`);
-  await screen.findByText("Звернення за агентствами");
-  expect(screen.queryByText("Зведення за агентствами поки недоступне")).not.toBeInTheDocument();
-  expect(screen.queryByRole("img", { name: /^Звернення за агентствами:/ })).not.toBeInTheDocument();
+  await screen.findByText("Заявки за таргетологами");
+  expect(screen.queryByText("Зведення за таргетологами поки недоступне")).not.toBeInTheDocument();
+  expect(screen.queryByRole("img", { name: /^Заявки за таргетологами:/ })).not.toBeInTheDocument();
 });
 
 it("resolves project and responsible names for event rows containing only IDs", async () => {

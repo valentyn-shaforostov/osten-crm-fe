@@ -40,14 +40,14 @@ describe("agency attribution editor", () => {
   });
   it("blocks duplicate priorities and inactive enabled agencies", async () => {
     const user = await setup();
-    await user.selectOptions(screen.getByLabelText("Агентство правила 1"), "b");
+    await user.selectOptions(screen.getByLabelText("Таргетолог правила 1"), "b");
     await user.click(screen.getByLabelText("Увімкнути правило 1"));
     await user.click(screen.getByRole("button", { name: "Додати правило" }));
     await user.clear(screen.getByLabelText("Пріоритет правила 2"));
     await user.type(screen.getByLabelText("Пріоритет правила 2"), "10");
     await user.click(screen.getByRole("button", { name: "Зберегти" }));
     expect(screen.getAllByText(/Пріоритет має бути унікальним/)).toHaveLength(2);
-    expect(screen.getAllByText(/для увімкненого правила — активне/)).toHaveLength(2);
+    expect(screen.getAllByText(/для увімкненого правила — активного/)).toHaveLength(2);
     expect(api.replaceAgencyAttribution).not.toHaveBeenCalled();
   });
 });

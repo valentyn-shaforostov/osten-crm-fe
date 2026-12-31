@@ -159,7 +159,7 @@ export function eventColumns(has) {
 }
 export function leadColumns(has, stages = {}, responsibleNames = {}) {
   return [
-    col("created_at", "Дата звернення", (x) =>
+    col("created_at", "Дата заявки", (x) =>
       has("leads.view") ? (
         <Link className="underline" to={`/leads/${x.lead_id}`}>
           {reportDateTime(x.created_at)}

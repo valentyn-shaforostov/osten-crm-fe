@@ -62,7 +62,7 @@ export function AggregateReportPage({ type, filters, onChange, onDetail }) {
     employees: "Показники співробітників",
     projects: "Показники проєктів",
     events: "Події за період",
-    leads: "Звернення за період",
+    leads: "Заявки за період",
     finances: "Рахунки за період",
   };
   return (
@@ -110,7 +110,7 @@ export function AggregateReportPage({ type, filters, onChange, onDetail }) {
             <>
               <ReportSummary
                 items={[
-                  ["Нових звернень", data.summary.created_count],
+                  ["Нових заявок", data.summary.created_count],
                   ["Перетворено на клієнтів", data.summary.converted_count],
                   ["Відмов", data.summary.refused_count],
                   [
@@ -120,13 +120,13 @@ export function AggregateReportPage({ type, filters, onChange, onDetail }) {
                 ]}
               />
               <p className="text-sm text-copy-muted">
-                Частка звернень, створених за вибраний період, які на момент
-                формування звіту стали клієнтами. Технічно виключені звернення:{" "}
+                Частка заявок, створених за вибраний період, які на момент
+                формування звіту стали клієнтами. Технічно виключені заявки:{" "}
                 {data.summary.technical_excluded_count}.
               </p>
               <div className="grid gap-4 lg:grid-cols-2">
                 <ReportChart
-                  title="Джерела звернень"
+                  title="Джерела заявок"
                   items={data.by_source.map((x) => ({
                     key: x.source,
                     label: leadSources[x.source] || "Інше",
@@ -135,14 +135,14 @@ export function AggregateReportPage({ type, filters, onChange, onDetail }) {
                   }))}
                 />
                 <ReportChart
-                  title="Звернення за агентствами"
+                  title="Заявки за таргетологами"
                   items={(data.by_agency || []).map((x) => ({
                     key: x.agency_id || "unassigned",
-                    label: x.agency_name || (x.agency_id ? "Назву агентства не надано" : "Без агентства"),
+                    label: x.agency_name || (x.agency_id ? "Назву таргетолога не надано" : "Без таргетолога"),
                     value: x.count,
                     display: x.count,
                   })).sort((a, b) => b.value - a.value)}
-                  emptyMessage={!Array.isArray(data.by_agency) ? "Зведення за агентствами поки недоступне" : undefined}
+                  emptyMessage={!Array.isArray(data.by_agency) ? "Зведення за таргетологами поки недоступне" : undefined}
                 />
                 <ReportChart
                   title="Поточні стадії"
