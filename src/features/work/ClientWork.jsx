@@ -1,3 +1,7 @@
+import { ExportButton } from "@/features/exports/ExportButton";
+import { taskColumns, eventColumns } from "@/features/exports/exportColumns";
+import { getTasks } from "@/features/tasks/api/tasks.api";
+import { getEvents } from "@/features/events/api/events.api";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { TablePagination } from "@/components/ui/table-pagination";
@@ -20,6 +24,7 @@ function ClientTasks({ clientId }) {
   if (query.isPending) return <p>Завантажуємо завдання…</p>;
   if (query.isError) return <p className="text-danger">{errorMessage(query.error)}</p>;
   return <Card className="min-w-0">
+    <div className="flex justify-end p-4"><ExportButton loadPage={(params, signal) => getTasks(params, { signal })} filters={{ client_id: clientId, ...sorting }} columns={taskColumns} filename="client_tasks" /></div>
     <TasksTable tasks={query.data.items} {...sorting} onSort={(sort) => {
       setSorting({ sort, order: sorting.sort === sort && sorting.order === "asc" ? "desc" : "asc" });
       setPage(1);
@@ -31,5 +36,5 @@ function ClientTasks({ clientId }) {
 function ClientEvents({ clientId }) {
   const [page, setPage] = useState(1);
   const query = useEvents({ client_id: clientId, page, page_size: pageSize, sort: "starts_at", order: "asc", archived: false });
-  return <EventsTable query={query} page={page} pageSize={pageSize} onPage={setPage} />;
+  return <div className="space-y-4"><div className="flex justify-end"><ExportButton loadPage={getEvents} filters={{ client_id: clientId, sort: "starts_at", order: "asc", archived: false }} columns={eventColumns} filename="client_events" /></div><EventsTable query={query} page={page} pageSize={pageSize} onPage={setPage} /></div>;
 }

@@ -1,3 +1,6 @@
+import { ExportButton } from "@/features/exports/ExportButton";
+import { paymentColumns, expenseColumns, debtColumns } from "@/features/exports/exportColumns";
+import { paymentsApi, expensesApi, financesApi } from "../api/finances.api";
 import { DataTable } from "@/components/ui/data-table";
 import { Eye, Pencil, Ban } from "lucide-react";
 import { FinanceEntityName } from "./FinanceEntityName";
@@ -156,6 +159,15 @@ function RegisterContent({ kind, projectId, invoice, readOnly = false }) {
               ? "Надходження"
               : "Витрати"}
         </h2>
+        <ExportButton
+          loadPage={(pageParams, signal) => invoice
+            ? paymentsApi.invoice(invoice.id || invoice.invoice_id, pageParams, signal)
+            : (payments ? paymentsApi.list : debts ? financesApi.debts : expensesApi.list)(pageParams, signal)}
+          filters={params}
+          columns={payments ? paymentColumns : debts ? debtColumns : expenseColumns}
+          filename={kind}
+          disabled={Boolean(rangeError)}
+        />
         {canCreate && (
           <Button
             size="sm"
